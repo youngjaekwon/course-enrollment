@@ -1,0 +1,45 @@
+# ADR (Architecture Decision Records)
+
+되돌리기 어렵거나 나중에 이유를 다시 묻게 될 결정은 ADR로 남깁니다. 규칙은 [0001](0001-record-decisions-as-adr.md)을 따릅니다.
+
+## 색인
+
+| 번호 | 제목 | 상태 |
+|---|---|---|
+| [0001](0001-record-decisions-as-adr.md) | 결정 기록 방식: ADR | 승인 |
+| [0002](0002-ssr-templates-with-drf-api.md) | 화면은 SSR 템플릿, 데이터 교환은 DRF API | 승인 |
+| [0003](0003-app-structure-and-data-model.md) | 앱 구성, 의존 방향, 데이터 모델 | 승인 |
+| [0004](0004-runtime-environment.md) | 실행 환경: uv, Docker Compose, Nginx, Gunicorn | 승인 |
+| [0005](0005-async-tasks-and-scheduling.md) | 비동기 작업과 스케줄: Celery, django-celery-beat | 승인 |
+| [0006](0006-caching-strategy.md) | 공개 교육 데이터 캐싱 | 승인 |
+| [0007](0007-observability.md) | 관측성: OpenTelemetry와 Grafana 스택 | 승인 |
+| [0008](0008-api-first-development-order.md) | 개발 순서: API 먼저, 화면은 DESIGN.md 이후 | 승인 |
+| [0009](0009-settings-and-secrets.md) | 설정 분리와 비밀값 관리 | 승인 |
+| [0010](0010-static-checks-and-ci.md) | 정적 검사와 CI | 승인 |
+
+## 템플릿
+
+새 ADR은 `NNNN-kebab-case-title.md`로 만들고, 위 색인에 한 줄 추가합니다. 번호는 마지막 번호 + 1입니다. 본문은 존댓말(합니다체)로 씁니다.
+
+```markdown
+# NNNN. 제목
+
+- 상태: 제안 | 승인 | 대체됨 (NNNN) | 폐기
+- 날짜: YYYY-MM-DD
+
+## 맥락
+
+무엇이 문제이고 어떤 제약이 있는지 적습니다.
+
+## 결정
+
+무엇을 하기로 했는지 적습니다.
+
+## 검토한 대안
+
+무엇을 검토했고 왜 고르지 않았는지 적습니다.
+
+## 결과
+
+이 결정으로 쉬워지는 것, 어려워지는 것, 나중에 다시 볼 조건을 적습니다.
+```

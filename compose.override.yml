@@ -1,0 +1,22 @@
+x-local: &local
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.local
+  volumes:
+    - ./src:/app
+    - /app/.venv
+    - static:/app/staticfiles
+
+services:
+  release: *local
+
+  web:
+    <<: *local
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+
+  db:
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+  redis:
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"

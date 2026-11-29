@@ -1,0 +1,119 @@
+[project]
+name = "course-enrollment"
+version = "0.1.0"
+description = "교육 소개, 신청 접수, 신청 관리 서비스"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "django>=5.2,<6",
+    "django-environ>=0.14.0",
+    "gunicorn>=27.0.1",
+    "psycopg[binary]>=3.3.9",
+    "redis>=8.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=6.1.2",
+    "import-linter>=2.17",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["src"]
+extend-exclude = ["**/migrations"]
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812",
+    "COM819",
+    "CPY001",
+    "D",
+    "E111",
+    "E114",
+    "E117",
+    "ISC002",
+    "Q000",
+    "Q001",
+    "Q002",
+    "Q003",
+    "Q004",
+    "W191",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/config/settings/*.py" = ["F403", "F405"]
+"tests/**/*.py" = ["S101", "PLR2004"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+mypy_path = "src"
+files = ["src", "tests"]
+explicit_package_bases = true
+exclude = ["/migrations/"]
+plugins = ["mypy_django_plugin.main"]
+
+[[tool.mypy.overrides]]
+module = ["environ", "environ.*"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--reuse-db",
+    "--cov",
+    "--cov-report=term-missing:skip-covered",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+omit = [
+    "src/*/migrations/*",
+    "src/manage.py",
+    "src/config/asgi.py",
+    "src/config/wsgi.py",
+    "src/config/settings/local.py",
+    "src/config/settings/production.py",
+]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+
+[tool.importlinter]
+root_packages = ["config", "courses", "applications", "notifications", "exports"]
+
+[[tool.importlinter.contracts]]
+name = "앱 의존 방향: config → notifications | exports → applications → courses"
+type = "layers"
+layers = ["config", "notifications | exports", "applications", "courses"]
+
+[[tool.importlinter.contracts]]
+name = "앱 내부 레이어: api·admin·tasks·receivers·views·urls → services → models"
+type = "layers"
+containers = ["courses", "applications", "notifications", "exports"]
+layers = [
+    "(api) : (admin) : (tasks) : (receivers) : (views) : (urls)",
+    "(services)",
+    "(models)",
+]
