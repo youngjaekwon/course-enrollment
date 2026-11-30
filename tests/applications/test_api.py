@@ -14,7 +14,8 @@ if TYPE_CHECKING:
 
 CREATE_URL = reverse("applications:api-create")
 JSON = "application/json"
-WRITE_ONLY_FIELDS = frozenset({"privacy_agreed"})
+WRITE_ONLY_FIELDS = frozenset({"privacy_agreed", "website"})
+APPLICATIONS_PER_MINUTE = 10
 
 
 def application_payload(course: Course, **overrides: object) -> dict[str, object]:
@@ -90,3 +91,27 @@ def test_duplicate_application_is_rejected_on_email_field_regardless_of_case(
     assert response.status_code == 400
     assert response.json() == {"email": ["이 교육에 이미 신청한 이메일입니다."]}
     assert Application.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_filled_honeypot_is_answered_like_success_but_not_saved(
+    client: Client, course: Course
+) -> None:
+    payload = application_payload(course, website="https://spam.example")
+
+    response = client.post(CREATE_URL, payload, content_type=JSON)
+
+    assert response.status_code == 201
+    assert response.json() == expected_response(payload)
+    assert not Application.objects.exists()
+
+
+def test_requests_over_rate_limit_are_rejected(client: Client) -> None:
+    allowed = [
+        client.post(CREATE_URL, {}, content_type=JSON) for _ in range(APPLICATIONS_PER_MINUTE)
+    ]
+
+    response = client.post(CREATE_URL, {}, content_type=JSON)
+
+    assert {each.status_code for each in allowed} == {400}
+    assert response.status_code == 429
