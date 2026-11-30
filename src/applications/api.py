@@ -45,8 +45,7 @@ class NewestFirstTiebreakOrderingFilter(OrderingFilter):
         return [*ordering, "-id"]
 
 
-@admin_application_list_schema
-class AdminApplicationListView(generics.ListAPIView[Application]):
+class AdminApplicationQueryView(generics.GenericAPIView[Application]):
     authentication_classes = (SessionAuthentication,)
     permission_classes = (IsAdminUser,)
     serializer_class = AdminApplicationSerializer
@@ -59,6 +58,12 @@ class AdminApplicationListView(generics.ListAPIView[Application]):
         filters = AdminApplicationFilterSerializer(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
         return Application.objects.with_course().filter(**filters.validated_data)
+
+
+@admin_application_list_schema
+class AdminApplicationListView(mixins.ListModelMixin, AdminApplicationQueryView):
+    def get(self, request: Request, *args: object, **kwargs: object) -> Response:
+        return self.list(request, *args, **kwargs)
 
 
 @admin_application_detail_schema

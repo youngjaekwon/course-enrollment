@@ -43,13 +43,15 @@
 | 위치 | fixture | 역할 |
 |---|---|---|
 | `tests/conftest.py` | `empty_cache` (자동 적용) | 테스트마다 캐시를 비웁니다 |
+| | `course` | 신청할 교육입니다(제목 "파이썬 입문") |
+| | `make_application` | 교육과 이메일로 신청을 만듭니다. 나머지 필드는 키워드 인자로 바꿉니다 |
+| | `staff_user` | staff 사용자입니다(superuser 아님) |
+| | `staff_client` | `staff_user`로 로그인한 `client`입니다 |
 | `tests/courses/conftest.py` | `make_course` | 교육을 만듭니다(제목, 공개 여부, 커리큘럼 제목) |
 | | `course_detail_url` | slug로 교육 상세 API 주소를 만듭니다 |
 | | `listed_course_titles` | 교육 목록 API 첫 페이지의 제목을 돌려줍니다 |
 | | `cached_course` | 목록·상세 캐시가 채워진 교육입니다(제목 "파이썬 기초", 커리큘럼 "변수") |
 | | `course_with_image` | 임시 `MEDIA_ROOT`에 이미지 파일이 저장된 교육입니다(제목 "파이썬 기초") |
-| `tests/applications/conftest.py` | `course` | 신청할 교육입니다(제목 "파이썬 입문") |
-| | `make_application` | 교육과 이메일로 신청을 만듭니다. 나머지 필드는 키워드 인자로 바꿉니다 |
 
 ## 테스트 환경
 
@@ -57,6 +59,7 @@
 - **캐시**: test settings는 `LocMemCache`를 쓰고, 테스트마다 비웁니다.
 - **`transaction.on_commit`**: 테스트는 트랜잭션 안에서 돌고 커밋되지 않습니다. 커밋 뒤 동작은 `django_capture_on_commit_callbacks(execute=True)`로 커밋을 흉내 내서 확인합니다.
 - **파일 업로드**: `settings.MEDIA_ROOT = tmp_path`로 바꿔 임시 디렉터리에 저장합니다.
+- **Google Sheets**: 테스트는 Google을 부르지 않습니다. `gspread.service_account_from_dict`를 가짜 클라이언트로 바꾸고, 가짜 스프레드시트에 써진 탭과 값을 확인합니다.
 
 ## 실행
 

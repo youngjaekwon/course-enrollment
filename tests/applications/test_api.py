@@ -53,17 +53,6 @@ def listed_names(body: dict[str, Any]) -> list[str]:
 
 
 @pytest.fixture
-def staff_user(django_user_model: type[User]) -> User:
-    return django_user_model.objects.create_user("staff", is_staff=True)
-
-
-@pytest.fixture
-def staff_client(client: Client, staff_user: User) -> Client:
-    client.force_login(staff_user)
-    return client
-
-
-@pytest.fixture
 def application(course: Course, make_application: Callable[..., Application]) -> Application:
     return make_application(course, "hong@example.com")
 
