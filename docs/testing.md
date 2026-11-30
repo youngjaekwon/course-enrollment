@@ -45,6 +45,7 @@
 | `tests/conftest.py` | `empty_cache` (자동 적용) | 테스트마다 캐시를 비웁니다 |
 | | `course` | 신청할 교육입니다(제목 "파이썬 입문") |
 | | `make_application` | 교육과 이메일로 신청을 만듭니다. 나머지 필드는 키워드 인자로 바꿉니다 |
+| | `application_payload` | 신청 API 요청 본문을 만듭니다. 바꿀 필드는 키워드로 넘깁니다 |
 | | `staff_user` | staff 사용자입니다(superuser 아님) |
 | | `staff_client` | `staff_user`로 로그인한 `client`입니다 |
 | `tests/courses/conftest.py` | `make_course` | 교육을 만듭니다(제목, 공개 여부, 커리큘럼 제목) |
@@ -53,6 +54,7 @@
 | | `cached_course` | 목록·상세 캐시가 채워진 교육입니다(제목 "파이썬 기초", 커리큘럼 "변수") |
 | | `course_with_image` | 임시 `MEDIA_ROOT`에 이미지 파일이 저장된 교육입니다(제목 "파이썬 기초") |
 | `tests/exports/conftest.py` | `google_sheet` | Google Sheets 설정을 채우고 gspread를 가짜 스프레드시트(`tests/exports/fakes.py`)로 바꿉니다 |
+| `tests/notifications/conftest.py` | `unreachable_mail_server` | 메일을 아무도 받지 않는 SMTP 포트로 보내게 합니다 |
 
 ## 테스트 환경
 

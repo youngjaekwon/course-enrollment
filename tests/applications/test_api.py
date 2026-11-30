@@ -17,26 +17,14 @@ if TYPE_CHECKING:
     from django.contrib.auth.models import User
     from pytest_django import DjangoAssertNumQueries
 
+    type PayloadFactory = Callable[..., dict[str, object]]
+
 CREATE_URL = reverse("applications:api-create")
 ADMIN_LIST_URL = reverse("applications:api-admin-list")
 JSON = "application/json"
 WRITE_ONLY_FIELDS = frozenset({"privacy_agreed", "website"})
 APPLICATIONS_PER_MINUTE = 10
 ALL_FILTERABLE_NAMES = frozenset({"김철수", "이영희", "박민수", "김지민"})
-
-
-def application_payload(course: Course, **overrides: object) -> dict[str, object]:
-    return {
-        "course": course.slug,
-        "name": "홍길동",
-        "email": "hong@example.com",
-        "postal_code": "06236",
-        "address": "서울특별시 강남구 테헤란로 152",
-        "address_detail": "5층",
-        "contact_date": timezone.localdate().isoformat(),
-        "privacy_agreed": True,
-        **overrides,
-    }
 
 
 def expected_response(payload: dict[str, object]) -> dict[str, object]:
@@ -92,7 +80,7 @@ def filterable_applications(course: Course, make_application: Callable[..., Appl
 
 @pytest.mark.django_db
 def test_application_is_saved_as_received_with_agreement_time(
-    client: Client, course: Course
+    client: Client, course: Course, application_payload: PayloadFactory
 ) -> None:
     payload = application_payload(course)
     requested_at = timezone.now()
@@ -107,7 +95,9 @@ def test_application_is_saved_as_received_with_agreement_time(
 
 
 @pytest.mark.django_db
-def test_invalid_fields_are_reported_per_field(client: Client) -> None:
+def test_invalid_fields_are_reported_per_field(
+    client: Client, application_payload: PayloadFactory
+) -> None:
     hidden_course = Course.objects.create(
         title="숨긴 교육", summary="요약", description="설명", is_active=False
     )
@@ -133,7 +123,7 @@ def test_invalid_fields_are_reported_per_field(client: Client) -> None:
 
 @pytest.mark.django_db
 def test_duplicate_application_is_rejected_on_email_field_regardless_of_case(
-    client: Client, course: Course
+    client: Client, course: Course, application_payload: PayloadFactory
 ) -> None:
     client.post(CREATE_URL, application_payload(course), content_type=JSON)
 
@@ -148,7 +138,7 @@ def test_duplicate_application_is_rejected_on_email_field_regardless_of_case(
 
 @pytest.mark.django_db
 def test_filled_honeypot_is_answered_like_success_but_not_saved(
-    client: Client, course: Course
+    client: Client, course: Course, application_payload: PayloadFactory
 ) -> None:
     payload = application_payload(course, website="https://spam.example")
 

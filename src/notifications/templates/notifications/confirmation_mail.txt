@@ -1,0 +1,7 @@
+{% autoescape off %}{{ application.name }}님, 교육 신청이 접수되었습니다.
+
+교육: {{ application.course.title }}
+연락 가능 날짜: {{ application.contact_date }}
+
+담당자가 확인한 뒤 연락드리겠습니다.
+{% endautoescape %}
