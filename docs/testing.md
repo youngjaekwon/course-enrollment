@@ -38,25 +38,6 @@
 - `conftest.py`는 import하지 않고, 필요한 것은 fixture 인자로 받습니다. 객체를 만들거나 값을 계산하는 보조 함수는 함수를 돌려주는 fixture로 둡니다(예: `make_course`).
 - fixture 인자에도 타입을 적습니다. 함수를 돌려주는 fixture는 `Callable`로 적습니다(예: `make_course: Callable[..., Course]`).
 
-지금 있는 공통 fixture입니다. fixture를 추가하거나 바꾸면 이 표도 고칩니다.
-
-| 위치 | fixture | 역할 |
-|---|---|---|
-| `tests/conftest.py` | `empty_cache` (자동 적용) | 테스트마다 캐시를 비웁니다 |
-| | `course` | 신청할 교육입니다(제목 "파이썬 입문") |
-| | `make_application` | 교육과 이메일로 신청을 만듭니다. 나머지 필드는 키워드 인자로 바꿉니다 |
-| | `application` | `course`에 접수된 신청입니다(이메일 "hong@example.com") |
-| | `application_payload` | 신청 API 요청 본문을 만듭니다. 바꿀 필드는 키워드로 넘깁니다 |
-| | `staff_user` | staff 사용자입니다(superuser 아님) |
-| | `staff_client` | `staff_user`로 로그인한 `client`입니다 |
-| `tests/courses/conftest.py` | `make_course` | 교육을 만듭니다(제목, 공개 여부, 커리큘럼 제목) |
-| | `course_detail_url` | slug로 교육 상세 API 주소를 만듭니다 |
-| | `listed_course_titles` | 교육 목록 API 첫 페이지의 제목을 돌려줍니다 |
-| | `cached_course` | 목록·상세 캐시가 채워진 교육입니다(제목 "파이썬 기초", 커리큘럼 "변수") |
-| | `course_with_image` | 임시 `MEDIA_ROOT`에 이미지 파일이 저장된 교육입니다(제목 "파이썬 기초") |
-| `tests/exports/conftest.py` | `google_sheet` | Google Sheets 설정을 채우고 gspread를 가짜 스프레드시트(`tests/exports/fakes.py`)로 바꿉니다 |
-| `tests/notifications/conftest.py` | `unreachable_mail_server` | 메일을 아무도 받지 않는 SMTP 포트로 보내게 합니다 |
-
 ## 테스트 환경
 
 - **DB**: compose의 PostgreSQL을 씁니다. `make test`가 db를 띄웁니다. `--reuse-db`로 테스트 DB를 재사용하므로, 이미 있던 마이그레이션을 고치거나 지웠다면 `uv run pytest --create-db`로 테스트 DB를 새로 만듭니다.
