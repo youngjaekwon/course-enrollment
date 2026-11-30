@@ -10,7 +10,10 @@ from PIL import Image
 from courses.models import Course
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from django.test import Client
+    from pytest_django import DjangoCaptureOnCommitCallbacks
     from pytest_django.fixtures import Settings
 
 ADD_URL = reverse("admin:courses_course_add")
@@ -43,10 +46,14 @@ def png_upload() -> SimpleUploadedFile:
     return SimpleUploadedFile("cover.png", buffer.getvalue(), content_type="image/png")
 
 
-def create_course(client: Client, data: FormData) -> Course:
+def create_course_in_admin(client: Client, data: FormData) -> Course:
     response = client.post(ADD_URL, data)
     assert response.status_code == 302
     return Course.objects.latest("id")
+
+
+def change_url(course: Course) -> str:
+    return reverse("admin:courses_course_change", args=[course.pk])
 
 
 @pytest.mark.django_db
@@ -55,7 +62,7 @@ def test_course_created_in_admin_gets_korean_slug_and_ordered_curriculum(
 ) -> None:
     form = course_form("Django로 시작하는 웹 개발", [(2, "모델"), (1, "환경 구성")])
 
-    course = create_course(admin_client, form)
+    course = create_course_in_admin(admin_client, form)
 
     assert course.slug == "django로-시작하는-웹-개발"
     assert [item.title for item in course.curriculum_items.all()] == ["환경 구성", "모델"]
@@ -63,10 +70,11 @@ def test_course_created_in_admin_gets_korean_slug_and_ordered_curriculum(
 
 @pytest.mark.django_db
 def test_slug_cannot_be_changed_in_admin(admin_client: Client) -> None:
-    course = create_course(admin_client, course_form("파이썬 입문"))
-    change_url = reverse("admin:courses_course_change", args=[course.pk])
+    course = create_course_in_admin(admin_client, course_form("파이썬 입문"))
 
-    response = admin_client.post(change_url, {**course_form("파이썬 중급"), "slug": "바꾼-slug"})
+    response = admin_client.post(
+        change_url(course), {**course_form("파이썬 중급"), "slug": "바꾼-slug"}
+    )
 
     assert response.status_code == 302
     course.refresh_from_db()
@@ -90,7 +98,7 @@ def test_uploaded_image_is_stored_under_media_root(
     form = course_form("이미지가 있는 교육")
     form["image"] = png_upload()
 
-    course = create_course(admin_client, form)
+    course = create_course_in_admin(admin_client, form)
 
     stored = Path(course.image.path)
     assert stored.is_file()
@@ -98,12 +106,71 @@ def test_uploaded_image_is_stored_under_media_root(
 
 
 @pytest.mark.django_db
-def test_admin_search_finds_course_by_title(admin_client: Client) -> None:
-    Course.objects.create(title="파이썬 입문", summary="소개", description="설명")
-    Course.objects.create(title="자바 입문", summary="소개", description="설명")
+def test_admin_search_finds_course_by_title(
+    admin_client: Client, make_course: Callable[..., Course]
+) -> None:
+    make_course("파이썬 입문")
+    make_course("자바 입문")
 
     response = admin_client.get(CHANGELIST_URL, {"q": "파이썬"})
 
     content = response.content.decode()
     assert "파이썬 입문" in content
     assert "자바 입문" not in content
+
+
+@pytest.mark.django_db
+def test_admin_change_form_refreshes_cached_api(
+    admin_client: Client,
+    cached_course: Course,
+    course_detail_url: Callable[[str], str],
+    listed_course_titles: Callable[[], list[str]],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    with django_capture_on_commit_callbacks(execute=True):
+        admin_client.post(change_url(cached_course), course_form("파이썬 중급", [(2, "함수")]))
+
+    detail = admin_client.get(course_detail_url(cached_course.slug)).json()
+    assert listed_course_titles() == ["파이썬 중급"]
+    assert detail["title"] == "파이썬 중급"
+    assert [item["title"] for item in detail["curriculum"]] == ["변수", "함수"]
+
+
+@pytest.mark.django_db
+def test_admin_delete_view_refreshes_cached_api(
+    admin_client: Client,
+    cached_course: Course,
+    course_detail_url: Callable[[str], str],
+    listed_course_titles: Callable[[], list[str]],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    delete_url = reverse("admin:courses_course_delete", args=[cached_course.pk])
+    detail_url = course_detail_url(cached_course.slug)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        admin_client.post(delete_url, {"post": "yes"})
+
+    assert listed_course_titles() == []
+    assert admin_client.get(detail_url).status_code == 404
+
+
+@pytest.mark.django_db
+def test_admin_bulk_delete_action_refreshes_cached_api(
+    admin_client: Client,
+    cached_course: Course,
+    course_detail_url: Callable[[str], str],
+    listed_course_titles: Callable[[], list[str]],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    detail_url = course_detail_url(cached_course.slug)
+    action = {
+        "action": "delete_selected",
+        "_selected_action": [str(cached_course.pk)],
+        "post": "yes",
+    }
+
+    with django_capture_on_commit_callbacks(execute=True):
+        admin_client.post(CHANGELIST_URL, action)
+
+    assert listed_course_titles() == []
+    assert admin_client.get(detail_url).status_code == 404

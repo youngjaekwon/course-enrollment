@@ -6,6 +6,8 @@ from django.urls import reverse
 from courses.models import Course
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from django.test import Client
     from pytest_django import DjangoAssertNumQueries
 
@@ -13,26 +15,13 @@ LIST_URL = reverse("courses:api-list")
 PAGE_SIZE = 20
 
 
-def create_course(
-    title: str, *, is_active: bool = True, curriculum: tuple[str, ...] = ()
-) -> Course:
-    course = Course.objects.create(
-        title=title, summary=f"{title} 요약", description=f"{title} 설명", is_active=is_active
-    )
-    for order, item_title in enumerate(curriculum, start=1):
-        course.curriculum_items.create(order=order, title=item_title)
-    return course
-
-
-def detail_url(slug: str) -> str:
-    return reverse("courses:api-detail", kwargs={"slug": slug})
-
-
 @pytest.mark.django_db
-def test_list_returns_only_active_courses_in_creation_order(client: Client) -> None:
-    create_course("파이썬 기초")
-    create_course("숨긴 교육", is_active=False)
-    create_course("Django 입문")
+def test_list_returns_only_active_courses_in_creation_order(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    make_course("파이썬 기초")
+    make_course("숨긴 교육", is_active=False)
+    make_course("Django 입문")
 
     response = client.get(LIST_URL)
 
@@ -66,21 +55,40 @@ def test_list_item_identifies_course_by_slug_with_absolute_image_url(client: Cli
 
 @pytest.mark.django_db
 def test_list_query_count_does_not_grow_with_courses(
-    client: Client, django_assert_num_queries: DjangoAssertNumQueries
+    client: Client,
+    make_course: Callable[..., Course],
+    django_assert_num_queries: DjangoAssertNumQueries,
 ) -> None:
     for title in ("파이썬 기초", "Django 입문", "쿠버네티스 운영"):
-        create_course(title, curriculum=("1강", "2강"))
+        make_course(title, curriculum=("1강", "2강"))
 
-    with django_assert_num_queries(2):
+    with django_assert_num_queries(1):
         response = client.get(LIST_URL)
 
     assert response.json()["count"] == 3
 
 
 @pytest.mark.django_db
-def test_courses_beyond_page_size_continue_on_next_page(client: Client) -> None:
+def test_repeated_list_and_detail_requests_skip_database(
+    client: Client,
+    cached_course: Course,
+    course_detail_url: Callable[[str], str],
+    django_assert_num_queries: DjangoAssertNumQueries,
+) -> None:
+    with django_assert_num_queries(0):
+        listed = client.get(LIST_URL).json()
+        detail = client.get(course_detail_url(cached_course.slug)).json()
+
+    assert [course["title"] for course in listed["results"]] == [cached_course.title]
+    assert detail["curriculum"] == [{"title": "변수", "description": ""}]
+
+
+@pytest.mark.django_db
+def test_courses_beyond_page_size_continue_on_next_page(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
     for number in range(1, PAGE_SIZE + 2):
-        create_course(f"교육 {number}")
+        make_course(f"교육 {number}")
 
     first = client.get(LIST_URL).json()
     second = client.get(first["next"]).json()
@@ -92,8 +100,8 @@ def test_courses_beyond_page_size_continue_on_next_page(client: Client) -> None:
 
 
 @pytest.mark.django_db
-def test_page_out_of_range_is_not_found(client: Client) -> None:
-    create_course("파이썬 기초")
+def test_page_out_of_range_is_not_found(client: Client, make_course: Callable[..., Course]) -> None:
+    make_course("파이썬 기초")
 
     response = client.get(LIST_URL, {"page": 2})
 
@@ -101,12 +109,16 @@ def test_page_out_of_range_is_not_found(client: Client) -> None:
 
 
 @pytest.mark.django_db
-def test_detail_returns_course_with_curriculum_in_order(client: Client) -> None:
-    course = create_course("파이썬 기초")
+def test_detail_returns_course_with_curriculum_in_order(
+    client: Client,
+    make_course: Callable[..., Course],
+    course_detail_url: Callable[[str], str],
+) -> None:
+    course = make_course("파이썬 기초")
     course.curriculum_items.create(order=2, title="함수")
     course.curriculum_items.create(order=1, title="변수", description="값에 이름 붙이기")
 
-    response = client.get(detail_url(course.slug))
+    response = client.get(course_detail_url(course.slug))
 
     assert response.status_code == 200
     assert response.json() == {
@@ -124,27 +136,36 @@ def test_detail_returns_course_with_curriculum_in_order(client: Client) -> None:
 
 @pytest.mark.django_db
 def test_detail_query_count_does_not_grow_with_curriculum(
-    client: Client, django_assert_num_queries: DjangoAssertNumQueries
+    client: Client,
+    make_course: Callable[..., Course],
+    course_detail_url: Callable[[str], str],
+    django_assert_num_queries: DjangoAssertNumQueries,
 ) -> None:
-    course = create_course("파이썬 기초", curriculum=("1강", "2강", "3강", "4강"))
+    course = make_course("파이썬 기초", curriculum=("1강", "2강", "3강", "4강"))
 
     with django_assert_num_queries(2):
-        response = client.get(detail_url(course.slug))
+        response = client.get(course_detail_url(course.slug))
 
     assert len(response.json()["curriculum"]) == 4
 
 
 @pytest.mark.django_db
-def test_detail_of_inactive_course_is_not_found(client: Client) -> None:
-    course = create_course("숨긴 교육", is_active=False)
+def test_detail_of_inactive_course_is_not_found(
+    client: Client,
+    make_course: Callable[..., Course],
+    course_detail_url: Callable[[str], str],
+) -> None:
+    course = make_course("숨긴 교육", is_active=False)
 
-    response = client.get(detail_url(course.slug))
+    response = client.get(course_detail_url(course.slug))
 
     assert response.status_code == 404
 
 
 @pytest.mark.django_db
-def test_detail_of_unknown_slug_is_not_found(client: Client) -> None:
-    response = client.get(detail_url("없는-교육"))
+def test_detail_of_unknown_slug_is_not_found(
+    client: Client, course_detail_url: Callable[[str], str]
+) -> None:
+    response = client.get(course_detail_url("없는-교육"))
 
     assert response.status_code == 404
