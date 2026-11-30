@@ -18,10 +18,7 @@
 
 ## 구조
 
-- `src/`: Django 코드. `config/`(settings, urls, health)와 앱 `courses`, `applications`, `notifications`, `exports`
 - `tests/`: pytest. 테스트 대상과 같은 경로에 `test_<파일 이름>.py`로 둔다. 예: `src/courses/api.py` → `tests/courses/test_api.py`, `src/courses/fixtures/sample_courses.json` → `tests/courses/fixtures/test_sample_courses.py`
-- `nginx/`, `compose.yml`, `compose.override.yml`, `Dockerfile`: 실행 환경
-- `docs/adr/`: 결정 기록
 
 의존 방향과 앱 내부 레이어는 [ADR 0003](docs/adr/0003-app-structure-and-data-model.md), [ADR 0013](docs/adr/0013-model-queries-and-serializers.md)을 따르고 import-linter가 강제한다.
 
@@ -47,7 +44,7 @@
 
 - 사용자가 관찰할 수 있는 동작을 검증한다(API 응답, DB 상태, 보낸 메일). 내부 구현을 테스트하지 않는다.
 - DB가 필요한 테스트는 실제 PostgreSQL로 돈다. `make test`가 compose의 db를 띄운다.
-- 파일 위치, 파일 안 순서, 공통 fixture(`conftest.py`)는 [docs/testing.md](docs/testing.md)를 따른다. 공통 fixture를 바꾸면 그 문서의 표도 고친다.
+- 파일 위치, 파일 안 순서, 공통 fixture(`conftest.py`)는 [docs/testing.md](docs/testing.md)를 따른다.
 
 ## 작업 흐름
 
