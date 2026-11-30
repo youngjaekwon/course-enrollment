@@ -14,9 +14,9 @@ def mark_schedule_changed(apps):
 def schedule_reminder_scan(apps, schema_editor):
     CrontabSchedule = apps.get_model("django_celery_beat", "CrontabSchedule")
     PeriodicTask = apps.get_model("django_celery_beat", "PeriodicTask")
-    hourly_from_8_to_10, _ = CrontabSchedule.objects.get_or_create(
+    hourly_from_8_to_18, _ = CrontabSchedule.objects.get_or_create(
         minute="0",
-        hour="8-10",
+        hour="8-18",
         day_of_week="*",
         day_of_month="*",
         month_of_year="*",
@@ -24,7 +24,7 @@ def schedule_reminder_scan(apps, schema_editor):
     )
     PeriodicTask.objects.update_or_create(
         name=REMINDER_SCAN_NAME,
-        defaults={"task": "notifications.tasks.send_due_reminder_mails", "crontab": hourly_from_8_to_10},
+        defaults={"task": "notifications.tasks.send_due_reminder_mails", "crontab": hourly_from_8_to_18},
     )
     mark_schedule_changed(apps)
 

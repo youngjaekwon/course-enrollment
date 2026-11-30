@@ -9,6 +9,7 @@ from notifications.services import send_mail_once
 MAIL_SERVER_ERRORS = (OSError,)
 RESEND_AFTER = dt.timedelta(minutes=30)
 GIVE_UP_AFTER = dt.timedelta(days=1)
+NO_REMINDER_STATUSES = (ApplicationStatus.CANCELED, ApplicationStatus.COMPLETED)
 
 
 @shared_task(autoretry_for=MAIL_SERVER_ERRORS, retry_backoff=True, max_retries=10)
@@ -24,7 +25,7 @@ def send_confirmation_mail(application_id: int) -> None:
 @shared_task(autoretry_for=MAIL_SERVER_ERRORS, retry_backoff=True, max_retries=10)
 def send_reminder_mail(application_id: int) -> None:
     send_mail_once(
-        Application.objects.filter(pk=application_id).exclude(status=ApplicationStatus.CANCELED),
+        Application.objects.filter(pk=application_id).exclude(status__in=NO_REMINDER_STATUSES),
         sent_at_field="reminder_sent_at",
         subject_template="[{course}] 오늘은 연락 가능 날짜입니다",
         body_template="notifications/reminder_mail.txt",
@@ -50,7 +51,7 @@ def resend_unsent_confirmation_mails() -> None:
 def send_due_reminder_mails() -> None:
     due_ids = (
         Application.objects.filter(contact_date=timezone.localdate(), reminder_sent_at__isnull=True)
-        .exclude(status=ApplicationStatus.CANCELED)
+        .exclude(status__in=NO_REMINDER_STATUSES)
         .values_list("pk", flat=True)
     )
     for application_id in due_ids:
