@@ -47,6 +47,7 @@
 
 - 사용자가 관찰할 수 있는 동작을 검증한다(API 응답, DB 상태, 보낸 메일). 내부 구현을 테스트하지 않는다.
 - DB가 필요한 테스트는 실제 PostgreSQL로 돈다. `make test`가 compose의 db를 띄운다.
+- 파일 위치, 파일 안 순서, 공통 fixture(`conftest.py`)는 [docs/testing.md](docs/testing.md)를 따른다. 공통 fixture를 바꾸면 그 문서의 표도 고친다.
 
 ## 작업 흐름
 

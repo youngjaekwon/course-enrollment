@@ -48,7 +48,7 @@ docker compose exec web python manage.py createsuperuser
 
 ## 설계 의도
 
-결정과 그 이유는 [docs/adr](docs/adr/README.md)에 기록했습니다.
+결정과 그 이유는 [docs/adr](docs/adr/README.md)에 기록했습니다. 테스트 작성 규칙은 [docs/testing.md](docs/testing.md)에 있습니다.
 
 ## 진행 상황
 
