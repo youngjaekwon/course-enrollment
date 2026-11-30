@@ -41,11 +41,6 @@ def listed_names(body: dict[str, Any]) -> list[str]:
 
 
 @pytest.fixture
-def application(course: Course, make_application: Callable[..., Application]) -> Application:
-    return make_application(course, "hong@example.com")
-
-
-@pytest.fixture
 def filterable_applications(course: Course, make_application: Callable[..., Application]) -> None:
     java = Course.objects.create(title="자바 입문", summary="요약", description="설명")
     make_application(

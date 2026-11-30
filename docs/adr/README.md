@@ -10,7 +10,7 @@
 | [0002](0002-ssr-templates-with-drf-api.md) | 화면은 SSR 템플릿, 데이터 교환은 DRF API | 승인 |
 | [0003](0003-app-structure-and-data-model.md) | 앱 구성, 의존 방향, 데이터 모델 | 승인, 일부 대체됨 (0013) |
 | [0004](0004-runtime-environment.md) | 실행 환경: uv, Docker Compose, Nginx, Gunicorn | 승인 |
-| [0005](0005-async-tasks-and-scheduling.md) | 비동기 작업과 스케줄: Celery, django-celery-beat | 승인 |
+| [0005](0005-async-tasks-and-scheduling.md) | 비동기 작업과 스케줄: Celery, django-celery-beat | 승인, 일부 대체됨 (0022) |
 | [0006](0006-caching-strategy.md) | 공개 교육 데이터 캐싱 | 승인, 구체화 (0016) |
 | [0007](0007-observability.md) | 관측성: OpenTelemetry와 Grafana 스택 | 승인 |
 | [0008](0008-api-first-development-order.md) | 개발 순서: API 먼저, 화면은 DESIGN.md 이후 | 승인 |
@@ -27,6 +27,7 @@
 | [0019](0019-admin-application-api.md) | 관리자 신청 API: 세션 인증만 받고, 필터는 serializer로 검증 | 승인 |
 | [0020](0020-google-sheets-export.md) | Google Sheets 내보내기: 선택 연동, 내보낼 때마다 새 탭, 지금은 동기 처리 | 승인 |
 | [0021](0021-confirmation-mail-recovery.md) | 확인 메일 유실 대비: 미발송 재발송 스캔 | 승인 |
+| [0022](0022-reminder-mail-schedule.md) | 연락일 안내 메일: 당일 08~10시 매시 스캔 | 승인 |
 
 ## 템플릿
 

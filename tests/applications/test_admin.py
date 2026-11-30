@@ -3,31 +3,22 @@ from typing import TYPE_CHECKING
 import pytest
 from django.contrib.auth.models import Permission
 from django.urls import reverse
-from django.utils import timezone
 
 from applications.models import Application, ApplicationStatus
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from django.contrib.auth.models import User
     from django.test import Client
     from pytest_django import DjangoAssertNumQueries
 
     from courses.models import Course
 
+    type ApplicationFactory = Callable[..., Application]
+
 CHANGELIST_URL = reverse("admin:applications_application_changelist")
 ADD_URL = reverse("admin:applications_application_add")
-
-
-def create_application(course: Course, name: str, email: str) -> Application:
-    return Application.objects.create(
-        course=course,
-        name=name,
-        email=email,
-        postal_code="06236",
-        address="서울특별시 강남구 테헤란로 152",
-        contact_date=timezone.localdate(),
-        agreed_at=timezone.now(),
-    )
 
 
 def bulk_status_action(
@@ -58,11 +49,11 @@ def test_non_staff_user_is_sent_to_admin_login(
 
 @pytest.mark.django_db
 def test_bulk_status_action_changes_every_selected_application(
-    admin_client: Client, course: Course
+    admin_client: Client, course: Course, make_application: ApplicationFactory
 ) -> None:
-    first = create_application(course, "홍길동", "hong@example.com")
-    second = create_application(course, "김철수", "kim@example.com")
-    create_application(course, "이영희", "lee@example.com")
+    first = make_application(course, "hong@example.com", name="홍길동")
+    second = make_application(course, "kim@example.com", name="김철수")
+    make_application(course, "lee@example.com", name="이영희")
     before = first.updated_at
 
     admin_client.post(
@@ -76,12 +67,15 @@ def test_bulk_status_action_changes_every_selected_application(
 
 @pytest.mark.django_db
 def test_view_only_staff_cannot_change_status_in_bulk(
-    client: Client, django_user_model: type[User], course: Course
+    client: Client,
+    django_user_model: type[User],
+    course: Course,
+    make_application: ApplicationFactory,
 ) -> None:
     viewer = django_user_model.objects.create_user(username="viewer", is_staff=True)
     viewer.user_permissions.add(Permission.objects.get(codename="view_application"))
     client.force_login(viewer)
-    application = create_application(course, "홍길동", "hong@example.com")
+    application = make_application(course, "hong@example.com", name="홍길동")
 
     client.post(CHANGELIST_URL, bulk_status_action([application], ApplicationStatus.CANCELED))
 
@@ -90,9 +84,9 @@ def test_view_only_staff_cannot_change_status_in_bulk(
 
 @pytest.mark.django_db
 def test_change_form_saves_status_and_memo_but_keeps_applicant_input(
-    admin_client: Client, course: Course
+    admin_client: Client, course: Course, make_application: ApplicationFactory
 ) -> None:
-    application = create_application(course, "홍길동", "hong@example.com")
+    application = make_application(course, "hong@example.com", name="홍길동")
     change_url = reverse("admin:applications_application_change", args=[application.pk])
 
     response = admin_client.post(
@@ -116,9 +110,11 @@ def test_applications_cannot_be_added_in_admin(admin_client: Client) -> None:
 
 
 @pytest.mark.django_db
-def test_admin_search_finds_application_by_email(admin_client: Client, course: Course) -> None:
-    create_application(course, "홍길동", "hong@example.com")
-    create_application(course, "김철수", "kim@example.com")
+def test_admin_search_finds_application_by_email(
+    admin_client: Client, course: Course, make_application: ApplicationFactory
+) -> None:
+    make_application(course, "hong@example.com", name="홍길동")
+    make_application(course, "kim@example.com", name="김철수")
 
     response = admin_client.get(CHANGELIST_URL, {"q": "hong@"})
 
@@ -129,10 +125,13 @@ def test_admin_search_finds_application_by_email(admin_client: Client, course: C
 
 @pytest.mark.django_db
 def test_changelist_query_count_does_not_grow_with_applications(
-    admin_client: Client, course: Course, django_assert_num_queries: DjangoAssertNumQueries
+    admin_client: Client,
+    course: Course,
+    make_application: ApplicationFactory,
+    django_assert_num_queries: DjangoAssertNumQueries,
 ) -> None:
     for index in range(5):
-        create_application(course, f"신청자{index}", f"user{index}@example.com")
+        make_application(course, f"user{index}@example.com", name=f"신청자{index}")
 
     with django_assert_num_queries(6):
         admin_client.get(CHANGELIST_URL)

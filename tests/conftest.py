@@ -41,6 +41,11 @@ def make_application() -> Callable[..., Application]:
 
 
 @pytest.fixture
+def application(course: Course, make_application: Callable[..., Application]) -> Application:
+    return make_application(course, "hong@example.com")
+
+
+@pytest.fixture
 def application_payload() -> Callable[..., dict[str, object]]:
     def build(course: Course, **overrides: object) -> dict[str, object]:
         return {

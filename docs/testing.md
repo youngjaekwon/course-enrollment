@@ -45,6 +45,7 @@
 | `tests/conftest.py` | `empty_cache` (자동 적용) | 테스트마다 캐시를 비웁니다 |
 | | `course` | 신청할 교육입니다(제목 "파이썬 입문") |
 | | `make_application` | 교육과 이메일로 신청을 만듭니다. 나머지 필드는 키워드 인자로 바꿉니다 |
+| | `application` | `course`에 접수된 신청입니다(이메일 "hong@example.com") |
 | | `application_payload` | 신청 API 요청 본문을 만듭니다. 바꿀 필드는 키워드로 넘깁니다 |
 | | `staff_user` | staff 사용자입니다(superuser 아님) |
 | | `staff_client` | `staff_user`로 로그인한 `client`입니다 |

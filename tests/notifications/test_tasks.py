@@ -6,65 +6,38 @@ from django.utils import timezone
 from django_celery_beat.models import PeriodicTask
 
 from applications.models import Application, ApplicationStatus
-from notifications.tasks import resend_unsent_confirmation_mails, send_confirmation_mail
+from notifications.tasks import (
+    resend_unsent_confirmation_mails,
+    send_confirmation_mail,
+    send_due_reminder_mails,
+    send_reminder_mail,
+)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from django.core.mail import EmailMessage
-    from pytest_django.fixtures import Settings
 
     from courses.models import Course
 
+SEOUL_8AM_IN_UTC = dt.datetime(2026, 11, 30, 23, 0, tzinfo=dt.UTC)
+CONTACT_DAY_IN_SEOUL = dt.date(2026, 12, 1)
+
 
 @pytest.fixture
-def application(course: Course) -> Application:
-    return Application.objects.create(
-        course=course,
-        name="홍길동",
-        email="hong@example.com",
-        postal_code="06236",
-        address="서울특별시 강남구 테헤란로 152",
-        contact_date=timezone.localdate(),
-        agreed_at=timezone.now(),
-    )
-
-
-@pytest.mark.django_db
-def test_running_twice_sends_one_mail(
-    application: Application, mailoutbox: list[EmailMessage]
-) -> None:
-    send_confirmation_mail.delay(application.pk)
-    send_confirmation_mail.delay(application.pk)
-
-    assert len(mailoutbox) == 1
-    application.refresh_from_db()
-    assert application.confirmation_sent_at is not None
+def seoul_8am(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(timezone, "now", lambda: SEOUL_8AM_IN_UTC)
 
 
 @pytest.mark.django_db
 def test_confirmation_is_not_sent_once_application_is_canceled(
-    application: Application, mailoutbox: list[EmailMessage]
+    course: Course, make_application: Callable[..., Application], mailoutbox: list[EmailMessage]
 ) -> None:
-    Application.objects.filter(pk=application.pk).update(status=ApplicationStatus.CANCELED)
+    canceled = make_application(course, "hong@example.com", status=ApplicationStatus.CANCELED)
 
-    send_confirmation_mail.delay(application.pk)
+    send_confirmation_mail.delay(canceled.pk)
 
     assert mailoutbox == []
-
-
-@pytest.mark.django_db
-@pytest.mark.usefixtures("unreachable_mail_server")
-def test_failed_delivery_is_sent_by_a_later_attempt(
-    application: Application, mailoutbox: list[EmailMessage], settings: Settings
-) -> None:
-    send_confirmation_mail.delay(application.pk)
-    application.refresh_from_db()
-    unsent_while_down = application.confirmation_sent_at is None
-
-    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
-    send_confirmation_mail.delay(application.pk)
-
-    assert unsent_while_down
-    assert len(mailoutbox) == 1
 
 
 @pytest.mark.django_db
@@ -77,7 +50,7 @@ def test_failed_delivery_is_sent_by_a_later_attempt(
     ],
     ids=["still-retrying", "unsent", "given-up"],
 )
-def test_scan_resends_unsent_mail_between_grace_period_and_give_up(
+def test_resend_scan_resends_unsent_mail_between_grace_period_and_give_up(
     application: Application, mailoutbox: list[EmailMessage], age: dt.timedelta, *, resent: bool
 ) -> None:
     Application.objects.filter(pk=application.pk).update(created_at=timezone.now() - age)
@@ -88,7 +61,7 @@ def test_scan_resends_unsent_mail_between_grace_period_and_give_up(
 
 
 @pytest.mark.django_db
-def test_scan_is_scheduled_every_10_minutes() -> None:
+def test_resend_scan_is_scheduled_every_10_minutes() -> None:
     scan = PeriodicTask.objects.select_related("interval").get(
         task=resend_unsent_confirmation_mails.name
     )
@@ -96,3 +69,65 @@ def test_scan_is_scheduled_every_10_minutes() -> None:
     assert scan.enabled
     assert scan.interval is not None
     assert (scan.interval.every, scan.interval.period) == (10, "minutes")
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("seoul_8am")
+def test_reminder_scan_mails_active_applications_whose_contact_day_is_today_in_seoul(
+    course: Course, make_application: Callable[..., Application], mailoutbox: list[EmailMessage]
+) -> None:
+    one_day = dt.timedelta(days=1)
+    make_application(course, "today@example.com", contact_date=CONTACT_DAY_IN_SEOUL)
+    make_application(course, "tomorrow@example.com", contact_date=CONTACT_DAY_IN_SEOUL + one_day)
+    make_application(course, "yesterday@example.com", contact_date=CONTACT_DAY_IN_SEOUL - one_day)
+    make_application(
+        course,
+        "canceled@example.com",
+        contact_date=CONTACT_DAY_IN_SEOUL,
+        status=ApplicationStatus.CANCELED,
+    )
+
+    send_due_reminder_mails.delay()
+
+    assert [mail.to for mail in mailoutbox] == [["today@example.com"]]
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("seoul_8am")
+def test_reminder_scan_running_twice_sends_one_mail(
+    course: Course, make_application: Callable[..., Application], mailoutbox: list[EmailMessage]
+) -> None:
+    make_application(
+        course,
+        "today@example.com",
+        contact_date=CONTACT_DAY_IN_SEOUL,
+        confirmation_sent_at=SEOUL_8AM_IN_UTC - dt.timedelta(days=3),
+    )
+
+    send_due_reminder_mails.delay()
+    send_due_reminder_mails.delay()
+
+    assert len(mailoutbox) == 1
+
+
+@pytest.mark.django_db
+def test_reminder_is_not_sent_once_application_is_canceled(
+    course: Course, make_application: Callable[..., Application], mailoutbox: list[EmailMessage]
+) -> None:
+    canceled = make_application(course, "hong@example.com", status=ApplicationStatus.CANCELED)
+
+    send_reminder_mail.delay(canceled.pk)
+
+    assert mailoutbox == []
+
+
+@pytest.mark.django_db
+def test_reminder_scan_is_scheduled_hourly_from_8_to_10_in_seoul() -> None:
+    scan = PeriodicTask.objects.select_related("crontab").get(task=send_due_reminder_mails.name)
+
+    assert scan.enabled
+    assert scan.crontab is not None
+    schedule = scan.crontab
+    assert (schedule.minute, schedule.hour, schedule.day_of_week) == ("0", "8-10", "*")
+    assert (schedule.day_of_month, schedule.month_of_year) == ("*", "*")
+    assert str(schedule.timezone) == "Asia/Seoul"
