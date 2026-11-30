@@ -1,6 +1,7 @@
 x-local: &local
   environment:
     DJANGO_SETTINGS_MODULE: config.settings.local
+    PYTHONPYCACHEPREFIX: /tmp/pycache
   volumes:
     - ./src:/app
     - /app/.venv
