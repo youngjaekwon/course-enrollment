@@ -20,7 +20,7 @@
 | [0012](0012-media-storage.md) | 업로드 파일 저장소: 개발은 로컬 디스크, 운영은 S3 | 승인 |
 | [0013](0013-model-queries-and-serializers.md) | 앱 내부 레이어: 조회 조건은 모델에 두고 serializers를 나눔 | 승인, 레이어 목록 확장 (0015) |
 | [0014](0014-api-pagination.md) | API 페이지네이션: 페이지 번호 방식을 기본값으로 | 승인 |
-| [0015](0015-api-docs.md) | API 문서: Swagger UI 정적 파일을 직접 서빙 | 승인 |
+| [0015](0015-api-docs.md) | API 문서: 운영은 staff 전용, Swagger UI 정적 파일은 직접 서빙 | 승인 |
 
 ## 템플릿
 
