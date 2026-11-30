@@ -1,1 +1,50 @@
-# Create your models here.
+import uuid
+
+from django.db import models
+
+from courses.models import Course
+
+
+class ApplicationStatus(models.TextChoices):
+    RECEIVED = "RECEIVED", "접수"
+    REVIEWING = "REVIEWING", "확인중"
+    COMPLETED = "COMPLETED", "완료"
+    CANCELED = "CANCELED", "취소"
+
+
+class Application(models.Model):
+    public_id = models.UUIDField(default=uuid.uuid7, unique=True, editable=False)
+    course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name="applications")
+    name = models.CharField(max_length=50)
+    email = models.EmailField()
+    postal_code = models.CharField(max_length=5)
+    address = models.CharField(max_length=200)
+    address_detail = models.CharField(max_length=200, blank=True)
+    contact_date = models.DateField()
+    status = models.CharField(
+        max_length=20, choices=ApplicationStatus, default=ApplicationStatus.RECEIVED
+    )
+    admin_memo = models.TextField(blank=True)
+    agreed_at = models.DateTimeField()
+    confirmation_sent_at = models.DateTimeField(null=True, blank=True)
+    reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(
+                fields=("course", "email"), name="application_unique_course_email"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status__in=ApplicationStatus.values),
+                name="application_valid_status",
+            ),
+        )
+        indexes = (
+            models.Index(fields=("status",), name="application_status_idx"),
+            models.Index(fields=("contact_date",), name="application_contact_date_idx"),
+        )
+
+    def __str__(self) -> str:
+        return f"{self.name} <{self.email}>"
