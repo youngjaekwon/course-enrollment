@@ -9,6 +9,7 @@ dependencies = [
     "django-storages[s3]>=1.14.6",
     "django-stubs-ext>=6.1.2",
     "djangorestframework>=3.18.3",
+    "drf-spectacular[sidecar]>=0.30.0",
     "gunicorn>=27.0.1",
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.9",
@@ -114,11 +115,12 @@ type = "layers"
 layers = ["config", "notifications | exports", "applications", "courses"]
 
 [[tool.importlinter.contracts]]
-name = "앱 내부 레이어: api·admin·tasks·receivers·views·urls → serializers → services → models"
+name = "앱 내부 레이어: api·admin·tasks·receivers·views·urls → schemas → serializers → services → models"
 type = "layers"
 containers = ["courses", "applications", "notifications", "exports"]
 layers = [
     "(api) : (admin) : (tasks) : (receivers) : (views) : (urls)",
+    "(schemas)",
     "(serializers)",
     "(services)",
     "(models)",

@@ -26,7 +26,8 @@
 의존 방향과 앱 내부 레이어는 [ADR 0003](docs/adr/0003-app-structure-and-data-model.md), [ADR 0013](docs/adr/0013-model-queries-and-serializers.md)을 따르고 import-linter가 강제한다.
 
 - 앱 사이: `config` → `notifications`, `exports` → `applications` → `courses`
-- 앱 안: `api` · `admin` · `tasks` · `receivers` · `views` · `urls` → `serializers` → `services` → `models`
+- 앱 안: `api` · `admin` · `tasks` · `receivers` · `views` · `urls` → `schemas` → `serializers` → `services` → `models`
+- API 문서 데코레이터(`@extend_schema`)는 `schemas.py`에 두고 `api.py`에서 import해 붙인다
 - 조회 조건(공개 여부, 함께 가져올 관계, 정렬)은 모델의 QuerySet과 `Meta`에 두고, 템플릿 뷰와 API가 같이 쓴다
 - `services`는 여러 모델, 트랜잭션, 캐시, 외부 효과가 얽힌 로직에만 만든다. 쿼리 하나를 감싸는 함수는 만들지 않는다
 
