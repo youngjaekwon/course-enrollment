@@ -1,6 +1,6 @@
 # 0004. 실행 환경: uv, Docker Compose, Nginx, Gunicorn
 
-- 상태: 승인
+- 상태: 승인, Nginx의 `X-Forwarded-Proto` 전달 시점은 대체됨 ([0026](0026-load-testing.md))
 - 날짜: 2026-11-29
 
 ## 맥락

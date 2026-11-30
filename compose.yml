@@ -15,6 +15,7 @@ x-django: &django
     REDIS_HOST: redis
     REDIS_PORT: "6379"
     REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+    APPLICATION_CREATE_THROTTLE_RATE: ${APPLICATION_CREATE_THROTTLE_RATE:-10/minute}
     AWS_STORAGE_BUCKET_NAME: ${AWS_STORAGE_BUCKET_NAME:?}
     AWS_S3_REGION_NAME: ${AWS_S3_REGION_NAME:?}
     AWS_S3_ENDPOINT_URL: http://s3:8333
@@ -26,6 +27,10 @@ x-django: &django
     GOOGLE_SHEETS_SPREADSHEET_ID: ${GOOGLE_SHEETS_SPREADSHEET_ID:-}
     EMAIL_HOST: mailpit
     EMAIL_PORT: "1025"
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+    OTEL_LOGS_EXPORTER: none
+    OTEL_METRIC_EXPORT_INTERVAL: "15000"
 
 x-celery-dependencies: &celery-dependencies
   release:
@@ -142,6 +147,59 @@ services:
       web:
         condition: service_healthy
         restart: true
+
+  otel-collector:
+    image: otel/opentelemetry-collector:0.166.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-otlp-receiver
+      - --enable-feature=exemplar-storage,created-timestamp-zero-ingestion
+
+  tempo:
+    image: grafana/tempo:2.10.10
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./observability/tempo.yaml:/etc/tempo.yaml:ro
+
+  loki:
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/local-config.yaml", "-querier.max-query-series=100000"]
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME}
+    volumes:
+      - ./observability/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - ./observability/grafana:/etc/grafana/provisioning:ro
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [loadtest]
+    working_dir: /loadtest
+    volumes:
+      - ./loadtest:/loadtest:ro
+    depends_on:
+      nginx:
+        condition: service_started
 
 volumes:
   postgres-data:

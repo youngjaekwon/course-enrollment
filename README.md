@@ -27,6 +27,7 @@ docker compose exec web python manage.py createsuperuser
 - Django admin: http://localhost:8000/admin/
 - API 문서(Swagger UI): http://localhost:8000/api/docs/
 - 보낸 메일(Mailpit): http://localhost:8025/
+- 메트릭·트레이스·로그(Grafana): http://localhost:3000/ (대시보드 `course-enrollment`)
 
 ## Google Sheets 내보내기 (선택)
 
@@ -54,6 +55,7 @@ GOOGLE_SHEETS_SPREADSHEET_ID=<스프레드시트 주소 /d/와 /edit 사이의 �
 | `make check` | 린트, 타입, 의존 방향, 테스트, Django 검사 |
 | `make up` / `make down` | 개발 스택 실행·중지 |
 | `docker compose -f compose.yml up` | 운영 형태로 실행 (Nginx → Gunicorn, production 설정) |
+| `docker compose -f compose.yml run --rm k6 run <스크립트>` | 부하 테스트 ([docs/load-testing.md](docs/load-testing.md)) |
 
 ## 사용 기술
 
@@ -65,6 +67,7 @@ GOOGLE_SHEETS_SPREADSHEET_ID=<스프레드시트 주소 /d/와 /edit 사이의 �
 | 메일 | SMTP, Mailpit(로컬에서 메일 서버 대신) |
 | 파일 저장소 | 로컬 디스크(개발), Amazon S3(운영), SeaweedFS(로컬에서 S3 대신) |
 | 서버 | Nginx, Gunicorn |
+| 관측성 | django-structlog(JSON 로그), OpenTelemetry, Grafana, Prometheus, Tempo, Loki, Alloy |
 | 실행 환경 | Docker Compose, uv |
 | 품질 | ruff, mypy (django-stubs), import-linter, pytest, pre-commit, GitHub Actions |
 
