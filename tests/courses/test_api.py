@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from pytest_django import DjangoAssertNumQueries
 
 LIST_URL = reverse("courses:api-list")
+PAGE_SIZE = 20
 
 
 def create_course(
@@ -36,7 +37,8 @@ def test_list_returns_only_active_courses_in_creation_order(client: Client) -> N
     response = client.get(LIST_URL)
 
     assert response.status_code == 200
-    assert [course["title"] for course in response.json()] == ["파이썬 기초", "Django 입문"]
+    titles = [course["title"] for course in response.json()["results"]]
+    assert titles == ["파이썬 기초", "Django 입문"]
 
 
 @pytest.mark.django_db
@@ -47,14 +49,19 @@ def test_list_item_identifies_course_by_slug_with_absolute_image_url(client: Cli
 
     response = client.get(LIST_URL)
 
-    assert response.json() == [
-        {
-            "slug": "파이썬-기초",
-            "title": "파이썬 기초",
-            "summary": "요약",
-            "image": "http://testserver/media/courses/cover.png",
-        }
-    ]
+    assert response.json() == {
+        "count": 1,
+        "next": None,
+        "previous": None,
+        "results": [
+            {
+                "slug": "파이썬-기초",
+                "title": "파이썬 기초",
+                "summary": "요약",
+                "image": "http://testserver/media/courses/cover.png",
+            }
+        ],
+    }
 
 
 @pytest.mark.django_db
@@ -64,10 +71,33 @@ def test_list_query_count_does_not_grow_with_courses(
     for title in ("파이썬 기초", "Django 입문", "쿠버네티스 운영"):
         create_course(title, curriculum=("1강", "2강"))
 
-    with django_assert_num_queries(1):
+    with django_assert_num_queries(2):
         response = client.get(LIST_URL)
 
-    assert len(response.json()) == 3
+    assert response.json()["count"] == 3
+
+
+@pytest.mark.django_db
+def test_courses_beyond_page_size_continue_on_next_page(client: Client) -> None:
+    for number in range(1, PAGE_SIZE + 2):
+        create_course(f"교육 {number}")
+
+    first = client.get(LIST_URL).json()
+    second = client.get(first["next"]).json()
+
+    assert (first["count"], len(first["results"])) == (PAGE_SIZE + 1, PAGE_SIZE)
+    assert first["next"] == "http://testserver/api/courses/?page=2"
+    assert [course["title"] for course in second["results"]] == [f"교육 {PAGE_SIZE + 1}"]
+    assert (second["next"], second["previous"]) == (None, "http://testserver/api/courses/")
+
+
+@pytest.mark.django_db
+def test_page_out_of_range_is_not_found(client: Client) -> None:
+    create_course("파이썬 기초")
+
+    response = client.get(LIST_URL, {"page": 2})
+
+    assert response.status_code == 404
 
 
 @pytest.mark.django_db
