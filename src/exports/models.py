@@ -1,6 +1,6 @@
-import uuid
-
 from django.db import models
+
+from common.models import PublicIdModel
 
 
 class SheetsExportStatus(models.TextChoices):
@@ -9,8 +9,7 @@ class SheetsExportStatus(models.TextChoices):
     FAILED = "FAILED", "실패"
 
 
-class SheetsExport(models.Model):
-    public_id = models.UUIDField(default=uuid.uuid7, unique=True, editable=False)
+class SheetsExport(PublicIdModel):
     status = models.CharField(
         max_length=20, choices=SheetsExportStatus, default=SheetsExportStatus.QUEUED
     )

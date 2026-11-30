@@ -1,8 +1,8 @@
-import uuid
 from typing import Self
 
 from django.db import models
 
+from common.models import PublicIdModel
 from courses.models import Course
 
 
@@ -24,8 +24,7 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
         return self.exclude(status__in=(ApplicationStatus.CANCELED, ApplicationStatus.COMPLETED))
 
 
-class Application(models.Model):
-    public_id = models.UUIDField(default=uuid.uuid7, unique=True, editable=False)
+class Application(PublicIdModel):
     course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name="applications")
     name = models.CharField(max_length=50)
     email = models.EmailField()

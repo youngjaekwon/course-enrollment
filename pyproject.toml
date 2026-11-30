@@ -132,7 +132,7 @@ layers = ["config", "notifications | exports", "applications", "courses", "commo
 [[tool.importlinter.contracts]]
 name = "앱 내부 레이어: api·admin·tasks·receivers·views·urls → schemas → serializers → services → models"
 type = "layers"
-containers = ["courses", "applications", "notifications", "exports"]
+containers = ["courses", "applications", "notifications", "exports", "common"]
 layers = [
     "(api) : (admin) : (tasks) : (receivers) : (views) : (urls)",
     "(schemas)",

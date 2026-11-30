@@ -1,5 +1,6 @@
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 
+from common.schemas import PAGE_OUT_OF_RANGE
 from courses.serializers import CourseDetailSerializer, CourseSummarySerializer
 
 course_list_schema = extend_schema(
@@ -7,7 +8,7 @@ course_list_schema = extend_schema(
     description="공개된 교육을 등록 순서대로 한 페이지에 20개씩 반환합니다. 커리큘럼은 빠집니다.",
     responses={
         200: CourseSummarySerializer,
-        404: OpenApiResponse(description="범위를 벗어난 페이지입니다."),
+        404: PAGE_OUT_OF_RANGE,
     },
 )
 
