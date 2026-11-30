@@ -11,7 +11,7 @@
 | [0003](0003-app-structure-and-data-model.md) | 앱 구성, 의존 방향, 데이터 모델 | 승인, 일부 대체됨 (0013) |
 | [0004](0004-runtime-environment.md) | 실행 환경: uv, Docker Compose, Nginx, Gunicorn | 승인 |
 | [0005](0005-async-tasks-and-scheduling.md) | 비동기 작업과 스케줄: Celery, django-celery-beat | 승인 |
-| [0006](0006-caching-strategy.md) | 공개 교육 데이터 캐싱 | 승인 |
+| [0006](0006-caching-strategy.md) | 공개 교육 데이터 캐싱 | 승인, 구체화 (0016) |
 | [0007](0007-observability.md) | 관측성: OpenTelemetry와 Grafana 스택 | 승인 |
 | [0008](0008-api-first-development-order.md) | 개발 순서: API 먼저, 화면은 DESIGN.md 이후 | 승인 |
 | [0009](0009-settings-and-secrets.md) | 설정 분리와 비밀값 관리 | 승인 |
@@ -21,6 +21,7 @@
 | [0013](0013-model-queries-and-serializers.md) | 앱 내부 레이어: 조회 조건은 모델에 두고 serializers를 나눔 | 승인, 레이어 목록 확장 (0015) |
 | [0014](0014-api-pagination.md) | API 페이지네이션: 페이지 번호 방식을 기본값으로 | 승인 |
 | [0015](0015-api-docs.md) | API 문서: 운영은 staff 전용, Swagger UI 정적 파일은 직접 서빙 | 승인 |
+| [0016](0016-course-cache-keys.md) | 교육 캐시: 목록은 키 하나, 상세는 slug별 키, 커밋 뒤 무효화 | 승인 |
 
 ## 템플릿
 

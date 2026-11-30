@@ -1,0 +1,138 @@
+from typing import TYPE_CHECKING
+
+import pytest
+from django.core.cache import cache
+from redis.exceptions import ConnectionError as RedisConnectionError
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from django.test import Client
+    from pytest_django import DjangoCaptureOnCommitCallbacks
+
+    from courses.models import Course
+
+
+def curriculum_titles(client: Client, detail_url: str) -> list[str]:
+    return [item["title"] for item in client.get(detail_url).json()["curriculum"]]
+
+
+@pytest.mark.django_db
+def test_new_course_appears_in_list(
+    cached_course: Course,
+    make_course: Callable[..., Course],
+    listed_course_titles: Callable[[], list[str]],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    with django_capture_on_commit_callbacks(execute=True):
+        make_course("Django 입문")
+
+    assert listed_course_titles() == [cached_course.title, "Django 입문"]
+
+
+@pytest.mark.django_db
+def test_edited_course_is_shown_in_list_and_detail(
+    client: Client,
+    cached_course: Course,
+    course_detail_url: Callable[[str], str],
+    listed_course_titles: Callable[[], list[str]],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    with django_capture_on_commit_callbacks(execute=True):
+        cached_course.title = "파이썬 중급"
+        cached_course.save()
+
+    assert listed_course_titles() == ["파이썬 중급"]
+    assert client.get(course_detail_url(cached_course.slug)).json()["title"] == "파이썬 중급"
+
+
+@pytest.mark.django_db
+def test_deactivated_course_disappears(
+    client: Client,
+    cached_course: Course,
+    course_detail_url: Callable[[str], str],
+    listed_course_titles: Callable[[], list[str]],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    with django_capture_on_commit_callbacks(execute=True):
+        cached_course.is_active = False
+        cached_course.save()
+
+    assert listed_course_titles() == []
+    assert client.get(course_detail_url(cached_course.slug)).status_code == 404
+
+
+@pytest.mark.django_db
+def test_deleted_course_disappears(
+    client: Client,
+    cached_course: Course,
+    course_detail_url: Callable[[str], str],
+    listed_course_titles: Callable[[], list[str]],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    detail_url = course_detail_url(cached_course.slug)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        cached_course.delete()
+
+    assert listed_course_titles() == []
+    assert client.get(detail_url).status_code == 404
+
+
+@pytest.mark.django_db
+def test_curriculum_changes_are_shown_in_detail(
+    client: Client,
+    cached_course: Course,
+    course_detail_url: Callable[[str], str],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    detail_url = course_detail_url(cached_course.slug)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        cached_course.curriculum_items.create(order=2, title="함수")
+    assert curriculum_titles(client, detail_url) == ["변수", "함수"]
+
+    with django_capture_on_commit_callbacks(execute=True):
+        cached_course.curriculum_items.get(title="변수").delete()
+    assert curriculum_titles(client, detail_url) == ["함수"]
+
+
+@pytest.mark.django_db
+def test_cache_is_kept_until_the_change_is_committed(
+    cached_course: Course,
+    listed_course_titles: Callable[[], list[str]],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    with django_capture_on_commit_callbacks() as callbacks:
+        cached_course.title = "파이썬 중급"
+        cached_course.save()
+
+    assert listed_course_titles() == ["파이썬 기초"]
+
+    for callback in callbacks:
+        callback()
+
+    assert listed_course_titles() == ["파이썬 중급"]
+
+
+@pytest.mark.django_db
+def test_failed_cache_deletion_is_logged_without_failing_the_save(
+    cached_course: Course,
+    listed_course_titles: Callable[[], list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    def unreachable_cache(*_: object) -> None:
+        raise RedisConnectionError
+
+    monkeypatch.setattr(cache, "delete_many", unreachable_cache)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        cached_course.title = "파이썬 중급"
+        cached_course.save()
+
+    cached_course.refresh_from_db()
+    assert cached_course.title == "파이썬 중급"
+    assert "Error calling forget_changed_course" in caplog.text
+    assert listed_course_titles() == ["파이썬 기초"]

@@ -2,6 +2,8 @@ from pathlib import Path
 
 import django_stubs_ext
 import environ
+from redis.backoff import ExponentialBackoff
+from redis.retry import Retry
 
 django_stubs_ext.monkeypatch()
 
@@ -75,7 +77,12 @@ CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
         "LOCATION": f"redis://{env.str('REDIS_HOST')}:{env.int('REDIS_PORT', default=6379)}/0",
-        "OPTIONS": {"password": env.str("REDIS_PASSWORD")},
+        "OPTIONS": {
+            "password": env.str("REDIS_PASSWORD"),
+            "retry": Retry(ExponentialBackoff(cap=0.5, base=0.05), retries=3),
+            "socket_connect_timeout": 1,
+            "socket_timeout": 1,
+        },
     },
 }
 
