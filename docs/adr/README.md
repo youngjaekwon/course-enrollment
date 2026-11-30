@@ -25,9 +25,11 @@
 | [0017](0017-parallel-worktrees.md) | 병렬 작업: worktree마다 compose 프로젝트와 포트를 나눔 | 승인 |
 | [0018](0018-application-abuse-prevention.md) | 신청 남용 방지: IP별 분당 10회 제한과 honeypot | 승인 |
 | [0019](0019-admin-application-api.md) | 관리자 신청 API: 세션 인증만 받고, 필터는 serializer로 검증 | 승인 |
-| [0020](0020-google-sheets-export.md) | Google Sheets 내보내기: 선택 연동, 내보낼 때마다 새 탭, 지금은 동기 처리 | 승인 |
+| [0020](0020-google-sheets-export.md) | Google Sheets 내보내기: 선택 연동, 내보낼 때마다 새 탭, 지금은 동기 처리 | 승인, 일부 대체됨 (0023) |
 | [0021](0021-confirmation-mail-recovery.md) | 확인 메일 유실 대비: 미발송 재발송 스캔 | 승인 |
 | [0022](0022-reminder-mail-schedule.md) | 연락일 안내 메일: 당일 08~18시 매시 스캔 | 승인 |
+| [0023](0023-sheets-export-task.md) | Google Sheets 내보내기를 작업 큐로: 내보내기 기록과 일시 오류 재시도 | 승인 |
+| [0024](0024-csv-export.md) | CSV 내보내기: 별도 경로, 연동과 상관없이 사용, 수식 차단 | 승인 |
 
 ## 템플릿
 

@@ -1,5 +1,6 @@
 import datetime as dt
 import uuid
+import zoneinfo
 from typing import TYPE_CHECKING, Any
 from unittest.mock import ANY
 
@@ -25,6 +26,7 @@ JSON = "application/json"
 WRITE_ONLY_FIELDS = frozenset({"privacy_agreed", "website"})
 APPLICATIONS_PER_MINUTE = 10
 ALL_FILTERABLE_NAMES = frozenset({"김철수", "이영희", "박민수", "김지민"})
+SEOUL = zoneinfo.ZoneInfo("Asia/Seoul")
 
 
 def expected_response(payload: dict[str, object]) -> dict[str, object]:
@@ -253,13 +255,39 @@ def test_staff_can_combine_filters_and_search(
 
 
 @pytest.mark.django_db
+def test_created_period_includes_both_end_dates_in_seoul_time(
+    staff_client: Client, course: Course, make_application: Callable[..., Application]
+) -> None:
+    created_times = {
+        "전날 밤": dt.datetime(2026, 11, 29, 23, 59, tzinfo=SEOUL),
+        "첫날 자정": dt.datetime(2026, 11, 30, 0, 0, tzinfo=SEOUL),
+        "마지막 날 밤": dt.datetime(2026, 12, 1, 23, 59, tzinfo=SEOUL),
+        "다음 날 새벽": dt.datetime(2026, 12, 2, 0, 10, tzinfo=SEOUL),
+    }
+    for index, (name, created_at) in enumerate(created_times.items()):
+        applied = make_application(course, f"{index}@example.com", name=name)
+        Application.objects.filter(pk=applied.pk).update(created_at=created_at)
+
+    response = staff_client.get(
+        ADMIN_LIST_URL, {"created_from": "2026-11-30", "created_to": "2026-12-01"}
+    )
+
+    assert set(listed_names(response.json())) == {"첫날 자정", "마지막 날 밤"}
+
+
+@pytest.mark.django_db
 def test_invalid_filter_values_are_reported_per_parameter(staff_client: Client) -> None:
-    query = {"status": "DONE", "course": "없는-교육", "contact_date_from": "12월 1일"}
+    query = {
+        "status": "DONE",
+        "course": "없는-교육",
+        "created_to": "어제",
+        "contact_date_from": "12월 1일",
+    }
 
     response = staff_client.get(ADMIN_LIST_URL, query)
 
     assert response.status_code == 400
-    assert set(response.json()) == {"status", "course", "contact_date_from"}
+    assert set(response.json()) == {"status", "course", "created_to", "contact_date_from"}
 
 
 @pytest.mark.django_db

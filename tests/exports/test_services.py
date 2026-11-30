@@ -1,21 +1,23 @@
+import csv
+import io
 from typing import TYPE_CHECKING
-from unittest.mock import ANY, Mock
+from unittest.mock import ANY
 
 import pytest
 from django.urls import reverse
-from gspread.exceptions import APIError, SpreadsheetNotFound
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from django.test import Client
-    from pytest_django.fixtures import Settings
 
     from applications.models import Application
     from courses.models import Course
     from tests.exports.fakes import FakeSpreadsheet
 
 EXPORT_URL = reverse("exports:api-sheets")
+CSV_URL = reverse("exports:api-csv")
+DECEMBER_CONTACTS = "contact_date_from=2026-12-01&contact_date_to=2026-12-31"
 HEADER = [
     "접수 시각",
     "교육",
@@ -30,14 +32,6 @@ HEADER = [
 ]
 
 
-def forbidden_api_error() -> APIError:
-    response = Mock()
-    response.json.return_value = {
-        "error": {"code": 403, "message": "The caller does not have permission"}
-    }
-    return APIError(response)
-
-
 @pytest.mark.django_db
 def test_filtered_applications_are_written_to_new_tab_as_plain_text(
     staff_client: Client,
@@ -49,7 +43,7 @@ def test_filtered_applications_are_written_to_new_tab_as_plain_text(
     make_application(course, "b@example.com", name="이영희", status="REVIEWING")
     make_application(course, "c@example.com", name="박민수", status="RECEIVED")
 
-    staff_client.post(f"{EXPORT_URL}?status=REVIEWING&ordering=name")
+    staff_client.post(f"{EXPORT_URL}?{DECEMBER_CONTACTS}&status=REVIEWING&ordering=name")
 
     [worksheet] = google_sheet.worksheets
     assert worksheet.title.startswith("신청 ")
@@ -88,53 +82,16 @@ def test_filtered_applications_are_written_to_new_tab_as_plain_text(
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("service_account_key", ["{not json", "[]", '{"type": "service_account"}'])
-def test_invalid_service_account_key_is_reported(
-    staff_client: Client, settings: Settings, service_account_key: str
+def test_formula_like_values_are_kept_as_text_in_csv(
+    staff_client: Client, course: Course, make_application: Callable[..., Application]
 ) -> None:
-    settings.GOOGLE_SERVICE_ACCOUNT_KEY = service_account_key
-    settings.GOOGLE_SHEETS_SPREADSHEET_ID = "spreadsheet-id"
+    names = ["=1+1", "+82 10", "-1", "@SUM(A1)", "\t=1", "\r=1", "홍길동"]
+    for index, name in enumerate(names):
+        make_application(course, f"{index}@example.com", name=name, admin_memo=name)
 
-    response = staff_client.post(EXPORT_URL)
+    response = staff_client.get(f"{CSV_URL}?{DECEMBER_CONTACTS}")
 
-    assert response.status_code == 502
-    assert "GOOGLE_SERVICE_ACCOUNT_JSON" in response.json()["detail"]
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize(
-    ("step", "error"),
-    [
-        ("open_error", SpreadsheetNotFound()),
-        ("open_error", PermissionError()),
-        ("add_error", forbidden_api_error()),
-    ],
-    ids=["not-found", "not-shared", "shared-as-viewer"],
-)
-def test_spreadsheet_not_editable_asks_to_share_with_service_account(
-    staff_client: Client, google_sheet: FakeSpreadsheet, step: str, error: Exception
-) -> None:
-    setattr(google_sheet, step, error)
-
-    response = staff_client.post(EXPORT_URL)
-
-    assert response.status_code == 502
-    detail = response.json()["detail"]
-    assert "편집자로 공유하세요" in detail
-    assert google_sheet.service_account_email in detail
-
-
-@pytest.mark.django_db
-def test_failed_write_removes_new_tab_and_asks_to_retry(
-    staff_client: Client, google_sheet: FakeSpreadsheet, caplog: pytest.LogCaptureFixture
-) -> None:
-    google_sheet.write_error = TimeoutError("read timed out")
-
-    response = staff_client.post(EXPORT_URL)
-
-    assert response.status_code == 502
-    assert response.json() == {
-        "detail": "Google Sheets에 쓰지 못했습니다. 잠시 후 다시 시도하세요."
-    }
-    assert google_sheet.worksheets == []
-    assert "Google Sheets 내보내기 실패" in caplog.text
+    rows = list(csv.reader(io.StringIO(response.content.decode().removeprefix("\ufeff"))))
+    name_and_memo = {(row[2], row[9]) for row in rows[1:]}
+    expected = {"'=1+1", "'+82 10", "'-1", "'@SUM(A1)", "'\t=1", "'\r=1", "홍길동"}
+    assert name_and_memo == {(value, value) for value in expected}

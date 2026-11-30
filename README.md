@@ -30,7 +30,7 @@ docker compose exec web python manage.py createsuperuser
 
 ## Google Sheets 내보내기 (선택)
 
-관리자는 `POST /api/admin/applications/export/`로 현재 필터 조건의 신청 목록을 스프레드시트의 새 탭에 내보냅니다. 설정하지 않으면 이 기능만 꺼진 채로 실행되고, 내보내기 요청은 404를 받습니다. 켜는 방법은 다음과 같습니다.
+관리자는 `POST /api/admin/applications/export/`로 현재 필터 조건의 신청 목록을 스프레드시트의 새 탭에 내보냅니다. 접수일이나 연락 가능 날짜 중 한 기간을 꼭 정해야 합니다. 시트에는 worker가 쓰고, 결과(시트 링크나 실패 이유)는 응답의 `Location` 주소나 Django admin의 Sheets exports에서 봅니다. 설정하지 않으면 이 기능만 꺼진 채로 실행되고, 내보내기 요청은 404를 받습니다. 켜는 방법은 다음과 같습니다.
 
 1. [Google Cloud 콘솔](https://console.cloud.google.com/)에서 프로젝트를 고르고 **Google Sheets API**를 사용 설정합니다.
 2. **IAM 및 관리자 → 서비스 계정**에서 서비스 계정을 만듭니다. 역할은 주지 않아도 됩니다.
@@ -44,6 +44,8 @@ GOOGLE_SHEETS_SPREADSHEET_ID=<스프레드시트 주소 /d/와 /edit 사이의 �
 ```
 
 키 파일 내용은 `python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin), separators=(',', ':')))" < key.json`으로 한 줄로 만듭니다. 작은따옴표로 감싸야 `\n`이 그대로 전달됩니다. 키 파일과 `.env`는 커밋하지 않습니다.
+
+연동이 없어도 `GET /api/admin/applications/export.csv`로 같은 조건의 신청 목록을 CSV 파일로 받을 수 있습니다. 엑셀에서 수식으로 실행될 수 있는 값(`=`, `+`, `-`, `@`로 시작) 앞에는 `'`를 붙입니다.
 
 ## 명령
 
