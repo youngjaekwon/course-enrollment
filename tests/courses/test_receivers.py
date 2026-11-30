@@ -1,6 +1,8 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from django.core.cache import cache
+from redis.exceptions import ConnectionError as RedisConnectionError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -111,3 +113,26 @@ def test_cache_is_kept_until_the_change_is_committed(
         callback()
 
     assert listed_course_titles() == ["파이썬 중급"]
+
+
+@pytest.mark.django_db
+def test_failed_cache_deletion_is_logged_without_failing_the_save(
+    cached_course: Course,
+    listed_course_titles: Callable[[], list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    def unreachable_cache(*_: object) -> None:
+        raise RedisConnectionError
+
+    monkeypatch.setattr(cache, "delete_many", unreachable_cache)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        cached_course.title = "파이썬 중급"
+        cached_course.save()
+
+    cached_course.refresh_from_db()
+    assert cached_course.title == "파이썬 중급"
+    assert "Error calling forget_changed_course" in caplog.text
+    assert listed_course_titles() == ["파이썬 기초"]
