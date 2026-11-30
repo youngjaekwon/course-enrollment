@@ -19,7 +19,7 @@
 ## 구조
 
 - `src/`: Django 코드. `config/`(settings, urls, health)와 앱 `courses`, `applications`, `notifications`, `exports`
-- `tests/`: pytest. 앱 구조를 따라 디렉터리를 나눈다
+- `tests/`: pytest. 테스트 대상과 같은 경로에 `test_<파일 이름>.py`로 둔다. 예: `src/courses/api.py` → `tests/courses/test_api.py`, `src/courses/fixtures/sample_courses.json` → `tests/courses/fixtures/test_sample_courses.py`
 - `nginx/`, `compose.yml`, `compose.override.yml`, `Dockerfile`: 실행 환경
 - `docs/adr/`: 결정 기록
 

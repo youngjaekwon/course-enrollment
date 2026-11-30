@@ -62,29 +62,11 @@ def test_course_created_in_admin_gets_korean_slug_and_ordered_curriculum(
 
 
 @pytest.mark.django_db
-def test_courses_with_same_title_get_numbered_slugs(admin_client: Client) -> None:
-    first = create_course(admin_client, course_form("파이썬 입문"))
-    second = create_course(admin_client, course_form("파이썬 입문"))
-
-    assert (first.slug, second.slug) == ("파이썬-입문", "파이썬-입문-2")
-
-
-@pytest.mark.django_db
-def test_numbered_slug_stays_within_max_length(admin_client: Client) -> None:
-    long_title = "가" * 100
-    create_course(admin_client, course_form(long_title))
-
-    second = create_course(admin_client, course_form(long_title))
-
-    assert second.slug == "가" * 98 + "-2"
-
-
-@pytest.mark.django_db
-def test_editing_title_keeps_existing_slug(admin_client: Client) -> None:
+def test_slug_cannot_be_changed_in_admin(admin_client: Client) -> None:
     course = create_course(admin_client, course_form("파이썬 입문"))
     change_url = reverse("admin:courses_course_change", args=[course.pk])
 
-    response = admin_client.post(change_url, course_form("파이썬 중급"))
+    response = admin_client.post(change_url, {**course_form("파이썬 중급"), "slug": "바꾼-slug"})
 
     assert response.status_code == 302
     course.refresh_from_db()
