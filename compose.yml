@@ -24,6 +24,14 @@ x-django: &django
     AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?}
     GOOGLE_SERVICE_ACCOUNT_JSON: ${GOOGLE_SERVICE_ACCOUNT_JSON:-}
     GOOGLE_SHEETS_SPREADSHEET_ID: ${GOOGLE_SHEETS_SPREADSHEET_ID:-}
+    EMAIL_HOST: mailpit
+    EMAIL_PORT: "1025"
+
+x-celery-dependencies: &celery-dependencies
+  release:
+    condition: service_completed_successfully
+  redis:
+    condition: service_healthy
 
 services:
   db:
@@ -107,6 +115,21 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
+
+  worker:
+    <<: *django
+    command: ["celery", "-A", "config", "worker", "--loglevel=INFO"]
+    depends_on: *celery-dependencies
+
+  beat:
+    <<: *django
+    command: ["celery", "-A", "config", "beat", "--loglevel=INFO"]
+    depends_on: *celery-dependencies
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
 
   nginx:
     image: nginx:1.30-alpine
