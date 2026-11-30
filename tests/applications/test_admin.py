@@ -30,7 +30,9 @@ def create_application(course: Course, name: str, email: str) -> Application:
     )
 
 
-def bulk_status_action(applications: list[Application], status: ApplicationStatus) -> dict[str, object]:
+def bulk_status_action(
+    applications: list[Application], status: ApplicationStatus
+) -> dict[str, object]:
     return {
         "action": f"change_status_to_{status.value.lower()}",
         "_selected_action": [str(application.pk) for application in applications],
@@ -45,7 +47,7 @@ def statuses() -> dict[str, str]:
 def test_non_staff_user_is_sent_to_admin_login(
     client: Client, django_user_model: type[User]
 ) -> None:
-    member = django_user_model.objects.create_user(username="member", password="password")
+    member = django_user_model.objects.create_user(username="member")
     client.force_login(member)
 
     response = client.get(CHANGELIST_URL)
@@ -63,7 +65,9 @@ def test_bulk_status_action_changes_every_selected_application(
     create_application(course, "이영희", "lee@example.com")
     before = first.updated_at
 
-    admin_client.post(CHANGELIST_URL, bulk_status_action([first, second], ApplicationStatus.COMPLETED))
+    admin_client.post(
+        CHANGELIST_URL, bulk_status_action([first, second], ApplicationStatus.COMPLETED)
+    )
 
     assert statuses() == {"홍길동": "COMPLETED", "김철수": "COMPLETED", "이영희": "RECEIVED"}
     first.refresh_from_db()
