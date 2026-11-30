@@ -41,6 +41,29 @@ def make_application() -> Callable[..., Application]:
 
 
 @pytest.fixture
+def application(course: Course, make_application: Callable[..., Application]) -> Application:
+    return make_application(course, "hong@example.com")
+
+
+@pytest.fixture
+def application_payload() -> Callable[..., dict[str, object]]:
+    def build(course: Course, **overrides: object) -> dict[str, object]:
+        return {
+            "course": course.slug,
+            "name": "홍길동",
+            "email": "hong@example.com",
+            "postal_code": "06236",
+            "address": "서울특별시 강남구 테헤란로 152",
+            "address_detail": "5층",
+            "contact_date": timezone.localdate().isoformat(),
+            "privacy_agreed": True,
+            **overrides,
+        }
+
+    return build
+
+
+@pytest.fixture
 def staff_user(django_user_model: type[User]) -> User:
     return django_user_model.objects.create_user("staff", is_staff=True)
 

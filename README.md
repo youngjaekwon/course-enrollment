@@ -26,6 +26,7 @@ docker compose exec web python manage.py createsuperuser
 - 헬스체크: http://localhost:8000/healthz
 - Django admin: http://localhost:8000/admin/
 - API 문서(Swagger UI): http://localhost:8000/api/docs/
+- 보낸 메일(Mailpit): http://localhost:8025/
 
 ## Google Sheets 내보내기 (선택)
 
@@ -58,6 +59,8 @@ GOOGLE_SHEETS_SPREADSHEET_ID=<스프레드시트 주소 /d/와 /edit 사이의 �
 |---|---|
 | 백엔드 | Python 3.14, Django 5.2 LTS, Django REST Framework |
 | DB / 캐시 | PostgreSQL 18, Redis 8 |
+| 작업 큐 / 스케줄 | Celery(브로커 Redis), django-celery-beat |
+| 메일 | SMTP, Mailpit(로컬에서 메일 서버 대신) |
 | 파일 저장소 | 로컬 디스크(개발), Amazon S3(운영), SeaweedFS(로컬에서 S3 대신) |
 | 서버 | Nginx, Gunicorn |
 | 실행 환경 | Docker Compose, uv |

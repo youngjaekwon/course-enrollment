@@ -1,0 +1,7 @@
+{% autoescape off %}{{ application.name }}님, 오늘은 신청하실 때 고르신 연락 가능 날짜입니다.
+
+교육: {{ application.course.title }}
+연락 가능 날짜: {{ application.contact_date }}
+
+오늘 중 담당자가 연락드리겠습니다.
+{% endautoescape %}

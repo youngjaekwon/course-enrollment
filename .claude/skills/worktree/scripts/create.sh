@@ -34,8 +34,9 @@ http_port=$((20000 + issue * 10))
 postgres_port=$((http_port + 1))
 redis_port=$((http_port + 2))
 s3_port=$((http_port + 3))
+mailpit_port=$((http_port + 4))
 
-for port in "$http_port" "$postgres_port" "$redis_port" "$s3_port"; do
+for port in "$http_port" "$postgres_port" "$redis_port" "$s3_port" "$mailpit_port"; do
   if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
     echo "포트 $port를 이미 쓰고 있습니다." >&2
     exit 1
@@ -50,13 +51,15 @@ awk \
   -v http="$http_port" \
   -v postgres="$postgres_port" \
   -v redis="$redis_port" \
-  -v s3="$s3_port" '
+  -v s3="$s3_port" \
+  -v mailpit="$mailpit_port" '
   BEGIN {
     value["COMPOSE_PROJECT_NAME"] = project
     value["HTTP_PORT"] = http
     value["POSTGRES_PORT"] = postgres
     value["REDIS_PORT"] = redis
     value["S3_PORT"] = s3
+    value["MAILPIT_PORT"] = mailpit
   }
   {
     key = $0
@@ -82,7 +85,8 @@ cat <<EOF
 worktree: $target
 브랜치: $branch (origin/main 기준)
 compose 프로젝트: $project
-포트: HTTP $http_port, Postgres $postgres_port, Redis $redis_port, S3 $s3_port
+포트: HTTP $http_port, Postgres $postgres_port, Redis $redis_port, S3 $s3_port, Mailpit $mailpit_port
 개발 스택 주소: http://localhost:$http_port/
+메일 확인 주소: http://localhost:$mailpit_port/
 새 세션 시작: cd $target && claude
 EOF

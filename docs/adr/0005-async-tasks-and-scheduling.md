@@ -1,6 +1,6 @@
 # 0005. 비동기 작업과 스케줄: Celery, django-celery-beat
 
-- 상태: 승인
+- 상태: 승인, 안내 메일 스캔 시각은 대체됨 ([0022](0022-reminder-mail-schedule.md))
 - 날짜: 2026-11-29
 
 ## 맥락

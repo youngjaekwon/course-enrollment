@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import quote
 
 import django_stubs_ext
 import environ
@@ -26,6 +27,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "drf_spectacular_sidecar",
+    "django_celery_beat",
     "courses",
     "applications",
     "notifications",
@@ -73,12 +75,16 @@ DATABASES = {
     },
 }
 
+redis_host = env.str("REDIS_HOST")
+redis_port = env.int("REDIS_PORT", default=6379)
+redis_password = env.str("REDIS_PASSWORD")
+
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": f"redis://{env.str('REDIS_HOST')}:{env.int('REDIS_PORT', default=6379)}/0",
+        "LOCATION": f"redis://{redis_host}:{redis_port}/0",
         "OPTIONS": {
-            "password": env.str("REDIS_PASSWORD"),
+            "password": redis_password,
             "retry": Retry(ExponentialBackoff(cap=0.5, base=0.05), retries=3),
             "socket_connect_timeout": 1,
             "socket_timeout": 1,
@@ -119,6 +125,14 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_DIST": "SIDECAR",
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
 }
+
+EMAIL_HOST = env.str("EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("EMAIL_PORT", default=25)
+EMAIL_TIMEOUT = 10
+
+CELERY_BROKER_URL = f"redis://:{quote(redis_password, safe='')}@{redis_host}:{redis_port}/1"
+CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+CELERY_TIMEZONE = TIME_ZONE
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
