@@ -141,6 +141,7 @@ services:
     depends_on:
       web:
         condition: service_healthy
+        restart: true
 
 volumes:
   postgres-data:
