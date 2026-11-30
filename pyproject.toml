@@ -122,12 +122,12 @@ show_missing = true
 skip_covered = true
 
 [tool.importlinter]
-root_packages = ["config", "courses", "applications", "notifications", "exports"]
+root_packages = ["config", "courses", "applications", "notifications", "exports", "common"]
 
 [[tool.importlinter.contracts]]
-name = "앱 의존 방향: config → notifications | exports → applications → courses"
+name = "앱 의존 방향: config → notifications | exports → applications → courses → common"
 type = "layers"
-layers = ["config", "notifications | exports", "applications", "courses"]
+layers = ["config", "notifications | exports", "applications", "courses", "common"]
 
 [[tool.importlinter.contracts]]
 name = "앱 내부 레이어: api·admin·tasks·receivers·views·urls → schemas → serializers → services → models"

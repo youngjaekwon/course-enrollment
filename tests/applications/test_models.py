@@ -4,17 +4,20 @@ import pytest
 from django.db import IntegrityError
 
 from applications.models import Application
-from courses.models import Course
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from courses.models import Course
+
 
 @pytest.mark.django_db
 def test_same_email_can_apply_to_different_courses(
-    course: Course, make_application: Callable[..., Application]
+    course: Course,
+    make_course: Callable[..., Course],
+    make_application: Callable[..., Application],
 ) -> None:
-    other_course = Course.objects.create(title="파이썬 중급", summary="요약", description="설명")
+    other_course = make_course("파이썬 중급")
 
     make_application(course, "hong@example.com")
     make_application(other_course, "hong@example.com")

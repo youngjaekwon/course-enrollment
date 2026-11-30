@@ -1,9 +1,11 @@
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 
-from applications.constants import FORBIDDEN_FOR_NON_STAFF
 from exports.serializers import ExportFilterSerializer, SheetsExportSerializer
 
+FORBIDDEN_FOR_NON_STAFF = OpenApiResponse(
+    description="로그인하지 않았거나 staff가 아니거나, 변경 요청에 CSRF 토큰이 없습니다."
+)
 EXPORT_PARAMETERS: list[OpenApiParameter | type[ExportFilterSerializer]] = [
     ExportFilterSerializer,
     OpenApiParameter("search", str, description="이름·이메일 검색어입니다."),

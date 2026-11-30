@@ -17,6 +17,12 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
     def with_course(self) -> Self:
         return self.select_related("course")
 
+    def confirmation_recipients(self) -> Self:
+        return self.exclude(status=ApplicationStatus.CANCELED)
+
+    def reminder_recipients(self) -> Self:
+        return self.exclude(status__in=(ApplicationStatus.CANCELED, ApplicationStatus.COMPLETED))
+
 
 class Application(models.Model):
     public_id = models.UUIDField(default=uuid.uuid7, unique=True, editable=False)

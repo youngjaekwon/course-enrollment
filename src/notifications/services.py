@@ -17,18 +17,18 @@ mail_deliveries = metrics.get_meter(__name__).create_counter("mail.deliveries", 
 
 
 def send_mail_once(
-    application: QuerySet[Application],
+    applications: QuerySet[Application],
     *,
     sent_at_field: str,
     subject_template: str,
     body_template: str,
 ) -> None:
     claimed_at = timezone.now()
-    unsent = application.filter(**{f"{sent_at_field}__isnull": True})
+    unsent = applications.filter(**{f"{sent_at_field}__isnull": True})
     if not unsent.update(**{sent_at_field: claimed_at}):
         return
     logger.info("mail_claimed")
-    recipient = application.select_related("course").get()
+    recipient = applications.select_related("course").get()
     try:
         with tracer.start_as_current_span("send_mail"):
             send_mail(
@@ -38,7 +38,7 @@ def send_mail_once(
                 recipient_list=[recipient.email],
             )
     except Exception:
-        application.filter(**{sent_at_field: claimed_at}).update(**{sent_at_field: None})
+        applications.filter(**{sent_at_field: claimed_at}).update(**{sent_at_field: None})
         logger.exception("mail_send_failed")
         mail_deliveries.add(1, {"outcome": "failed"})
         raise

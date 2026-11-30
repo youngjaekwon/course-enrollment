@@ -4,8 +4,6 @@ import pytest
 from django.core.files.base import ContentFile
 from django.urls import reverse
 
-from courses.models import Course
-
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
@@ -13,18 +11,7 @@ if TYPE_CHECKING:
     from django.test import Client
     from pytest_django.fixtures import Settings
 
-
-@pytest.fixture
-def make_course() -> Callable[..., Course]:
-    def make(title: str, *, is_active: bool = True, curriculum: tuple[str, ...] = ()) -> Course:
-        course = Course.objects.create(
-            title=title, summary=f"{title} 요약", description=f"{title} 설명", is_active=is_active
-        )
-        for order, item_title in enumerate(curriculum, start=1):
-            course.curriculum_items.create(order=order, title=item_title)
-        return course
-
-    return make
+    from courses.models import Course
 
 
 @pytest.fixture

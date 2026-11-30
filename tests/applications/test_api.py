@@ -10,13 +10,14 @@ from django.urls import reverse
 from django.utils import timezone
 
 from applications.models import Application
-from courses.models import Course
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from django.contrib.auth.models import User
     from pytest_django import DjangoAssertNumQueries
+
+    from courses.models import Course
 
     type PayloadFactory = Callable[..., dict[str, object]]
 
@@ -43,8 +44,12 @@ def listed_names(body: dict[str, Any]) -> list[str]:
 
 
 @pytest.fixture
-def filterable_applications(course: Course, make_application: Callable[..., Application]) -> None:
-    java = Course.objects.create(title="자바 입문", summary="요약", description="설명")
+def filterable_applications(
+    course: Course,
+    make_course: Callable[..., Course],
+    make_application: Callable[..., Application],
+) -> None:
+    java = make_course("자바 입문")
     make_application(
         course,
         "chulsoo@example.com",
@@ -93,11 +98,9 @@ def test_application_is_saved_as_received_with_agreement_time(
 
 @pytest.mark.django_db
 def test_invalid_fields_are_reported_per_field(
-    client: Client, application_payload: PayloadFactory
+    client: Client, make_course: Callable[..., Course], application_payload: PayloadFactory
 ) -> None:
-    hidden_course = Course.objects.create(
-        title="숨긴 교육", summary="요약", description="설명", is_active=False
-    )
+    hidden_course = make_course("숨긴 교육", is_active=False)
     yesterday = timezone.localdate() - dt.timedelta(days=1)
     payload = application_payload(
         hidden_course,

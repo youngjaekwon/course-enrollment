@@ -22,6 +22,9 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 SCOPES = ("https://www.googleapis.com/auth/spreadsheets",)
+SHEETS_EXPORT_ENABLE_HINT = (
+    "GOOGLE_SERVICE_ACCOUNT_JSON과 GOOGLE_SHEETS_SPREADSHEET_ID를 설정하면 켜집니다."
+)
 REQUEST_TIMEOUT_SECONDS = 5
 HEADER = (
     "접수 시각",
