@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -22,6 +22,14 @@ def validate_sluggable_title(title: str) -> None:
         raise ValidationError(message)
 
 
+class CourseQuerySet(models.QuerySet["Course"]):
+    def active(self) -> Self:
+        return self.filter(is_active=True)
+
+    def with_curriculum(self) -> Self:
+        return self.prefetch_related("curriculum_items")
+
+
 class Course(models.Model):
     title = models.CharField(max_length=100, validators=[validate_sluggable_title])
     slug = models.SlugField(
@@ -31,6 +39,11 @@ class Course(models.Model):
     description = models.TextField()
     image = models.ImageField(upload_to="courses/", blank=True)
     is_active = models.BooleanField(default=True)
+
+    objects = CourseQuerySet.as_manager()
+
+    class Meta:
+        ordering = ("id",)
 
     def __str__(self) -> str:
         return self.title

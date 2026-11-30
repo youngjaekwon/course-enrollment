@@ -8,7 +8,7 @@
 |---|---|---|
 | [0001](0001-record-decisions-as-adr.md) | 결정 기록 방식: ADR | 승인 |
 | [0002](0002-ssr-templates-with-drf-api.md) | 화면은 SSR 템플릿, 데이터 교환은 DRF API | 승인 |
-| [0003](0003-app-structure-and-data-model.md) | 앱 구성, 의존 방향, 데이터 모델 | 승인 |
+| [0003](0003-app-structure-and-data-model.md) | 앱 구성, 의존 방향, 데이터 모델 | 승인, 일부 대체됨 (0013) |
 | [0004](0004-runtime-environment.md) | 실행 환경: uv, Docker Compose, Nginx, Gunicorn | 승인 |
 | [0005](0005-async-tasks-and-scheduling.md) | 비동기 작업과 스케줄: Celery, django-celery-beat | 승인 |
 | [0006](0006-caching-strategy.md) | 공개 교육 데이터 캐싱 | 승인 |
@@ -18,6 +18,7 @@
 | [0010](0010-static-checks-and-ci.md) | 정적 검사와 CI | 승인 |
 | [0011](0011-external-identifiers.md) | 외부 식별자: 내부 pk는 순차 정수, 교육은 한글 slug | 승인 |
 | [0012](0012-media-storage.md) | 업로드 파일 저장소: 개발은 로컬 디스크, 운영은 S3 | 승인 |
+| [0013](0013-model-queries-and-serializers.md) | 앱 내부 레이어: 조회 조건은 모델에 두고 serializers를 나눔 | 승인 |
 
 ## 템플릿
 
