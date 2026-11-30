@@ -6,6 +6,7 @@ from rest_framework.response import Response
 
 from applications.api import AdminApplicationQueryView
 from exports.schemas import sheets_export_schema
+from exports.serializers import ExportFilterSerializer
 from exports.services import SheetsExportError, export_to_new_worksheet, sheets_export_enabled
 
 if TYPE_CHECKING:
@@ -23,6 +24,8 @@ class SheetsExportFailed(APIException):
 
 @sheets_export_schema
 class SheetsExportView(AdminApplicationQueryView):
+    filter_serializer_class = ExportFilterSerializer
+
     def post(self, _request: Request) -> Response:
         if not sheets_export_enabled():
             raise NotFound(SHEETS_EXPORT_DISABLED_MESSAGE)

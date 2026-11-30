@@ -52,10 +52,11 @@ class AdminApplicationQueryView(generics.GenericAPIView[Application]):
     filter_backends = (SearchFilter, NewestFirstTiebreakOrderingFilter)
     search_fields = ("name", "email")
     ordering_fields = ("created_at", "contact_date", "name")
+    filter_serializer_class = AdminApplicationFilterSerializer
 
     @override
     def get_queryset(self) -> QuerySet[Application]:
-        filters = AdminApplicationFilterSerializer(data=self.request.query_params)
+        filters = self.filter_serializer_class(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
         return Application.objects.with_course().filter(**filters.validated_data)
 

@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from tests.exports.fakes import FakeSpreadsheet
 
 EXPORT_URL = reverse("exports:api-sheets")
+DECEMBER_CONTACTS = "contact_date_from=2026-12-01&contact_date_to=2026-12-31"
 HEADER = [
     "접수 시각",
     "교육",
@@ -49,7 +50,7 @@ def test_filtered_applications_are_written_to_new_tab_as_plain_text(
     make_application(course, "b@example.com", name="이영희", status="REVIEWING")
     make_application(course, "c@example.com", name="박민수", status="RECEIVED")
 
-    staff_client.post(f"{EXPORT_URL}?status=REVIEWING&ordering=name")
+    staff_client.post(f"{EXPORT_URL}?{DECEMBER_CONTACTS}&status=REVIEWING&ordering=name")
 
     [worksheet] = google_sheet.worksheets
     assert worksheet.title.startswith("신청 ")
@@ -95,7 +96,7 @@ def test_invalid_service_account_key_is_reported(
     settings.GOOGLE_SERVICE_ACCOUNT_KEY = service_account_key
     settings.GOOGLE_SHEETS_SPREADSHEET_ID = "spreadsheet-id"
 
-    response = staff_client.post(EXPORT_URL)
+    response = staff_client.post(f"{EXPORT_URL}?{DECEMBER_CONTACTS}")
 
     assert response.status_code == 502
     assert "GOOGLE_SERVICE_ACCOUNT_JSON" in response.json()["detail"]
@@ -116,7 +117,7 @@ def test_spreadsheet_not_editable_asks_to_share_with_service_account(
 ) -> None:
     setattr(google_sheet, step, error)
 
-    response = staff_client.post(EXPORT_URL)
+    response = staff_client.post(f"{EXPORT_URL}?{DECEMBER_CONTACTS}")
 
     assert response.status_code == 502
     detail = response.json()["detail"]
@@ -130,7 +131,7 @@ def test_failed_write_removes_new_tab_and_asks_to_retry(
 ) -> None:
     google_sheet.write_error = TimeoutError("read timed out")
 
-    response = staff_client.post(EXPORT_URL)
+    response = staff_client.post(f"{EXPORT_URL}?{DECEMBER_CONTACTS}")
 
     assert response.status_code == 502
     assert response.json() == {

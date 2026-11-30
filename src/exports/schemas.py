@@ -6,17 +6,20 @@ from drf_spectacular.utils import (
 )
 from rest_framework import serializers
 
-from applications.constants import FORBIDDEN_FOR_NON_STAFF, INVALID_ADMIN_FILTER
-from applications.serializers import AdminApplicationFilterSerializer
+from applications.constants import FORBIDDEN_FOR_NON_STAFF
+from exports.serializers import ExportFilterSerializer
 
 sheets_export_schema = extend_schema(
     summary="신청 목록을 Google Sheets로 내보내기(관리자)",
     description=(
         "staff만 씁니다. 목록 API와 같은 쿼리 파라미터로 거른 신청 전체를 "
-        "설정된 스프레드시트의 새 탭에 씁니다. 값은 수식으로 해석하지 않고 글자 그대로 씁니다."
+        "설정된 스프레드시트의 새 탭에 씁니다. 값은 수식으로 해석하지 않고 글자 그대로 씁니다. "
+        "접수일(`created_from`, `created_to`) 또는 연락 가능 날짜"
+        "(`contact_date_from`, `contact_date_to`) 중 한 기간의 "
+        "시작일과 종료일을 함께 보내야 합니다."
     ),
     parameters=[
-        AdminApplicationFilterSerializer,
+        ExportFilterSerializer,
         OpenApiParameter("search", str, description="이름·이메일 검색어입니다."),
         OpenApiParameter(
             "ordering", str, description="`created_at`, `contact_date`, `name`. `-`는 역순입니다."
@@ -32,7 +35,12 @@ sheets_export_schema = extend_schema(
                 "count": serializers.IntegerField(),
             },
         ),
-        400: INVALID_ADMIN_FILTER,
+        400: OpenApiResponse(
+            description=(
+                "필터 값이 잘못됐거나 기간이 없습니다. 키는 파라미터 이름이고, "
+                "기간이 없으면 `non_field_errors`에 이유를 적습니다."
+            )
+        ),
         403: FORBIDDEN_FOR_NON_STAFF,
         404: OpenApiResponse(description="Google Sheets 연동이 설정되지 않았습니다."),
         502: OpenApiResponse(

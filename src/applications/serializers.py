@@ -105,5 +105,23 @@ class AdminApplicationFilterSerializer(serializers.Serializer[None]):
     course = serializers.SlugRelatedField(
         slug_field="slug", queryset=Course.objects.all(), required=False
     )
-    contact_date_from = serializers.DateField(source="contact_date__gte", required=False)
-    contact_date_to = serializers.DateField(source="contact_date__lte", required=False)
+    created_from = serializers.DateField(
+        source="created_at__date__gte",
+        required=False,
+        help_text="이 날짜(Asia/Seoul)부터 접수한 신청입니다. 이 날짜를 포함합니다.",
+    )
+    created_to = serializers.DateField(
+        source="created_at__date__lte",
+        required=False,
+        help_text="이 날짜(Asia/Seoul)까지 접수한 신청입니다. 이 날짜를 포함합니다.",
+    )
+    contact_date_from = serializers.DateField(
+        source="contact_date__gte",
+        required=False,
+        help_text="연락 가능 날짜가 이 날짜 이후인 신청입니다. 이 날짜를 포함합니다.",
+    )
+    contact_date_to = serializers.DateField(
+        source="contact_date__lte",
+        required=False,
+        help_text="연락 가능 날짜가 이 날짜 이전인 신청입니다. 이 날짜를 포함합니다.",
+    )
