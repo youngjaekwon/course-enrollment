@@ -1,10 +1,10 @@
 import csv
 import json
-import logging
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
 import gspread
+import structlog
 from django.conf import settings
 from django.utils import timezone
 from google.auth.exceptions import TransportError
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
     from applications.models import Application
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 
 SCOPES = ("https://www.googleapis.com/auth/spreadsheets",)
 SHEETS_EXPORT_ENABLE_HINT = (
@@ -83,7 +83,7 @@ def export_to_new_worksheet(applications: Sequence[Application]) -> Worksheet:
                 f"서비스 계정({credentials['client_email']})에 편집자로 공유하세요."
             )
             raise SheetsExportError(message) from error
-        logger.exception("Google Sheets 내보내기 실패")
+        logger.exception("sheets_export_failed")
         if temporarily_unavailable(error):
             raise SheetsUnavailableError(UNAVAILABLE_MESSAGE) from error
         raise SheetsExportError(UNAVAILABLE_MESSAGE) from error

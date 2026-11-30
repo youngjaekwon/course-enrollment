@@ -5,6 +5,7 @@ import pytest
 from django.urls import reverse
 from google.auth.exceptions import TransportError
 from gspread.exceptions import APIError, SpreadsheetNotFound
+from structlog.testing import capture_logs
 
 from exports.models import SheetsExport, SheetsExportStatus
 from exports.tasks import write_sheets_export
@@ -116,12 +117,13 @@ def test_spreadsheet_not_editable_fails_without_retry_and_asks_to_share(
 
 @pytest.mark.django_db
 def test_unexpected_google_error_removes_new_tab_and_fails_without_retry(
-    staff_client: Client, google_sheet: FakeSpreadsheet, caplog: pytest.LogCaptureFixture
+    staff_client: Client, google_sheet: FakeSpreadsheet
 ) -> None:
     google_sheet.write_errors.append(api_error(400))
 
-    export = export_applications(staff_client)
+    with capture_logs() as logs:
+        export = export_applications(staff_client)
 
     assert (export.status, export.error) == (SheetsExportStatus.FAILED, RETRY_MESSAGE)
     assert google_sheet.worksheets == []
-    assert "Google Sheets 내보내기 실패" in caplog.text
+    assert ("sheets_export_failed", "error") in [(log["event"], log["log_level"]) for log in logs]
