@@ -27,6 +27,23 @@ docker compose exec web python manage.py createsuperuser
 - Django admin: http://localhost:8000/admin/
 - API 문서(Swagger UI): http://localhost:8000/api/docs/
 
+## Google Sheets 내보내기 (선택)
+
+관리자는 `POST /api/admin/applications/export/`로 현재 필터 조건의 신청 목록을 스프레드시트의 새 탭에 내보냅니다. 설정하지 않으면 이 기능만 꺼진 채로 실행되고, 내보내기 요청은 404를 받습니다. 켜는 방법은 다음과 같습니다.
+
+1. [Google Cloud 콘솔](https://console.cloud.google.com/)에서 프로젝트를 고르고 **Google Sheets API**를 사용 설정합니다.
+2. **IAM 및 관리자 → 서비스 계정**에서 서비스 계정을 만듭니다. 역할은 주지 않아도 됩니다.
+3. 서비스 계정의 **키** 탭에서 JSON 키를 만들어 내려받습니다.
+4. 내보낼 스프레드시트를 만들고, 서비스 계정 이메일(`...@<프로젝트>.iam.gserviceaccount.com`)에 **편집자**로 공유합니다.
+5. `.env`에 두 값을 넣고 `make up`으로 다시 실행합니다.
+
+```bash
+GOOGLE_SERVICE_ACCOUNT_JSON='<키 파일 내용을 한 줄로>'
+GOOGLE_SHEETS_SPREADSHEET_ID=<스프레드시트 주소 /d/와 /edit 사이의 값>
+```
+
+키 파일 내용은 `python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin), separators=(',', ':')))" < key.json`으로 한 줄로 만듭니다. 작은따옴표로 감싸야 `\n`이 그대로 전달됩니다. 키 파일과 `.env`는 커밋하지 않습니다.
+
 ## 명령
 
 | 명령 | 용도 |
