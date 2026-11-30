@@ -18,7 +18,10 @@
 
 ## 구조
 
+- `src/`: Django 코드. `config/`와 앱들
 - `tests/`: pytest. 테스트 대상과 같은 경로에 `test_<파일 이름>.py`로 둔다. 예: `src/courses/api.py` → `tests/courses/test_api.py`, `src/courses/fixtures/sample_courses.json` → `tests/courses/fixtures/test_sample_courses.py`
+- `nginx/`, compose 파일, `Dockerfile`: 실행 환경
+- `docs/adr/`: 결정 기록
 
 의존 방향과 앱 내부 레이어는 [ADR 0003](docs/adr/0003-app-structure-and-data-model.md), [ADR 0013](docs/adr/0013-model-queries-and-serializers.md)을 따르고 import-linter가 강제한다.
 
