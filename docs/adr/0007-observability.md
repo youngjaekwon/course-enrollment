@@ -1,6 +1,6 @@
 # 0007. 관측성: OpenTelemetry와 Grafana 스택
 
-- 상태: 승인
+- 상태: 대체됨 ([0025](0025-observability-pipeline.md))
 - 날짜: 2026-11-29
 
 ## 맥락

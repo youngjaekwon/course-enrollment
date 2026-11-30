@@ -146,6 +146,24 @@ def test_filled_honeypot_is_answered_like_success_but_not_saved(
     assert not Application.objects.exists()
 
 
+@pytest.mark.django_db
+def test_only_saved_applications_are_counted(
+    client: Client,
+    course: Course,
+    application_payload: PayloadFactory,
+    counter_total: Callable[..., int],
+) -> None:
+    before = counter_total("applications.created")
+
+    client.post(CREATE_URL, application_payload(course), content_type=JSON)
+    client.post(CREATE_URL, application_payload(course), content_type=JSON)
+    client.post(
+        CREATE_URL, application_payload(course, website="https://spam.example"), content_type=JSON
+    )
+
+    assert counter_total("applications.created") == before + 1
+
+
 def test_requests_over_rate_limit_are_rejected(client: Client) -> None:
     allowed = [
         client.post(CREATE_URL, {}, content_type=JSON) for _ in range(APPLICATIONS_PER_MINUTE)

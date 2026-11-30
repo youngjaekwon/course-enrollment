@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING, override
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from opentelemetry import metrics
 from rest_framework import serializers
 
 from applications.models import Application, ApplicationStatus
@@ -11,6 +12,10 @@ if TYPE_CHECKING:
     import datetime as dt
 
 DUPLICATE_APPLICATION_MESSAGE = "이 교육에 이미 신청한 이메일입니다."
+
+applications_created = metrics.get_meter(__name__).create_counter(
+    "applications.created", unit="{application}"
+)
 
 
 class ApplicationSerializer(serializers.ModelSerializer[Application]):
@@ -67,6 +72,7 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
             ).exists():
                 raise
             raise serializers.ValidationError({"email": [DUPLICATE_APPLICATION_MESSAGE]}) from None
+        applications_created.add(1)
         return application
 
 

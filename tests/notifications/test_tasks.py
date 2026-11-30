@@ -4,6 +4,8 @@ from typing import TYPE_CHECKING
 import pytest
 from django.utils import timezone
 from django_celery_beat.models import PeriodicTask
+from structlog.contextvars import merge_contextvars
+from structlog.testing import capture_logs
 
 from applications.models import Application, ApplicationStatus
 from notifications.tasks import (
@@ -27,6 +29,19 @@ CONTACT_DAY_IN_SEOUL = dt.date(2026, 12, 1)
 @pytest.fixture
 def seoul_8am(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(timezone, "now", lambda: SEOUL_8AM_IN_UTC)
+
+
+@pytest.mark.django_db
+def test_confirmation_mail_logs_claim_and_send_with_application_id(
+    application: Application,
+) -> None:
+    with capture_logs(processors=[merge_contextvars]) as logs:
+        send_confirmation_mail.delay(application.pk)
+
+    assert [(log["event"], log["application_id"], log["mail"]) for log in logs] == [
+        ("mail_claimed", application.pk, "confirmation"),
+        ("mail_sent", application.pk, "confirmation"),
+    ]
 
 
 @pytest.mark.django_db
@@ -55,8 +70,13 @@ def test_resend_scan_resends_unsent_mail_between_grace_period_and_give_up(
 ) -> None:
     Application.objects.filter(pk=application.pk).update(created_at=timezone.now() - age)
 
-    resend_unsent_confirmation_mails.delay()
+    with capture_logs() as logs:
+        resend_unsent_confirmation_mails.delay()
 
+    requeued = [
+        log["application_id"] for log in logs if log["event"] == "confirmation_mail_requeued"
+    ]
+    assert requeued == ([application.pk] if resent else [])
     assert len(mailoutbox) == int(resent)
 
 

@@ -11,6 +11,9 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
+from config.telemetry import start_telemetry
+
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.production")
+start_telemetry("web")
 
 application = get_wsgi_application()

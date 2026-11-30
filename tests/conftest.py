@@ -4,6 +4,9 @@ from typing import TYPE_CHECKING
 import pytest
 from django.core.cache import cache
 from django.utils import timezone
+from opentelemetry import metrics
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import InMemoryMetricReader, Sum
 
 from applications.models import Application
 from courses.models import Course
@@ -18,6 +21,32 @@ if TYPE_CHECKING:
 @pytest.fixture(autouse=True)
 def empty_cache() -> None:
     cache.clear()
+
+
+@pytest.fixture(scope="session")
+def metric_reader() -> InMemoryMetricReader:
+    reader = InMemoryMetricReader()
+    metrics.set_meter_provider(MeterProvider(metric_readers=[reader]))
+    return reader
+
+
+@pytest.fixture
+def counter_total(metric_reader: InMemoryMetricReader) -> Callable[..., int]:
+    def total(name: str, **attributes: str) -> int:
+        data = metric_reader.get_metrics_data()
+        if data is None:
+            return 0
+        return sum(
+            int(point.value)
+            for resource_metrics in data.resource_metrics
+            for scope_metrics in resource_metrics.scope_metrics
+            for metric in scope_metrics.metrics
+            if metric.name == name and isinstance(metric.data, Sum)
+            for point in metric.data.data_points
+            if point.attributes == attributes
+        )
+
+    return total
 
 
 @pytest.fixture
