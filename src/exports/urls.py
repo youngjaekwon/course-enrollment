@@ -1,6 +1,6 @@
 from django.urls import path
 
-from exports.api import SheetsExportDetailView, SheetsExportView
+from exports.api import CsvExportView, SheetsExportDetailView, SheetsExportView
 
 app_name = "exports"
 
@@ -11,4 +11,5 @@ urlpatterns = [
         SheetsExportDetailView.as_view(),
         name="api-sheets-detail",
     ),
+    path("api/admin/applications/export.csv", CsvExportView.as_view(), name="api-csv"),
 ]

@@ -1,4 +1,7 @@
+import csv
 import datetime as dt
+import io
+import re
 import uuid
 import zoneinfo
 from typing import TYPE_CHECKING
@@ -23,6 +26,7 @@ if TYPE_CHECKING:
     from tests.exports.fakes import FakeSpreadsheet
 
 EXPORT_URL = reverse("exports:api-sheets")
+CSV_URL = reverse("exports:api-csv")
 DECEMBER_CONTACTS = "contact_date_from=2026-12-01&contact_date_to=2026-12-31"
 ADMIN_LIST_URL = reverse("applications:api-admin-list")
 SEOUL = zoneinfo.ZoneInfo("Asia/Seoul")
@@ -108,12 +112,17 @@ def test_anonymous_and_non_staff_users_cannot_export_or_see_results(
 ) -> None:
     export = SheetsExport.objects.create(application_count=0)
     result_url = export_detail_url(export.public_id)
+    csv_url = f"{CSV_URL}?{DECEMBER_CONTACTS}"
 
-    anonymous = [client.post(EXPORT_URL).status_code, client.get(result_url).status_code]
+    def statuses() -> list[int]:
+        responses = [client.post(EXPORT_URL), client.get(result_url), client.get(csv_url)]
+        return [response.status_code for response in responses]
+
+    anonymous = statuses()
     client.force_login(django_user_model.objects.create_user("member"))
-    member = [client.post(EXPORT_URL).status_code, client.get(result_url).status_code]
+    member = statuses()
 
-    assert anonymous == member == [403, 403]
+    assert anonymous == member == [403, 403, 403]
     assert google_sheet.worksheets == []
 
 
@@ -129,10 +138,11 @@ def test_anonymous_and_non_staff_users_cannot_export_or_see_results(
     ],
     ids=["no-filter", "no-period", "created-from-only", "contact-to-only", "mixed-ends"],
 )
+@pytest.mark.parametrize(("method", "url"), [("post", EXPORT_URL), ("get", CSV_URL)])
 def test_export_without_complete_period_is_rejected(
-    staff_client: Client, google_sheet: FakeSpreadsheet, query: str
+    staff_client: Client, google_sheet: FakeSpreadsheet, query: str, method: str, url: str
 ) -> None:
-    response = staff_client.post(f"{EXPORT_URL}?{query}")
+    response = getattr(staff_client, method)(f"{url}?{query}")
 
     assert response.status_code == 400
     [message] = response.json()["non_field_errors"]
@@ -165,3 +175,40 @@ def test_created_period_exports_same_applications_as_list(
     [worksheet] = google_sheet.worksheets
     exported_names = [row[2] for row in worksheet.rows[1:]]
     assert exported_names == [each["name"] for each in listed] == ["마지막 날", "첫날"]
+
+
+@pytest.mark.django_db
+def test_staff_downloads_filtered_applications_as_csv_without_sheets_configured(
+    staff_client: Client,
+    settings: Settings,
+    course: Course,
+    make_application: Callable[..., Application],
+) -> None:
+    settings.GOOGLE_SERVICE_ACCOUNT_KEY = ""
+    make_application(course, "a@example.com", name="김철수", status="REVIEWING")
+    make_application(course, "b@example.com", name="이영희", status="REVIEWING")
+    make_application(course, "c@example.com", name="박민수", status="RECEIVED")
+
+    response = staff_client.get(f"{CSV_URL}?{DECEMBER_CONTACTS}&status=REVIEWING&ordering=name")
+
+    assert response.status_code == 200
+    assert response["Content-Type"] == "text/csv; charset=utf-8"
+    assert re.fullmatch(
+        r'attachment; filename="applications-\d{8}-\d{6}\.csv"', response["Content-Disposition"]
+    )
+    content = response.content.decode()
+    assert content.startswith("\ufeff")
+    rows = list(csv.reader(io.StringIO(content.removeprefix("\ufeff"))))
+    assert [row[2] for row in rows] == ["이름", "김철수", "이영희"]
+
+
+@pytest.mark.django_db
+def test_csv_request_accepting_only_csv_gets_file_or_json_error(staff_client: Client) -> None:
+    accept_csv = {"Accept": "text/csv"}
+
+    downloaded = staff_client.get(f"{CSV_URL}?{DECEMBER_CONTACTS}", headers=accept_csv)
+    rejected = staff_client.get(CSV_URL, headers=accept_csv)
+
+    assert downloaded.status_code == 200
+    assert rejected.status_code == 400
+    assert "non_field_errors" in rejected.json()

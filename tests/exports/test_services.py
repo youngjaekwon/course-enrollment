@@ -1,3 +1,5 @@
+import csv
+import io
 from typing import TYPE_CHECKING
 from unittest.mock import ANY
 
@@ -14,6 +16,7 @@ if TYPE_CHECKING:
     from tests.exports.fakes import FakeSpreadsheet
 
 EXPORT_URL = reverse("exports:api-sheets")
+CSV_URL = reverse("exports:api-csv")
 DECEMBER_CONTACTS = "contact_date_from=2026-12-01&contact_date_to=2026-12-31"
 HEADER = [
     "접수 시각",
@@ -76,3 +79,19 @@ def test_filtered_applications_are_written_to_new_tab_as_plain_text(
             "",
         ],
     ]
+
+
+@pytest.mark.django_db
+def test_formula_like_values_are_kept_as_text_in_csv(
+    staff_client: Client, course: Course, make_application: Callable[..., Application]
+) -> None:
+    names = ["=1+1", "+82 10", "-1", "@SUM(A1)", "\t=1", "\r=1", "홍길동"]
+    for index, name in enumerate(names):
+        make_application(course, f"{index}@example.com", name=name, admin_memo=name)
+
+    response = staff_client.get(f"{CSV_URL}?{DECEMBER_CONTACTS}")
+
+    rows = list(csv.reader(io.StringIO(response.content.decode().removeprefix("\ufeff"))))
+    name_and_memo = {(row[2], row[9]) for row in rows[1:]}
+    expected = {"'=1+1", "'+82 10", "'-1", "'@SUM(A1)", "'\t=1", "'\r=1", "홍길동"}
+    assert name_and_memo == {(value, value) for value in expected}

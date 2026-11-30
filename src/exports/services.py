@@ -1,3 +1,4 @@
+import csv
 import json
 import logging
 from http import HTTPStatus
@@ -11,8 +12,9 @@ from gspread.exceptions import APIError, SpreadsheetNotFound
 from gspread.utils import ValueInputOption
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
 
+    from _typeshed import SupportsWrite
     from gspread.worksheet import Worksheet
 
     from applications.models import Application
@@ -38,6 +40,7 @@ INVALID_CREDENTIALS_MESSAGE = (
     "Google Cloud에서 받은 키 파일 내용을 한 줄로 넣었는지 확인하세요."
 )
 UNAVAILABLE_MESSAGE = "Google Sheets에 쓰지 못했습니다. 잠시 후 다시 시도하세요."
+SPREADSHEET_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 
 class SheetsExportError(Exception):
@@ -109,3 +112,14 @@ def application_row(application: Application) -> list[str]:
         application.get_status_display(),
         application.admin_memo,
     ]
+
+
+def write_csv(applications: Iterable[Application], out: SupportsWrite[str]) -> None:
+    writer = csv.writer(out)
+    writer.writerow(HEADER)
+    for application in applications:
+        writer.writerow(as_spreadsheet_text(value) for value in application_row(application))
+
+
+def as_spreadsheet_text(value: str) -> str:
+    return f"'{value}" if value.startswith(SPREADSHEET_FORMULA_PREFIXES) else value

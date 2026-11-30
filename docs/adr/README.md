@@ -29,6 +29,7 @@
 | [0021](0021-confirmation-mail-recovery.md) | 확인 메일 유실 대비: 미발송 재발송 스캔 | 승인 |
 | [0022](0022-reminder-mail-schedule.md) | 연락일 안내 메일: 당일 08~18시 매시 스캔 | 승인 |
 | [0023](0023-sheets-export-task.md) | Google Sheets 내보내기를 작업 큐로: 내보내기 기록과 일시 오류 재시도 | 승인 |
+| [0024](0024-csv-export.md) | CSV 내보내기: 별도 경로, 연동과 상관없이 사용, 수식 차단 | 승인 |
 
 ## 템플릿
 
