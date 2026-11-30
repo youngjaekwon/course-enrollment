@@ -25,6 +25,7 @@ docker compose exec web python manage.py createsuperuser
 
 - 헬스체크: http://localhost:8000/healthz
 - Django admin: http://localhost:8000/admin/
+- API 문서(Swagger UI): http://localhost:8000/api/docs/
 
 ## 명령
 
