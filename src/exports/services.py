@@ -1,11 +1,12 @@
 import json
 import logging
+from http import HTTPStatus
 from typing import TYPE_CHECKING
 
 import gspread
 from django.conf import settings
 from django.utils import timezone
-from gspread.exceptions import SpreadsheetNotFound
+from gspread.exceptions import APIError, SpreadsheetNotFound
 from gspread.utils import ValueInputOption
 
 if TYPE_CHECKING:
@@ -43,13 +44,13 @@ class SheetsExportError(Exception):
 
 
 def sheets_export_enabled() -> bool:
-    return bool(settings.GOOGLE_SERVICE_ACCOUNT_JSON and settings.GOOGLE_SHEETS_SPREADSHEET_ID)
+    return bool(settings.GOOGLE_SERVICE_ACCOUNT_KEY and settings.GOOGLE_SHEETS_SPREADSHEET_ID)
 
 
 def export_to_new_worksheet(applications: Sequence[Application]) -> Worksheet:
     rows = [list(HEADER), *(application_row(application) for application in applications)]
     try:
-        credentials = json.loads(settings.GOOGLE_SERVICE_ACCOUNT_JSON)
+        credentials = json.loads(settings.GOOGLE_SERVICE_ACCOUNT_KEY)
         client = gspread.service_account_from_dict(credentials, scopes=SCOPES)
     except (ValueError, AttributeError) as error:
         raise SheetsExportError(INVALID_CREDENTIALS_MESSAGE) from error
@@ -64,16 +65,21 @@ def export_to_new_worksheet(applications: Sequence[Application]) -> Worksheet:
         except Exception:
             spreadsheet.del_worksheet(worksheet)
             raise
-    except (SpreadsheetNotFound, PermissionError) as error:
-        message = (
-            "스프레드시트를 열 수 없습니다. GOOGLE_SHEETS_SPREADSHEET_ID를 확인하고, "
-            f"서비스 계정({credentials['client_email']})에 편집자로 공유하세요."
-        )
-        raise SheetsExportError(message) from error
     except Exception as error:
+        if spreadsheet_not_editable(error):
+            message = (
+                "스프레드시트에 쓸 수 없습니다. GOOGLE_SHEETS_SPREADSHEET_ID를 확인하고, "
+                f"서비스 계정({credentials['client_email']})에 편집자로 공유하세요."
+            )
+            raise SheetsExportError(message) from error
         logger.exception("Google Sheets 내보내기 실패")
         raise SheetsExportError(UNAVAILABLE_MESSAGE) from error
     return worksheet
+
+
+def spreadsheet_not_editable(error: Exception) -> bool:
+    forbidden = isinstance(error, APIError) and error.code == HTTPStatus.FORBIDDEN
+    return forbidden or isinstance(error, (SpreadsheetNotFound, PermissionError))
 
 
 def application_row(application: Application) -> list[str]:

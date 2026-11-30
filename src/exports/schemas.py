@@ -6,6 +6,7 @@ from drf_spectacular.utils import (
 )
 from rest_framework import serializers
 
+from applications.constants import FORBIDDEN_FOR_NON_STAFF, INVALID_ADMIN_FILTER
 from applications.serializers import AdminApplicationFilterSerializer
 
 sheets_export_schema = extend_schema(
@@ -31,10 +32,8 @@ sheets_export_schema = extend_schema(
                 "count": serializers.IntegerField(),
             },
         ),
-        400: OpenApiResponse(description="필터 값이 잘못됐습니다. 키는 파라미터 이름입니다."),
-        403: OpenApiResponse(
-            description="로그인하지 않았거나 staff가 아니거나, CSRF 토큰이 없습니다."
-        ),
+        400: INVALID_ADMIN_FILTER,
+        403: FORBIDDEN_FOR_NON_STAFF,
         404: OpenApiResponse(description="Google Sheets 연동이 설정되지 않았습니다."),
         502: OpenApiResponse(
             description=(
