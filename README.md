@@ -42,7 +42,7 @@ GOOGLE_SERVICE_ACCOUNT_JSON='<키 파일 내용을 한 줄로>'
 GOOGLE_SHEETS_SPREADSHEET_ID=<스프레드시트 주소 /d/와 /edit 사이의 값>
 ```
 
-키 파일 내용은 `python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin), separators=(',', ':')))" < key.json`으로 한 줄로 만듭니다. 작은따옴표로 감싸야 `\n`이 그대로 전달됩니다. 키 파일과 `.env`는 커밋하지 않습니다. 결정의 이유는 [ADR 0020](docs/adr/0020-google-sheets-export.md)에 있습니다.
+키 파일 내용은 `python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin), separators=(',', ':')))" < key.json`으로 한 줄로 만듭니다. 작은따옴표로 감싸야 `\n`이 그대로 전달됩니다. 키 파일과 `.env`는 커밋하지 않습니다.
 
 ## 명령
 
