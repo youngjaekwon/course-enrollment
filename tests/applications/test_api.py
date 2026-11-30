@@ -1,8 +1,10 @@
 import datetime as dt
-from typing import TYPE_CHECKING
+import uuid
+from typing import TYPE_CHECKING, Any
 from unittest.mock import ANY
 
 import pytest
+from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 
@@ -10,12 +12,17 @@ from applications.models import Application
 from courses.models import Course
 
 if TYPE_CHECKING:
-    from django.test import Client
+    from collections.abc import Callable
+
+    from django.contrib.auth.models import User
+    from pytest_django import DjangoAssertNumQueries
 
 CREATE_URL = reverse("applications:api-create")
+ADMIN_LIST_URL = reverse("applications:api-admin-list")
 JSON = "application/json"
 WRITE_ONLY_FIELDS = frozenset({"privacy_agreed", "website"})
 APPLICATIONS_PER_MINUTE = 10
+ALL_FILTERABLE_NAMES = frozenset({"김철수", "이영희", "박민수", "김지민"})
 
 
 def application_payload(course: Course, **overrides: object) -> dict[str, object]:
@@ -35,6 +42,63 @@ def application_payload(course: Course, **overrides: object) -> dict[str, object
 def expected_response(payload: dict[str, object]) -> dict[str, object]:
     echoed = {key: value for key, value in payload.items() if key not in WRITE_ONLY_FIELDS}
     return {"public_id": ANY, **echoed}
+
+
+def admin_detail_url(application: Application) -> str:
+    return reverse("applications:api-admin-detail", args=[application.public_id])
+
+
+def listed_names(body: dict[str, Any]) -> list[str]:
+    return [each["name"] for each in body["results"]]
+
+
+@pytest.fixture
+def staff_user(django_user_model: type[User]) -> User:
+    return django_user_model.objects.create_user("staff", is_staff=True)
+
+
+@pytest.fixture
+def staff_client(client: Client, staff_user: User) -> Client:
+    client.force_login(staff_user)
+    return client
+
+
+@pytest.fixture
+def application(course: Course, make_application: Callable[..., Application]) -> Application:
+    return make_application(course, "hong@example.com")
+
+
+@pytest.fixture
+def filterable_applications(course: Course, make_application: Callable[..., Application]) -> None:
+    java = Course.objects.create(title="자바 입문", summary="요약", description="설명")
+    make_application(
+        course,
+        "chulsoo@example.com",
+        name="김철수",
+        status="RECEIVED",
+        contact_date=dt.date(2026, 12, 1),
+    )
+    make_application(
+        course,
+        "younghee@example.com",
+        name="이영희",
+        status="REVIEWING",
+        contact_date=dt.date(2026, 12, 2),
+    )
+    make_application(
+        java,
+        "minsoo.kim@example.com",
+        name="박민수",
+        status="REVIEWING",
+        contact_date=dt.date(2026, 12, 3),
+    )
+    make_application(
+        java,
+        "jimin@example.com",
+        name="김지민",
+        status="COMPLETED",
+        contact_date=dt.date(2026, 12, 1),
+    )
 
 
 @pytest.mark.django_db
@@ -115,3 +179,190 @@ def test_requests_over_rate_limit_are_rejected(client: Client) -> None:
 
     assert {each.status_code for each in allowed} == {400}
     assert response.status_code == 429
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("method", ["GET", "PATCH", "DELETE"])
+def test_anonymous_and_non_staff_users_cannot_use_admin_api(
+    client: Client, django_user_model: type[User], application: Application, method: str
+) -> None:
+    url = ADMIN_LIST_URL if method == "GET" else admin_detail_url(application)
+    body = '{"status": "COMPLETED"}'
+
+    anonymous = client.generic(method, url, body, content_type=JSON)
+    client.force_login(django_user_model.objects.create_user("member"))
+    member = client.generic(method, url, body, content_type=JSON)
+
+    assert (anonymous.status_code, member.status_code) == (403, 403)
+    application.refresh_from_db()
+    assert application.status == "RECEIVED"
+
+
+@pytest.mark.django_db
+def test_staff_change_without_csrf_token_is_rejected(
+    staff_user: User, application: Application
+) -> None:
+    client = Client(enforce_csrf_checks=True)
+    client.force_login(staff_user)
+
+    response = client.patch(
+        admin_detail_url(application), {"status": "COMPLETED"}, content_type=JSON
+    )
+
+    assert response.status_code == 403
+    assert "CSRF" in response.json()["detail"]
+    application.refresh_from_db()
+    assert application.status == "RECEIVED"
+
+
+@pytest.mark.django_db
+def test_staff_sees_application_with_course_and_memo(
+    staff_client: Client, course: Course, make_application: Callable[..., Application]
+) -> None:
+    application = make_application(course, "hong@example.com", admin_memo="오후 통화 희망")
+
+    response = staff_client.get(ADMIN_LIST_URL)
+
+    assert response.status_code == 200
+    assert response.json()["results"] == [
+        {
+            "public_id": str(application.public_id),
+            "course": "파이썬-입문",
+            "course_title": "파이썬 입문",
+            "name": "홍길동",
+            "email": "hong@example.com",
+            "postal_code": "06236",
+            "address": "서울특별시 강남구 테헤란로 152",
+            "address_detail": "",
+            "contact_date": "2026-12-15",
+            "status": "RECEIVED",
+            "admin_memo": "오후 통화 희망",
+            "created_at": ANY,
+        }
+    ]
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("filterable_applications")
+@pytest.mark.parametrize(
+    ("query", "expected_names"),
+    [
+        ({}, ALL_FILTERABLE_NAMES),
+        ({"status": "REVIEWING"}, {"이영희", "박민수"}),
+        ({"course": "자바-입문"}, {"박민수", "김지민"}),
+        ({"contact_date_from": "2026-12-02"}, {"이영희", "박민수"}),
+        ({"contact_date_to": "2026-12-01"}, {"김철수", "김지민"}),
+        ({"search": "김"}, {"김철수", "김지민"}),
+        ({"search": "KIM"}, {"박민수"}),
+        ({"status": "REVIEWING", "course": "파이썬-입문"}, {"이영희"}),
+        (
+            {
+                "course": "자바-입문",
+                "contact_date_from": "2026-12-02",
+                "contact_date_to": "2026-12-03",
+            },
+            {"박민수"},
+        ),
+        ({"search": "김", "course": "자바-입문"}, {"김지민"}),
+        ({"search": "김", "status": "REVIEWING"}, set()),
+        ({"status": "", "course": "", "contact_date_from": "", "search": ""}, ALL_FILTERABLE_NAMES),
+    ],
+)
+def test_staff_can_combine_filters_and_search(
+    staff_client: Client, query: dict[str, str], expected_names: set[str]
+) -> None:
+    response = staff_client.get(ADMIN_LIST_URL, query)
+
+    assert response.status_code == 200
+    assert set(listed_names(response.json())) == expected_names
+    assert response.json()["count"] == len(expected_names)
+
+
+@pytest.mark.django_db
+def test_invalid_filter_values_are_reported_per_parameter(staff_client: Client) -> None:
+    query = {"status": "DONE", "course": "없는-교육", "contact_date_from": "12월 1일"}
+
+    response = staff_client.get(ADMIN_LIST_URL, query)
+
+    assert response.status_code == 400
+    assert set(response.json()) == {"status", "course", "contact_date_from"}
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("filterable_applications")
+@pytest.mark.parametrize(
+    ("query", "expected_names"),
+    [
+        ({}, ["김지민", "박민수", "이영희", "김철수"]),
+        ({"ordering": "contact_date"}, ["김지민", "김철수", "이영희", "박민수"]),
+        ({"ordering": "-contact_date"}, ["박민수", "이영희", "김지민", "김철수"]),
+    ],
+)
+def test_applications_are_sorted_with_newest_first_among_ties(
+    staff_client: Client, query: dict[str, str], expected_names: list[str]
+) -> None:
+    response = staff_client.get(ADMIN_LIST_URL, query)
+
+    assert listed_names(response.json()) == expected_names
+
+
+@pytest.mark.django_db
+def test_list_query_count_does_not_grow_with_applications(
+    staff_client: Client,
+    course: Course,
+    make_application: Callable[..., Application],
+    django_assert_num_queries: DjangoAssertNumQueries,
+) -> None:
+    for email in ("a@example.com", "b@example.com", "c@example.com"):
+        make_application(course, email)
+
+    with django_assert_num_queries(4):
+        response = staff_client.get(ADMIN_LIST_URL)
+
+    assert response.json()["count"] == 3
+
+
+@pytest.mark.django_db
+def test_staff_can_change_only_status_and_memo(
+    staff_client: Client, application: Application
+) -> None:
+    payload = {"status": "COMPLETED", "admin_memo": "통화 완료", "name": "김철수"}
+    expected = ("COMPLETED", "통화 완료", "홍길동")
+
+    response = staff_client.patch(admin_detail_url(application), payload, content_type=JSON)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["status"], body["admin_memo"], body["name"]) == expected
+    application.refresh_from_db()
+    assert (application.status, application.admin_memo, application.name) == expected
+
+
+@pytest.mark.django_db
+def test_unknown_status_is_rejected(staff_client: Client, application: Application) -> None:
+    response = staff_client.patch(
+        admin_detail_url(application), {"status": "DONE"}, content_type=JSON
+    )
+
+    assert response.status_code == 400
+    assert set(response.json()) == {"status"}
+    application.refresh_from_db()
+    assert application.status == "RECEIVED"
+
+
+@pytest.mark.django_db
+def test_staff_can_delete_application(staff_client: Client, application: Application) -> None:
+    response = staff_client.delete(admin_detail_url(application))
+
+    assert response.status_code == 204
+    assert not Application.objects.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("method", ["PATCH", "DELETE"])
+def test_unknown_application_is_not_found(staff_client: Client, method: str) -> None:
+    url = reverse("applications:api-admin-detail", args=[uuid.uuid7()])
+
+    response = staff_client.generic(method, url, "{}", content_type=JSON)
+
+    assert response.status_code == 404

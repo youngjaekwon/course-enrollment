@@ -1,4 +1,5 @@
 import uuid
+from typing import Self
 
 from django.db import models
 
@@ -10,6 +11,11 @@ class ApplicationStatus(models.TextChoices):
     REVIEWING = "REVIEWING", "확인중"
     COMPLETED = "COMPLETED", "완료"
     CANCELED = "CANCELED", "취소"
+
+
+class ApplicationQuerySet(models.QuerySet["Application"]):
+    def with_course(self) -> Self:
+        return self.select_related("course")
 
 
 class Application(models.Model):
@@ -31,7 +37,10 @@ class Application(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    objects = ApplicationQuerySet.as_manager()
+
     class Meta:
+        ordering = ("-created_at", "-id")
         constraints = (
             models.UniqueConstraint(
                 fields=("course", "email"), name="application_unique_course_email"

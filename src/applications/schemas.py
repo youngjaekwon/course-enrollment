@@ -1,6 +1,15 @@
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 
-from applications.serializers import ApplicationSerializer
+from applications.serializers import (
+    AdminApplicationFilterSerializer,
+    AdminApplicationSerializer,
+    ApplicationSerializer,
+)
+
+FORBIDDEN_FOR_NON_STAFF = OpenApiResponse(
+    description="로그인하지 않았거나 staff가 아니거나, 변경 요청에 CSRF 토큰이 없습니다."
+)
+APPLICATION_NOT_FOUND = OpenApiResponse(description="없는 신청입니다.")
 
 application_create_schema = extend_schema(
     summary="교육 신청",
@@ -16,4 +25,37 @@ application_create_schema = extend_schema(
             description="같은 IP의 요청이 너무 많습니다. Retry-After 초 뒤에 다시 보냅니다."
         ),
     },
+)
+
+admin_application_list_schema = extend_schema(
+    summary="신청 목록(관리자)",
+    description=(
+        "staff만 씁니다. 상태·교육·연락 가능 날짜로 거르고, `search`로 이름·이메일을 찾습니다. "
+        "기본 정렬은 최근 접수 순이고 `ordering`으로 바꿉니다. 한 페이지에 20개씩 반환합니다."
+    ),
+    parameters=[AdminApplicationFilterSerializer],
+    responses={
+        200: AdminApplicationSerializer,
+        400: OpenApiResponse(description="필터 값이 잘못됐습니다. 키는 파라미터 이름입니다."),
+        403: FORBIDDEN_FOR_NON_STAFF,
+        404: OpenApiResponse(description="범위를 벗어난 페이지입니다."),
+    },
+)
+
+admin_application_detail_schema = extend_schema_view(
+    patch=extend_schema(
+        summary="신청 상태·메모 수정(관리자)",
+        description="staff만 씁니다. `status`와 `admin_memo`만 바꿀 수 있습니다.",
+        responses={
+            200: AdminApplicationSerializer,
+            400: OpenApiResponse(description="상태 값이 잘못됐습니다."),
+            403: FORBIDDEN_FOR_NON_STAFF,
+            404: APPLICATION_NOT_FOUND,
+        },
+    ),
+    delete=extend_schema(
+        summary="신청 삭제(관리자)",
+        description="staff만 씁니다.",
+        responses={204: None, 403: FORBIDDEN_FOR_NON_STAFF, 404: APPLICATION_NOT_FOUND},
+    ),
 )

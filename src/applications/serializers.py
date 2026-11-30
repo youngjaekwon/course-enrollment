@@ -4,7 +4,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers
 
-from applications.models import Application
+from applications.models import Application, ApplicationStatus
 from courses.models import Course
 
 if TYPE_CHECKING:
@@ -68,3 +68,42 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
                 raise
             raise serializers.ValidationError({"email": [DUPLICATE_APPLICATION_MESSAGE]}) from None
         return application
+
+
+class AdminApplicationSerializer(serializers.ModelSerializer[Application]):
+    course = serializers.SlugRelatedField[Course](slug_field="slug", read_only=True)
+    course_title = serializers.CharField(source="course.title", read_only=True)
+
+    class Meta:
+        model = Application
+        fields = (
+            "public_id",
+            "course",
+            "course_title",
+            "name",
+            "email",
+            "postal_code",
+            "address",
+            "address_detail",
+            "contact_date",
+            "status",
+            "admin_memo",
+            "created_at",
+        )
+        read_only_fields = (
+            "name",
+            "email",
+            "postal_code",
+            "address",
+            "address_detail",
+            "contact_date",
+        )
+
+
+class AdminApplicationFilterSerializer(serializers.Serializer[None]):
+    status = serializers.ChoiceField(choices=ApplicationStatus.choices, required=False)
+    course = serializers.SlugRelatedField(
+        slug_field="slug", queryset=Course.objects.all(), required=False
+    )
+    contact_date_from = serializers.DateField(source="contact_date__gte", required=False)
+    contact_date_to = serializers.DateField(source="contact_date__lte", required=False)

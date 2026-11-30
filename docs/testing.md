@@ -48,6 +48,8 @@
 | | `listed_course_titles` | 교육 목록 API 첫 페이지의 제목을 돌려줍니다 |
 | | `cached_course` | 목록·상세 캐시가 채워진 교육입니다(제목 "파이썬 기초", 커리큘럼 "변수") |
 | | `course_with_image` | 임시 `MEDIA_ROOT`에 이미지 파일이 저장된 교육입니다(제목 "파이썬 기초") |
+| `tests/applications/conftest.py` | `course` | 신청할 교육입니다(제목 "파이썬 입문") |
+| | `make_application` | 교육과 이메일로 신청을 만듭니다. 나머지 필드는 키워드 인자로 바꿉니다 |
 
 ## 테스트 환경
 
