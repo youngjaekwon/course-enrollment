@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import gspread
 from django.conf import settings
 from django.utils import timezone
+from google.auth.exceptions import TransportError
 from gspread.exceptions import APIError, SpreadsheetNotFound
 from gspread.utils import ValueInputOption
 
@@ -43,6 +44,10 @@ class SheetsExportError(Exception):
     pass
 
 
+class SheetsUnavailableError(SheetsExportError):
+    pass
+
+
 def sheets_export_enabled() -> bool:
     return bool(settings.GOOGLE_SERVICE_ACCOUNT_KEY and settings.GOOGLE_SHEETS_SPREADSHEET_ID)
 
@@ -73,6 +78,8 @@ def export_to_new_worksheet(applications: Sequence[Application]) -> Worksheet:
             )
             raise SheetsExportError(message) from error
         logger.exception("Google Sheets 내보내기 실패")
+        if temporarily_unavailable(error):
+            raise SheetsUnavailableError(UNAVAILABLE_MESSAGE) from error
         raise SheetsExportError(UNAVAILABLE_MESSAGE) from error
     return worksheet
 
@@ -80,6 +87,13 @@ def export_to_new_worksheet(applications: Sequence[Application]) -> Worksheet:
 def spreadsheet_not_editable(error: Exception) -> bool:
     forbidden = isinstance(error, APIError) and error.code == HTTPStatus.FORBIDDEN
     return forbidden or isinstance(error, (SpreadsheetNotFound, PermissionError))
+
+
+def temporarily_unavailable(error: Exception) -> bool:
+    if isinstance(error, APIError):
+        status = error.response.status_code
+        return status == HTTPStatus.TOO_MANY_REQUESTS or status >= HTTPStatus.INTERNAL_SERVER_ERROR
+    return isinstance(error, (OSError, TransportError))
 
 
 def application_row(application: Application) -> list[str]:

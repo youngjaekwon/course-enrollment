@@ -44,7 +44,8 @@
 - **캐시**: test settings는 `LocMemCache`를 쓰고, 테스트마다 비웁니다.
 - **`transaction.on_commit`**: 테스트는 트랜잭션 안에서 돌고 커밋되지 않습니다. 커밋 뒤 동작은 `django_capture_on_commit_callbacks(execute=True)`로 커밋을 흉내 내서 확인합니다.
 - **파일 업로드**: `settings.MEDIA_ROOT = tmp_path`로 바꿔 임시 디렉터리에 저장합니다.
-- **Google Sheets**: 테스트는 Google을 부르지 않습니다. `google_sheet` fixture로 가짜 스프레드시트를 받아, 써진 탭과 값을 확인합니다. 테스트 파일은 타입을 적을 때만 `tests/exports/fakes.py`를 import합니다.
+- **Celery 작업**: test settings는 `CELERY_TASK_ALWAYS_EAGER`라서 `.delay()`가 그 자리에서 실행되고, 재시도도 기다리지 않고 바로 다시 실행됩니다.
+- **Google Sheets**: 테스트는 Google을 부르지 않습니다. `google_sheet` fixture로 가짜 스프레드시트를 받아, 써진 탭과 값을 확인합니다. Google 오류는 `open_errors`, `add_errors`, `write_errors`에 넣은 순서대로 호출마다 하나씩 납니다. 테스트 파일은 타입을 적을 때만 `tests/exports/fakes.py`를 import합니다.
 
 ## 실행
 

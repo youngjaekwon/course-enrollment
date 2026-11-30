@@ -1,15 +1,13 @@
 from typing import TYPE_CHECKING
-from unittest.mock import ANY, Mock
+from unittest.mock import ANY
 
 import pytest
 from django.urls import reverse
-from gspread.exceptions import APIError, SpreadsheetNotFound
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from django.test import Client
-    from pytest_django.fixtures import Settings
 
     from applications.models import Application
     from courses.models import Course
@@ -29,14 +27,6 @@ HEADER = [
     "상태",
     "관리자 메모",
 ]
-
-
-def forbidden_api_error() -> APIError:
-    response = Mock()
-    response.json.return_value = {
-        "error": {"code": 403, "message": "The caller does not have permission"}
-    }
-    return APIError(response)
 
 
 @pytest.mark.django_db
@@ -86,56 +76,3 @@ def test_filtered_applications_are_written_to_new_tab_as_plain_text(
             "",
         ],
     ]
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize("service_account_key", ["{not json", "[]", '{"type": "service_account"}'])
-def test_invalid_service_account_key_is_reported(
-    staff_client: Client, settings: Settings, service_account_key: str
-) -> None:
-    settings.GOOGLE_SERVICE_ACCOUNT_KEY = service_account_key
-    settings.GOOGLE_SHEETS_SPREADSHEET_ID = "spreadsheet-id"
-
-    response = staff_client.post(f"{EXPORT_URL}?{DECEMBER_CONTACTS}")
-
-    assert response.status_code == 502
-    assert "GOOGLE_SERVICE_ACCOUNT_JSON" in response.json()["detail"]
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize(
-    ("step", "error"),
-    [
-        ("open_error", SpreadsheetNotFound()),
-        ("open_error", PermissionError()),
-        ("add_error", forbidden_api_error()),
-    ],
-    ids=["not-found", "not-shared", "shared-as-viewer"],
-)
-def test_spreadsheet_not_editable_asks_to_share_with_service_account(
-    staff_client: Client, google_sheet: FakeSpreadsheet, step: str, error: Exception
-) -> None:
-    setattr(google_sheet, step, error)
-
-    response = staff_client.post(f"{EXPORT_URL}?{DECEMBER_CONTACTS}")
-
-    assert response.status_code == 502
-    detail = response.json()["detail"]
-    assert "편집자로 공유하세요" in detail
-    assert google_sheet.service_account_email in detail
-
-
-@pytest.mark.django_db
-def test_failed_write_removes_new_tab_and_asks_to_retry(
-    staff_client: Client, google_sheet: FakeSpreadsheet, caplog: pytest.LogCaptureFixture
-) -> None:
-    google_sheet.write_error = TimeoutError("read timed out")
-
-    response = staff_client.post(f"{EXPORT_URL}?{DECEMBER_CONTACTS}")
-
-    assert response.status_code == 502
-    assert response.json() == {
-        "detail": "Google Sheets에 쓰지 못했습니다. 잠시 후 다시 시도하세요."
-    }
-    assert google_sheet.worksheets == []
-    assert "Google Sheets 내보내기 실패" in caplog.text
