@@ -1,0 +1,65 @@
+from typing import TYPE_CHECKING, override
+
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+from rest_framework import serializers
+
+from applications.models import Application
+from courses.models import Course
+
+if TYPE_CHECKING:
+    import datetime as dt
+
+DUPLICATE_APPLICATION_MESSAGE = "이 교육에 이미 신청한 이메일입니다."
+
+
+class ApplicationSerializer(serializers.ModelSerializer[Application]):
+    course = serializers.SlugRelatedField(
+        slug_field="slug",
+        queryset=Course.objects.active(),
+        error_messages={"does_not_exist": "신청할 수 없는 교육입니다."},
+    )
+    privacy_agreed = serializers.ChoiceField(
+        choices=(True,),
+        write_only=True,
+        error_messages={"invalid_choice": "개인정보 수집·이용에 동의해야 신청할 수 있습니다."},
+    )
+
+    class Meta:
+        model = Application
+        fields = (
+            "public_id",
+            "course",
+            "name",
+            "email",
+            "postal_code",
+            "address",
+            "address_detail",
+            "contact_date",
+            "privacy_agreed",
+        )
+        validators = ()
+
+    def validate_email(self, email: str) -> str:
+        return email.lower()
+
+    def validate_contact_date(self, contact_date: dt.date) -> dt.date:
+        if contact_date < timezone.localdate():
+            message = "지난 날짜는 선택할 수 없습니다."
+            raise serializers.ValidationError(message)
+        return contact_date
+
+    @override
+    def create(self, validated_data: dict[str, object]) -> Application:
+        validated_data.pop("privacy_agreed")
+        application = Application(**validated_data, agreed_at=timezone.now())
+        try:
+            with transaction.atomic():
+                application.save()
+        except IntegrityError:
+            if not Application.objects.filter(
+                course=application.course, email=application.email
+            ).exists():
+                raise
+            raise serializers.ValidationError({"email": [DUPLICATE_APPLICATION_MESSAGE]}) from None
+        return application

@@ -29,11 +29,6 @@ def make_application() -> Callable[..., Application]:
     return make
 
 
-@pytest.fixture
-def course() -> Course:
-    return Course.objects.create(title="파이썬 입문", summary="요약", description="설명")
-
-
 @pytest.mark.django_db
 def test_same_email_can_apply_to_different_courses(
     course: Course, make_application: Callable[..., Application]
