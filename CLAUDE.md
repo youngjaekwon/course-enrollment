@@ -58,6 +58,8 @@
 5. CI가 통과하면 squash merge한다.
 
 - git 훅을 우회하지 않는다(`--no-verify`, `-n`, `SKIP=`). 훅으로 막혀 있다.
+- 다른 이슈를 동시에 작업할 때는 사용자가 `/worktree <이슈번호>`로 worktree를 만든다. worktree마다 개발 스택, 포트, DB가 따로다([ADR 0017](docs/adr/0017-parallel-worktrees.md)).
+- 병렬 작업 중 ADR 번호는 PR을 만들기 직전에 main 기준으로 정한다. `uv.lock` 충돌은 rebase한 뒤 `uv lock`으로 다시 만든다.
 - 되돌리기 어렵거나 대안이 있었던 결정은 같은 PR에 ADR을 추가한다. 형식은 [docs/adr/README.md](docs/adr/README.md).
 - 사람이 읽는 문서(README, ADR, DESIGN.md)와 이슈·PR 본문은 존댓말(합니다체)로 쓴다.
 

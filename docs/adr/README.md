@@ -22,6 +22,7 @@
 | [0014](0014-api-pagination.md) | API 페이지네이션: 페이지 번호 방식을 기본값으로 | 승인 |
 | [0015](0015-api-docs.md) | API 문서: 운영은 staff 전용, Swagger UI 정적 파일은 직접 서빙 | 승인 |
 | [0016](0016-course-cache-keys.md) | 교육 캐시: 목록은 키 하나, 상세는 slug별 키, 커밋 뒤 무효화 | 승인 |
+| [0017](0017-parallel-worktrees.md) | 병렬 작업: worktree마다 compose 프로젝트와 포트를 나눔 | 승인 |
 
 ## 템플릿
 
