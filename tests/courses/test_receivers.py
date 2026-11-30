@@ -1,7 +1,9 @@
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 from django.core.cache import cache
+from django.db import transaction
 from redis.exceptions import ConnectionError as RedisConnectionError
 
 if TYPE_CHECKING:
@@ -136,3 +138,30 @@ def test_failed_cache_deletion_is_logged_without_failing_the_save(
     assert cached_course.title == "파이썬 중급"
     assert "Error calling forget_changed_course" in caplog.text
     assert listed_course_titles() == ["파이썬 기초"]
+
+
+@pytest.mark.django_db
+def test_deleting_course_deletes_its_image(
+    course_with_image: Course,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    image = Path(course_with_image.image.path)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        course_with_image.delete()
+
+    assert not image.exists()
+
+
+@pytest.mark.django_db
+def test_image_is_kept_when_course_deletion_is_rolled_back(
+    course_with_image: Course,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    image = Path(course_with_image.image.path)
+
+    with django_capture_on_commit_callbacks(execute=True), transaction.atomic():
+        course_with_image.delete()
+        transaction.set_rollback(True)
+
+    assert image.is_file()

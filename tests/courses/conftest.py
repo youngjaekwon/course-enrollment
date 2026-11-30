@@ -1,14 +1,17 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from django.core.files.base import ContentFile
 from django.urls import reverse
 
 from courses.models import Course
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
     from django.test import Client
+    from pytest_django.fixtures import Settings
 
 
 @pytest.fixture
@@ -50,4 +53,14 @@ def cached_course(
     course = make_course("파이썬 기초", curriculum=("변수",))
     client.get(reverse("courses:api-list"))
     client.get(course_detail_url(course.slug))
+    return course
+
+
+@pytest.fixture
+def course_with_image(
+    make_course: Callable[..., Course], settings: Settings, tmp_path: Path
+) -> Course:
+    settings.MEDIA_ROOT = tmp_path
+    course = make_course("파이썬 기초")
+    course.image.save("cover.png", ContentFile(b"cover"))
     return course

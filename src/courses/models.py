@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING, Self
 
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.utils.text import slugify
 
 if TYPE_CHECKING:
@@ -58,12 +58,19 @@ class Course(models.Model):
     ) -> None:
         if not self.slug:
             self.slug = self._unique_slug_from_title()
+        image_before_save = self._stored_image_name()
         super().save(
             force_insert=force_insert,
             force_update=force_update,
             using=using,
             update_fields=update_fields,
         )
+        if image_before_save and image_before_save != self._stored_image_name():
+            storage = self.image.storage
+            transaction.on_commit(lambda: storage.delete(image_before_save), robust=True)
+
+    def _stored_image_name(self) -> str:
+        return Course.objects.filter(pk=self.pk).values_list("image", flat=True).first() or ""
 
     def _unique_slug_from_title(self) -> str:
         base = slugify_title(self.title)

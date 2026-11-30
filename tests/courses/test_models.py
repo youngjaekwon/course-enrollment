@@ -1,9 +1,13 @@
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from django.db import transaction
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from pytest_django import DjangoCaptureOnCommitCallbacks
 
     from courses.models import Course
 
@@ -50,3 +54,30 @@ def test_curriculum_is_ordered_by_order(make_course: Callable[..., Course]) -> N
     course.curriculum_items.create(order=1, title="변수")
 
     assert [item.title for item in course.curriculum_items.all()] == ["변수", "함수"]
+
+
+@pytest.mark.django_db
+def test_editing_other_fields_keeps_image_file(
+    course_with_image: Course,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    with django_capture_on_commit_callbacks(execute=True):
+        course_with_image.title = "파이썬 중급"
+        course_with_image.save()
+
+    assert Path(course_with_image.image.path).is_file()
+
+
+@pytest.mark.django_db
+def test_cleared_image_file_is_kept_when_save_is_rolled_back(
+    course_with_image: Course,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    previous_image = Path(course_with_image.image.path)
+
+    with django_capture_on_commit_callbacks(execute=True), transaction.atomic():
+        course_with_image.image = ""
+        course_with_image.save()
+        transaction.set_rollback(True)
+
+    assert previous_image.is_file()

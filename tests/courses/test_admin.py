@@ -106,6 +106,42 @@ def test_uploaded_image_is_stored_under_media_root(
 
 
 @pytest.mark.django_db
+def test_replacing_image_in_admin_deletes_previous_file(
+    admin_client: Client,
+    course_with_image: Course,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    previous_image = Path(course_with_image.image.path)
+    form = course_form("파이썬 기초")
+    form["image"] = png_upload()
+
+    with django_capture_on_commit_callbacks(execute=True):
+        admin_client.post(change_url(course_with_image), form)
+
+    course_with_image.refresh_from_db()
+    assert Path(course_with_image.image.path).is_file()
+    assert not previous_image.exists()
+
+
+@pytest.mark.django_db
+def test_clearing_image_in_admin_deletes_file(
+    admin_client: Client,
+    course_with_image: Course,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    previous_image = Path(course_with_image.image.path)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        admin_client.post(
+            change_url(course_with_image), {**course_form("파이썬 기초"), "image-clear": "on"}
+        )
+
+    course_with_image.refresh_from_db()
+    assert not course_with_image.image
+    assert not previous_image.exists()
+
+
+@pytest.mark.django_db
 def test_admin_search_finds_course_by_title(
     admin_client: Client, make_course: Callable[..., Course]
 ) -> None:
