@@ -16,6 +16,8 @@
 | [0008](0008-api-first-development-order.md) | 개발 순서: API 먼저, 화면은 DESIGN.md 이후 | 승인 |
 | [0009](0009-settings-and-secrets.md) | 설정 분리와 비밀값 관리 | 승인 |
 | [0010](0010-static-checks-and-ci.md) | 정적 검사와 CI | 승인 |
+| [0011](0011-external-identifiers.md) | 외부 식별자: 내부 pk는 순차 정수, 교육은 한글 slug | 승인 |
+| [0012](0012-media-storage.md) | 업로드 파일 저장소: 개발은 로컬 디스크, 운영은 S3 | 승인 |
 
 ## 템플릿
 

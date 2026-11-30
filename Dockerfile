@@ -20,8 +20,8 @@ COPY src/ .
 
 RUN groupadd --system app \
     && useradd --system --gid app --create-home app \
-    && mkdir -p staticfiles \
-    && chown app:app staticfiles
+    && mkdir -p staticfiles media \
+    && chown app:app staticfiles media
 
 USER app
 

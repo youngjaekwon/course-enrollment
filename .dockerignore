@@ -11,4 +11,5 @@
 docs
 tests
 src/staticfiles
+src/media
 **/__pycache__
