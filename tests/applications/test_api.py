@@ -122,6 +122,24 @@ def test_invalid_fields_are_reported_per_field(
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    "postal_code",
+    ["abcde", "0623", "062361", "\uff10\uff16\uff12\uff13\uff16"],
+    ids=["letters", "four-digits", "six-digits", "fullwidth-digits"],
+)
+def test_postal_code_must_be_five_digits(
+    client: Client, course: Course, application_payload: PayloadFactory, postal_code: str
+) -> None:
+    payload = application_payload(course, postal_code=postal_code)
+
+    response = client.post(CREATE_URL, payload, content_type=JSON)
+
+    assert response.status_code == 400
+    assert response.json() == {"postal_code": ["우편번호는 숫자 5자리여야 합니다."]}
+    assert not Application.objects.exists()
+
+
+@pytest.mark.django_db
 def test_duplicate_application_is_rejected_on_email_field_regardless_of_case(
     client: Client, course: Course, application_payload: PayloadFactory
 ) -> None:
