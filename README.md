@@ -12,7 +12,14 @@ make setup
 make up
 ```
 
-`.env`의 `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`는 비어 있으므로 직접 채워야 합니다. 예를 들어 `openssl rand -hex 32`로 만든 값을 넣습니다. `.env`가 없거나 값이 비어 있으면 compose가 실행되지 않습니다.
+`.env`의 `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `S3_SECRET_ACCESS_KEY`는 비어 있으므로 직접 채워야 합니다. 예를 들어 `openssl rand -hex 32`로 만든 값을 넣습니다. `.env`가 없거나 값이 비어 있으면 compose가 실행되지 않습니다.
+
+처음 실행했다면 샘플 교육을 불러오고 관리자 계정을 만듭니다.
+
+```bash
+docker compose exec web python manage.py loaddata sample_courses
+docker compose exec web python manage.py createsuperuser
+```
 
 실행 후 확인할 주소:
 
@@ -33,6 +40,7 @@ make up
 |---|---|
 | 백엔드 | Python 3.14, Django 5.2 LTS, Django REST Framework |
 | DB / 캐시 | PostgreSQL 18, Redis 8 |
+| 파일 저장소 | 로컬 디스크(개발), Amazon S3(운영), SeaweedFS(로컬에서 S3 대신) |
 | 서버 | Nginx, Gunicorn |
 | 실행 환경 | Docker Compose, uv |
 | 품질 | ruff, mypy (django-stubs), import-linter, pytest, pre-commit, GitHub Actions |

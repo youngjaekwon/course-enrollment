@@ -23,7 +23,7 @@ jobs:
       - name: Prepare .env
         run: |
           cp .env.example .env
-          for key in DJANGO_SECRET_KEY POSTGRES_PASSWORD REDIS_PASSWORD; do
+          for key in DJANGO_SECRET_KEY POSTGRES_PASSWORD REDIS_PASSWORD S3_SECRET_ACCESS_KEY; do
             value=$(openssl rand -hex 32)
             echo "::add-mask::$value"
             echo "$key=$value" >> "$GITHUB_ENV"

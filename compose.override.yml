@@ -5,6 +5,7 @@ x-local: &local
     - ./src:/app
     - /app/.venv
     - static:/app/staticfiles
+    - media:/app/media
 
 services:
   release: *local
@@ -13,6 +14,16 @@ services:
     <<: *local
     command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 
+  nginx:
+    volumes:
+      - media:/usr/share/nginx/media:ro
+
+  s3:
+    profiles: [production]
+
+  s3-init:
+    profiles: [production]
+
   db:
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
@@ -20,3 +31,6 @@ services:
   redis:
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+
+volumes:
+  media:
