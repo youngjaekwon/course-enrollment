@@ -30,7 +30,7 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
     privacy_agreed = serializers.ChoiceField(
         choices=(True,),
         write_only=True,
-        error_messages={"invalid_choice": "개인정보 수집·이용에 동의해야 신청할 수 있습니다."},
+        error_messages={"invalid_choice": "개인정보 수집 및 이용에 동의해야 신청할 수 있습니다."},
     )
     website = serializers.CharField(write_only=True, required=False, allow_blank=True)
 
@@ -47,6 +47,7 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
             "contact_date",
             "privacy_agreed",
             "website",
+            "created_at",
         )
         validators = ()
 
@@ -63,7 +64,8 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
     def create(self, validated_data: dict[str, object]) -> Application:
         validated_data.pop("privacy_agreed")
         honeypot_filled = bool(validated_data.pop("website", ""))
-        application = Application(**validated_data, agreed_at=timezone.now())
+        now = timezone.now()
+        application = Application(**validated_data, agreed_at=now, created_at=now)
         if honeypot_filled:
             return application
         try:

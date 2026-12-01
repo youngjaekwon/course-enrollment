@@ -32,7 +32,7 @@ SEOUL = zoneinfo.ZoneInfo("Asia/Seoul")
 
 def expected_response(payload: dict[str, object]) -> dict[str, object]:
     echoed = {key: value for key, value in payload.items() if key not in WRITE_ONLY_FIELDS}
-    return {"public_id": ANY, **echoed}
+    return {"public_id": ANY, **echoed, "created_at": ANY}
 
 
 def admin_detail_url(application: Application) -> str:
@@ -94,6 +94,7 @@ def test_application_is_saved_as_received_with_agreement_time(
     application = Application.objects.get(public_id=response.json()["public_id"])
     assert application.status == "RECEIVED"
     assert requested_at <= application.agreed_at <= timezone.now()
+    assert dt.datetime.fromisoformat(response.json()["created_at"]) == application.created_at
 
 
 @pytest.mark.django_db
@@ -116,7 +117,7 @@ def test_invalid_fields_are_reported_per_field(
         "course": ["신청할 수 없는 교육입니다."],
         "email": [ANY],
         "contact_date": ["지난 날짜는 선택할 수 없습니다."],
-        "privacy_agreed": ["개인정보 수집·이용에 동의해야 신청할 수 있습니다."],
+        "privacy_agreed": ["개인정보 수집 및 이용에 동의해야 신청할 수 있습니다."],
     }
     assert not Application.objects.exists()
 
@@ -159,11 +160,15 @@ def test_filled_honeypot_is_answered_like_success_but_not_saved(
     client: Client, course: Course, application_payload: PayloadFactory
 ) -> None:
     payload = application_payload(course, website="https://spam.example")
+    requested_at = timezone.now()
 
     response = client.post(CREATE_URL, payload, content_type=JSON)
 
     assert response.status_code == 201
     assert response.json() == expected_response(payload)
+    assert (
+        requested_at <= dt.datetime.fromisoformat(response.json()["created_at"]) <= timezone.now()
+    )
     assert not Application.objects.exists()
 
 
