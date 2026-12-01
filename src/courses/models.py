@@ -76,6 +76,9 @@ class CourseQuerySet(models.QuerySet["Course"]):
     def with_category(self) -> Self:
         return self.select_related("category")
 
+    def listed(self) -> Self:
+        return self.active().recruiting().with_category().with_curriculum_count()
+
     def with_curriculum(self) -> Self:
         return self.prefetch_related("curriculum_items")
 

@@ -79,6 +79,9 @@ def test_list_item_shows_classification_schedule_and_curriculum_count(
                 "end_date": "2100-01-29",
                 "recruitment_deadline": "2099-12-04",
                 "curriculum_count": 2,
+                "duration_label": "4주",
+                "days_until_deadline": (dt.date(2099, 12, 4) - timezone.localdate()).days,
+                "is_closing_soon": False,
             }
         ],
     }
@@ -240,6 +243,23 @@ def test_closing_soon_keeps_deadlines_up_to_seven_days_away(
         make_course(f"D-{days_left}", recruitment_deadline=today + dt.timedelta(days=days_left))
 
     assert listed_course_titles({"closing_soon": "true"}) == ["D-0", "D-7"]
+
+
+@pytest.mark.django_db
+def test_list_item_marks_closing_soon_with_days_left(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    today = timezone.localdate()
+    for days_left in (0, 7, 8):
+        make_course(f"D-{days_left}", recruitment_deadline=today + dt.timedelta(days=days_left))
+
+    results = client.get(LIST_URL, {"ordering": "recruitment_deadline"}).json()["results"]
+
+    assert [(item["days_until_deadline"], item["is_closing_soon"]) for item in results] == [
+        (0, True),
+        (7, True),
+        (8, False),
+    ]
 
 
 @pytest.mark.django_db

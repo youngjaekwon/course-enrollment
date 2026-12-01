@@ -1,4 +1,5 @@
 import datetime as dt
+import re
 from typing import TYPE_CHECKING
 
 import pytest
@@ -7,6 +8,7 @@ from django.utils import timezone
 
 from config.frontend import korean_date
 from courses.models import CourseLevel
+from courses.serializers import SEARCH_MAX_LENGTH
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -16,6 +18,20 @@ if TYPE_CHECKING:
     from courses.models import Course
 
 pytestmark = pytest.mark.django_db
+
+LIST_URL = "/"
+
+
+def list_page(client: Client, params: dict[str, str] | None = None) -> str:
+    response = client.get(LIST_URL, params)
+    assert response.status_code == 200
+    return response.content.decode()
+
+
+def listed_titles(page: str) -> list[str]:
+    return re.findall(
+        r'class="course-row__title" href="[^"]*" data-slot="title" data-detail-link>([^<]+)<', page
+    )
 
 
 def detail_page(client: Client, course: Course) -> str:
@@ -147,3 +163,120 @@ def test_unknown_course_page_is_not_found(client: Client) -> None:
     response = client.get(reverse("courses:detail", kwargs={"slug": "없는-교육"}))
 
     assert response.status_code == 404
+
+
+def test_list_page_shows_only_public_recruiting_courses(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    yesterday = timezone.localdate() - dt.timedelta(days=1)
+    make_course("파이썬 기초")
+    make_course("비공개 교육", is_active=False)
+    make_course("마감된 교육", recruitment_deadline=yesterday)
+
+    page = list_page(client)
+
+    assert listed_titles(page) == ["파이썬 기초"]
+    assert "총 <strong data-total>1</strong>건" in page
+
+
+def test_list_row_links_to_course_and_apply_pages(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    course = make_course("파이썬 기초", curriculum=("변수", "함수"))
+    course_url = reverse("courses:detail", kwargs={"slug": course.slug})
+
+    page = list_page(client)
+
+    assert f'class="course-row__title" href="{course_url}"' in page
+    assert f'href="{course_url}apply/" data-apply-link>신청하기</a>' in page
+    assert '<p class="course-row__meta" data-slot="meta">입문 | 5주 | 2개 과정</p>' in page
+
+
+def test_list_page_renders_conditions_from_query(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    make_course("파이썬 기초")
+    make_course("파이썬 심화", level=CourseLevel.INTERMEDIATE)
+    make_course("데이터 분석", category="데이터")
+
+    page = list_page(client, {"search": "파이썬", "level": "INTRODUCTORY", "ordering": "title"})
+
+    assert listed_titles(page) == ["파이썬 기초"]
+    assert '<h1 class="course-list__title" data-title>\u2018파이썬\u2019 검색 결과</h1>' in page
+    assert 'value="INTRODUCTORY" data-label="입문" checked>' in page
+    assert '<span data-slot="label">난이도: 입문</span>' in page
+    assert 'data-ordering="title" aria-current="true">이름순</a>' in page
+    assert 'name="search" value="파이썬" maxlength="100"' in page
+
+
+def test_list_page_counts_courses_for_each_condition(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    make_course("파이썬 기초")
+    make_course("데이터 분석", category="데이터")
+
+    page = list_page(client, {"category": "데이터"})
+
+    assert '<span data-count="category:프로그래밍">1</span>' in page
+    assert '<span data-count="level:INTRODUCTORY">1</span>' in page
+    assert (
+        '<a class="tabs__item" href="/?category=%EB%8D%B0%EC%9D%B4%ED%84%B0" aria-current="page">'
+        in page
+    )
+
+
+def test_header_search_accepts_api_search_length(client: Client) -> None:
+    page = list_page(client)
+
+    assert f'maxlength="{SEARCH_MAX_LENGTH}" aria-label="교육 검색어"' in page
+
+
+def test_list_page_splits_courses_into_pages(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    for number in range(21):
+        make_course(f"교육 {number:02d}")
+
+    second_page = list_page(client, {"page": "2"})
+    larger_page = list_page(client, {"page_size": "40"})
+
+    assert listed_titles(second_page) == ["교육 20"]
+    assert '<span class="course-list__range" data-range>21\u201321 / 21</span>' in second_page
+    assert len(listed_titles(larger_page)) == 21
+
+
+def test_list_page_without_query_uses_cached_first_page(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    make_course("파이썬 기초")
+    client.get(reverse("courses:api-list"))
+    make_course("Django 입문")
+
+    page = list_page(client)
+
+    assert listed_titles(page) == ["파이썬 기초"]
+
+
+def test_invalid_condition_redirects_to_list_without_conditions(client: Client) -> None:
+    response = client.get(LIST_URL, {"category": "없는-분야"})
+
+    assert response.status_code == 302
+    assert response["Location"] == LIST_URL
+
+
+def test_list_page_explains_why_no_course_matches(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    make_course("파이썬 기초")
+
+    page = list_page(client, {"search": "블록체인"})
+
+    assert '<div class="course-list__empty" data-empty="filtered">' in page
+    assert '<div class="course-list__empty" hidden data-empty="none">' in page
+
+
+def test_list_page_tells_when_no_course_is_recruiting(client: Client) -> None:
+    page = list_page(client)
+
+    assert '<div class="course-list__empty" data-empty="none">' in page
+    assert '<div class="course-list__empty" hidden data-empty="filtered">' in page

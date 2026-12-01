@@ -14,6 +14,7 @@ from courses.schemas import (
     related_course_list_schema,
 )
 from courses.serializers import (
+    COURSE_PAGE_SIZES,
     CourseDetailSerializer,
     CourseFacetsSerializer,
     CourseFilterSerializer,
@@ -28,7 +29,7 @@ if TYPE_CHECKING:
 
 
 class CoursePagination(PageSizeChoicesPagination):
-    page_size_choices = (20, 40)
+    page_size_choices = COURSE_PAGE_SIZES
 
 
 @course_list_schema
@@ -40,13 +41,7 @@ class CourseListView(generics.ListAPIView[Course]):
     def get_queryset(self) -> QuerySet[Course]:
         filters = CourseListFilterSerializer(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
-        courses = (
-            Course.objects.active()
-            .recruiting()
-            .filter(*filters.conditions().values())
-            .with_category()
-            .with_curriculum_count()
-        )
+        courses = Course.objects.listed().filter(*filters.conditions().values())
         return courses.sorted_by(filters.validated_data.get("ordering"))
 
     @override
