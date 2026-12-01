@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, ClassVar, override
 
 from django.http import HttpResponse
 from django.urls import reverse
@@ -27,6 +27,8 @@ if TYPE_CHECKING:
     from rest_framework.renderers import BaseRenderer
     from rest_framework.request import Request
 
+    from common.api import PermissionsByMethod
+
 SHEETS_EXPORT_DISABLED_MESSAGE = (
     f"Google Sheets 연동이 설정되지 않았습니다. {SHEETS_EXPORT_ENABLE_HINT}"
 )
@@ -45,6 +47,9 @@ class IgnoreAcceptHeader(DefaultContentNegotiation):
 @sheets_export_schema
 class SheetsExportView(AdminApplicationQueryView):
     filter_serializer_class = ExportFilterSerializer
+    required_permissions: ClassVar[PermissionsByMethod] = {
+        "POST": ("applications.view_application", "exports.add_sheetsexport"),
+    }
 
     def post(self, _request: Request) -> Response:
         if not sheets_export_enabled():
@@ -68,6 +73,7 @@ class SheetsExportView(AdminApplicationQueryView):
 class SheetsExportListView(mixins.ListModelMixin, AdminAPIView[SheetsExport]):
     serializer_class = SheetsExportSerializer
     queryset = SheetsExport.objects.all()
+    required_permissions: ClassVar[PermissionsByMethod] = {"GET": ("exports.view_sheetsexport",)}
 
     def get(self, request: Request, *args: object, **kwargs: object) -> Response:
         return self.list(request, *args, **kwargs)
@@ -78,6 +84,7 @@ class SheetsExportDetailView(mixins.RetrieveModelMixin, AdminAPIView[SheetsExpor
     serializer_class = SheetsExportSerializer
     queryset = SheetsExport.objects.all()
     lookup_field = "public_id"
+    required_permissions: ClassVar[PermissionsByMethod] = {"GET": ("exports.view_sheetsexport",)}
 
     def get(self, request: Request, *args: object, **kwargs: object) -> Response:
         return self.retrieve(request, *args, **kwargs)

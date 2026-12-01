@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, override
+from typing import TYPE_CHECKING, Any, ClassVar, override
 
 from rest_framework import generics, mixins, status
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -32,6 +32,8 @@ if TYPE_CHECKING:
     from rest_framework.request import Request
     from rest_framework.views import APIView
 
+    from common.api import PermissionsByMethod
+
 
 @application_create_schema
 class ApplicationCreateView(generics.CreateAPIView[Application]):
@@ -60,6 +62,9 @@ class AdminApplicationQueryView(AdminAPIView[Application]):
     filter_backends = (SearchFilter, NewestFirstTiebreakOrderingFilter)
     search_fields = ("name", "email", "phone")
     ordering_fields = ("created_at", "contact_date", "name")
+    required_permissions: ClassVar[PermissionsByMethod] = {
+        "GET": ("applications.view_application",)
+    }
     filter_serializer_class: type[AdminApplicationCountFilterSerializer] = (
         AdminApplicationFilterSerializer
     )
@@ -90,6 +95,10 @@ class AdminApplicationStatusCountsView(AdminApplicationQueryView):
 
 @admin_application_bulk_status_schema
 class AdminApplicationBulkStatusView(AdminAPIView[Application]):
+    required_permissions: ClassVar[PermissionsByMethod] = {
+        "POST": ("applications.change_application",)
+    }
+
     def post(self, request: Request) -> Response:
         selection = AdminApplicationBulkStatusSerializer(data=request.data)
         selection.is_valid(raise_exception=True)
@@ -99,6 +108,10 @@ class AdminApplicationBulkStatusView(AdminAPIView[Application]):
 
 @admin_application_bulk_delete_schema
 class AdminApplicationBulkDeleteView(AdminAPIView[Application]):
+    required_permissions: ClassVar[PermissionsByMethod] = {
+        "POST": ("applications.delete_application",)
+    }
+
     def post(self, request: Request) -> Response:
         selection = AdminApplicationSelectionSerializer(data=request.data)
         selection.is_valid(raise_exception=True)
@@ -113,6 +126,10 @@ class AdminApplicationDetailView(
     serializer_class = AdminApplicationSerializer
     queryset = Application.objects.with_course()
     lookup_field = "public_id"
+    required_permissions: ClassVar[PermissionsByMethod] = {
+        "PATCH": ("applications.change_application",),
+        "DELETE": ("applications.delete_application",),
+    }
 
     def patch(self, request: Request, *args: object, **kwargs: object) -> Response:
         return self.partial_update(request, *args, **kwargs)

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import ANY
 
 import pytest
+from django.contrib.auth.models import Permission
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
@@ -352,6 +353,40 @@ def test_anonymous_and_non_staff_users_cannot_use_admin_api(
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("endpoint", "required_permission"),
+    [
+        (("GET", ADMIN_LIST_URL), "view_application"),
+        (("PATCH", None), "change_application"),
+        (("DELETE", None), "delete_application"),
+        (("GET", STATUS_COUNTS_URL), "view_application"),
+        (("POST", BULK_STATUS_URL), "change_application"),
+        (("POST", BULK_DELETE_URL), "delete_application"),
+    ],
+    ids=["list", "update", "delete", "status-counts", "bulk-status", "bulk-delete"],
+)
+def test_staff_without_required_model_permission_cannot_use_admin_api(
+    staff_client: Client,
+    staff_user: User,
+    application: Application,
+    endpoint: tuple[str, str | None],
+    required_permission: str,
+) -> None:
+    method, url = endpoint
+    staff_user.user_permissions.remove(Permission.objects.get(codename=required_permission))
+
+    response = staff_client.generic(
+        method,
+        url or admin_detail_url(application),
+        json.dumps(selection(application)),
+        content_type=JSON,
+    )
+
+    assert response.status_code == 403
+    assert Application.objects.filter(pk=application.pk, status="RECEIVED").exists()
+
+
+@pytest.mark.django_db
 def test_staff_change_without_csrf_token_is_rejected(
     staff_user: User, application: Application
 ) -> None:
@@ -557,7 +592,7 @@ def test_list_query_count_does_not_grow_with_applications(
     for email in ("a@example.com", "b@example.com", "c@example.com"):
         make_application(course, email)
 
-    with django_assert_num_queries(4):
+    with django_assert_num_queries(6):
         response = staff_client.get(ADMIN_LIST_URL)
 
     assert response.json()["count"] == 3

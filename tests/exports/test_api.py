@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import ANY
 
 import pytest
+from django.contrib.auth.models import Permission
 from django.urls import reverse
 from kombu.exceptions import OperationalError
 
@@ -182,6 +183,36 @@ def test_anonymous_and_non_staff_users_cannot_export_or_see_results(
 
     assert anonymous == member == [403, 403, 403, 403]
     assert google_sheet.worksheets == []
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("endpoint", "required_permission"),
+    [
+        (("post", f"{EXPORT_URL}?{DECEMBER_CONTACTS}"), "view_application"),
+        (("post", f"{EXPORT_URL}?{DECEMBER_CONTACTS}"), "add_sheetsexport"),
+        (("get", None), "view_sheetsexport"),
+        (("get", HISTORY_URL), "view_sheetsexport"),
+        (("get", f"{CSV_URL}?{DECEMBER_CONTACTS}"), "view_application"),
+    ],
+    ids=["export-applications", "export-record", "result", "history", "csv"],
+)
+def test_staff_without_required_model_permission_cannot_export_or_see_results(
+    staff_client: Client,
+    staff_user: User,
+    google_sheet: FakeSpreadsheet,
+    endpoint: tuple[str, str | None],
+    required_permission: str,
+) -> None:
+    method, url = endpoint
+    export = SheetsExport.objects.create(application_count=0)
+    staff_user.user_permissions.remove(Permission.objects.get(codename=required_permission))
+
+    response = getattr(staff_client, method)(url or export_detail_url(export.public_id))
+
+    assert response.status_code == 403
+    assert google_sheet.worksheets == []
+    assert SheetsExport.objects.count() == 1
 
 
 @pytest.mark.django_db
