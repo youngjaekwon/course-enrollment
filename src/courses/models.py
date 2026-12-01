@@ -102,7 +102,7 @@ class Course(models.Model):
     objects = CourseQuerySet.as_manager()
 
     class Meta:
-        ordering = ("id",)
+        ordering = ("created_at", "id")
         constraints = (
             models.CheckConstraint(
                 condition=models.Q(level__in=["", *CourseLevel.values]),

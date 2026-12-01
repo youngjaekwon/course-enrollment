@@ -246,9 +246,9 @@ def test_closing_soon_keeps_deadlines_up_to_seven_days_away(
 @pytest.mark.parametrize(
     ("ordering", "slugs"),
     [
-        ({}, ["나", "다", "나-2", "가"]),
-        ({"ordering": "recruitment_deadline"}, ["나", "나-2", "다", "가"]),
-        ({"ordering": "-created_at"}, ["다", "나", "나-2", "가"]),
+        ({}, ["나", "나-2", "다", "가"]),
+        ({"ordering": "recruitment_deadline"}, ["다", "나", "나-2", "가"]),
+        ({"ordering": "-created_at"}, ["가", "다", "나", "나-2"]),
         ({"ordering": "title"}, ["가", "나", "나-2", "다"]),
     ],
 )
@@ -257,7 +257,7 @@ def test_orderings_break_ties_by_registration_order(
 ) -> None:
     today = timezone.localdate()
     now = timezone.now()
-    for title, days_left, hours_ago in (("나", 10, 2), ("다", 20, 1), ("나", 10, 2), ("가", 30, 3)):
+    for title, days_left, hours_ago in (("나", 10, 2), ("다", 5, 1), ("나", 10, 2), ("가", 30, 0)):
         course = make_course(title, recruitment_deadline=today + dt.timedelta(days=days_left))
         Course.objects.filter(pk=course.pk).update(created_at=now - dt.timedelta(hours=hours_ago))
 
