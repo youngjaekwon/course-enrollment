@@ -1,6 +1,7 @@
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 
 from common.schemas import INVALID_FILTER, PAGE_OUT_OF_RANGE
+from courses.models import RELATED_COURSE_LIMIT
 from courses.serializers import (
     CourseDetailSerializer,
     CourseFacetsSerializer,
@@ -55,9 +56,9 @@ course_detail_schema = extend_schema(
 related_course_list_schema = extend_schema(
     summary="같은 분야 교육",
     description=(
-        "같은 분야의 공개되고 모집 중인 다른 교육을 마감이 가까운 순서로 최대 4개 반환합니다. "
-        "페이지를 나누지 않습니다. 같은 분야 교육이 없거나 분야가 정해지지 않은 교육이면 "
-        "빈 목록입니다."
+        "같은 분야의 공개되고 모집 중인 다른 교육을 마감이 가까운 순서로 "
+        f"최대 {RELATED_COURSE_LIMIT}개 반환합니다. 페이지를 나누지 않습니다. "
+        "같은 분야 교육이 없거나 분야가 정해지지 않은 교육이면 빈 목록입니다."
     ),
     parameters=[COURSE_SLUG],
     responses={200: CourseSummarySerializer(many=True), 404: COURSE_NOT_FOUND},

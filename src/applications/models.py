@@ -1,6 +1,7 @@
 from typing import Self
 
 from django.db import models
+from django.utils import timezone
 
 from common.models import PublicIdModel
 from courses.models import Course
@@ -66,3 +67,12 @@ class Application(PublicIdModel):
 
     def __str__(self) -> str:
         return f"{self.name} <{self.email}>"
+
+
+def change_status(applications: models.QuerySet[Application], status: str) -> int:
+    return applications.update(status=status, updated_at=timezone.now())
+
+
+def count_by_status(applications: models.QuerySet[Application]) -> dict[str, int]:
+    counts = dict(applications.order_by().values_list("status").annotate(models.Count("id")))
+    return {each: counts.get(each, 0) for each in ApplicationStatus.values}

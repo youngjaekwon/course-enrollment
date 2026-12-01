@@ -28,6 +28,6 @@ class PageSizeChoicesPagination(PageNumberPagination):
         parameters = super().get_schema_operation_parameters(view)
         for parameter in parameters:
             if parameter["name"] == self.page_size_query_param:
-                parameter["description"] = "한 페이지의 개수입니다. 기본은 20입니다."
+                parameter["description"] = f"한 페이지의 개수입니다. 기본은 {self.page_size}입니다."
                 parameter["schema"]["enum"] = list(self.page_size_choices)
         return parameters

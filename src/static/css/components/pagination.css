@@ -91,6 +91,6 @@
   .pagination--compact .pagination__step {
     min-height: var(--control-height);
     padding: 0 10px;
-    border-radius: 0;
+    border-radius: var(--radius-none);
   }
 }

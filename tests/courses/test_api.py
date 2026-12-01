@@ -1,5 +1,5 @@
 import datetime as dt
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import reverse
@@ -24,10 +24,6 @@ INTRODUCTORY = CourseLevel.INTRODUCTORY
 
 def related_url(slug: str) -> str:
     return reverse("courses:api-related", kwargs={"slug": slug})
-
-
-def listed(client: Client, params: dict[str, Any]) -> list[str]:
-    return [course["title"] for course in client.get(LIST_URL, params).json()["results"]]
 
 
 @pytest.mark.django_db
@@ -197,13 +193,16 @@ def test_list_rejects_other_page_sizes(client: Client) -> None:
     ],
 )
 def test_search_finds_every_word_in_title_or_summary(
-    client: Client, make_course: Callable[..., Course], search: str, titles: list[str]
+    listed_course_titles: Callable[..., list[str]],
+    make_course: Callable[..., Course],
+    search: str,
+    titles: list[str],
 ) -> None:
     make_course("파이썬 기초", summary="변수와 함수를 배웁니다")
     make_course("파이썬 웹", summary="Django로 서비스를 만듭니다")
     make_course("자바 기초", summary="객체와 함수를 배웁니다")
 
-    assert listed(client, {"search": search}) == titles
+    assert listed_course_titles({"search": search}) == titles
 
 
 @pytest.mark.django_db
@@ -216,7 +215,7 @@ def test_search_finds_every_word_in_title_or_summary(
     ],
 )
 def test_filters_combine_with_or_inside_and_and_across(
-    client: Client,
+    listed_course_titles: Callable[..., list[str]],
     make_course: Callable[..., Course],
     params: dict[str, str | list[str]],
     titles: list[str],
@@ -228,18 +227,18 @@ def test_filters_combine_with_or_inside_and_and_across(
     make_course("다", category="웹 개발", level=INTRODUCTORY, delivery_mode=DeliveryMode.OFFLINE)
     make_course("라", category="데이터", level=INTRODUCTORY, delivery_mode=DeliveryMode.BLENDED)
 
-    assert listed(client, params) == titles
+    assert listed_course_titles(params) == titles
 
 
 @pytest.mark.django_db
 def test_closing_soon_keeps_deadlines_up_to_seven_days_away(
-    client: Client, make_course: Callable[..., Course]
+    listed_course_titles: Callable[..., list[str]], make_course: Callable[..., Course]
 ) -> None:
     today = timezone.localdate()
     for days_left in (0, 7, 8):
         make_course(f"D-{days_left}", recruitment_deadline=today + dt.timedelta(days=days_left))
 
-    assert listed(client, {"closing_soon": "true"}) == ["D-0", "D-7"]
+    assert listed_course_titles({"closing_soon": "true"}) == ["D-0", "D-7"]
 
 
 @pytest.mark.django_db
@@ -268,28 +267,32 @@ def test_orderings_break_ties_by_registration_order(
 
 @pytest.mark.django_db
 def test_closed_courses_are_left_out_from_list_and_facets(
-    client: Client, make_course: Callable[..., Course]
+    client: Client,
+    listed_course_titles: Callable[..., list[str]],
+    make_course: Callable[..., Course],
 ) -> None:
     today = timezone.localdate()
     make_course("어제 마감", recruitment_deadline=today - dt.timedelta(days=1))
     make_course("오늘 마감", recruitment_deadline=today)
 
-    assert listed(client, {}) == ["오늘 마감"]
-    assert listed(client, {"search": "마감"}) == ["오늘 마감"]
+    assert listed_course_titles() == ["오늘 마감"]
+    assert listed_course_titles({"search": "마감"}) == ["오늘 마감"]
     assert client.get(FACETS_URL).json()["count"] == 1
 
 
 @pytest.mark.django_db
 def test_cached_first_page_drops_course_after_its_deadline_day(
-    client: Client, make_course: Callable[..., Course], monkeypatch: pytest.MonkeyPatch
+    listed_course_titles: Callable[..., list[str]],
+    make_course: Callable[..., Course],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     make_course("오늘 마감", recruitment_deadline=timezone.localdate())
-    assert listed(client, {}) == ["오늘 마감"]
+    assert listed_course_titles() == ["오늘 마감"]
     tomorrow = timezone.now() + dt.timedelta(days=1)
 
     monkeypatch.setattr(timezone, "now", lambda: tomorrow)
 
-    assert listed(client, {}) == []
+    assert listed_course_titles() == []
 
 
 @pytest.mark.django_db

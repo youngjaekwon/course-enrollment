@@ -8,7 +8,7 @@
 |---|---|---|
 | [0001](0001-record-decisions-as-adr.md) | 결정 기록 방식: ADR | 승인 |
 | [0002](0002-ssr-templates-with-drf-api.md) | 화면은 SSR 템플릿, 데이터 교환은 DRF API | 승인, 일부 대체됨 (0013) |
-| [0003](0003-app-structure-and-data-model.md) | 앱 구성, 의존 방향, 데이터 모델 | 승인, 일부 대체됨 (0013), 의존 방향 확장 (0027), 데이터 모델 확장 (0031) |
+| [0003](0003-app-structure-and-data-model.md) | 앱 구성, 의존 방향, 데이터 모델 | 승인, 일부 대체됨 (0013) |
 | [0004](0004-runtime-environment.md) | 실행 환경: uv, Docker Compose, Nginx, Gunicorn | 승인, 일부 대체됨 (0026) |
 | [0005](0005-async-tasks-and-scheduling.md) | 비동기 작업과 스케줄: Celery, django-celery-beat | 승인, 일부 대체됨 (0022) |
 | [0006](0006-caching-strategy.md) | 공개 교육 데이터 캐싱 | 승인, 일부 대체됨 (0016) |
@@ -18,10 +18,10 @@
 | [0010](0010-static-checks-and-ci.md) | 정적 검사와 CI | 승인 |
 | [0011](0011-external-identifiers.md) | 외부 식별자: 내부 pk는 순차 정수, 교육은 한글 slug | 승인 |
 | [0012](0012-media-storage.md) | 업로드 파일 저장소: 개발은 로컬 디스크, 운영은 S3 | 승인 |
-| [0013](0013-model-queries-and-serializers.md) | 앱 내부 레이어: 조회 조건은 모델에 두고 serializers를 나눔 | 승인, 레이어 목록 확장 (0015) |
+| [0013](0013-model-queries-and-serializers.md) | 앱 내부 레이어: 조회 조건은 모델에 두고 serializers를 나눔 | 승인 |
 | [0014](0014-api-pagination.md) | API 페이지네이션: 페이지 번호 방식을 기본값으로 | 승인, 일부 대체됨 (0016, 0029, 0032) |
 | [0015](0015-api-docs.md) | API 문서: 운영은 staff 전용, Swagger UI 정적 파일은 직접 서빙 | 승인 |
-| [0016](0016-course-cache-keys.md) | 교육 캐시: 목록은 키 하나, 상세는 slug별 키, 커밋 뒤 무효화 | 승인, 목록 캐시는 대체됨 (0032) |
+| [0016](0016-course-cache-keys.md) | 교육 캐시: 목록은 키 하나, 상세는 slug별 키, 커밋 뒤 무효화 | 승인, 일부 대체됨 (0032) |
 | [0017](0017-parallel-worktrees.md) | 병렬 작업: worktree마다 compose 프로젝트와 포트를 나눔 | 승인 |
 | [0018](0018-application-abuse-prevention.md) | 신청 남용 방지: IP별 분당 10회 제한과 honeypot | 승인 |
 | [0019](0019-admin-application-api.md) | 관리자 신청 API: 세션 인증만 받고, 필터는 serializer로 검증 | 승인 |

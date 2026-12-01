@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from django.core.files.base import ContentFile
@@ -23,9 +23,9 @@ def course_detail_url() -> Callable[[str], str]:
 
 
 @pytest.fixture
-def listed_course_titles(client: Client) -> Callable[[], list[str]]:
-    def titles() -> list[str]:
-        response = client.get(reverse("courses:api-list"))
+def listed_course_titles(client: Client) -> Callable[..., list[str]]:
+    def titles(params: dict[str, Any] | None = None) -> list[str]:
+        response = client.get(reverse("courses:api-list"), params)
         return [course["title"] for course in response.json()["results"]]
 
     return titles

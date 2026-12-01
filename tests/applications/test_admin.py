@@ -30,10 +30,6 @@ def bulk_status_action(
     }
 
 
-def statuses() -> dict[str, str]:
-    return dict(Application.objects.values_list("name", "status"))
-
-
 @pytest.mark.django_db
 def test_non_staff_user_is_sent_to_admin_login(
     client: Client, django_user_model: type[User]
@@ -49,7 +45,10 @@ def test_non_staff_user_is_sent_to_admin_login(
 
 @pytest.mark.django_db
 def test_bulk_status_action_changes_every_selected_application(
-    admin_client: Client, course: Course, make_application: ApplicationFactory
+    admin_client: Client,
+    course: Course,
+    make_application: ApplicationFactory,
+    application_statuses: Callable[[], dict[str, str]],
 ) -> None:
     first = make_application(course, "hong@example.com", name="홍길동")
     second = make_application(course, "kim@example.com", name="김철수")
@@ -60,7 +59,11 @@ def test_bulk_status_action_changes_every_selected_application(
         CHANGELIST_URL, bulk_status_action([first, second], ApplicationStatus.COMPLETED)
     )
 
-    assert statuses() == {"홍길동": "COMPLETED", "김철수": "COMPLETED", "이영희": "RECEIVED"}
+    assert application_statuses() == {
+        "홍길동": "COMPLETED",
+        "김철수": "COMPLETED",
+        "이영희": "RECEIVED",
+    }
     first.refresh_from_db()
     assert first.updated_at > before
 
@@ -71,6 +74,7 @@ def test_view_only_staff_cannot_change_status_in_bulk(
     django_user_model: type[User],
     course: Course,
     make_application: ApplicationFactory,
+    application_statuses: Callable[[], dict[str, str]],
 ) -> None:
     viewer = django_user_model.objects.create_user(username="viewer", is_staff=True)
     viewer.user_permissions.add(Permission.objects.get(codename="view_application"))
@@ -79,7 +83,7 @@ def test_view_only_staff_cannot_change_status_in_bulk(
 
     client.post(CHANGELIST_URL, bulk_status_action([application], ApplicationStatus.CANCELED))
 
-    assert statuses() == {"홍길동": "RECEIVED"}
+    assert application_statuses() == {"홍길동": "RECEIVED"}
 
 
 @pytest.mark.django_db

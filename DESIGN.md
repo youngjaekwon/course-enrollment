@@ -336,24 +336,24 @@ spacing:
   "12": 48px
   "16": 64px
   container: 1060px
-  container-admin: 1200px
+  container-manage: 1200px
   sidebar: 180px
   touch-target: 44px
-  margin: 16px
+  page-margin: 16px
   gutter: 16px
   header-height: 52px
   field-height: 48px
   control-height: 36px
   button-height: 52px
   md:
-    margin: 24px
+    page-margin: 24px
     gutter: 24px
     header-height: 76px
     field-height: 40px
     control-height: 32px
     button-height: 55px
   lg:
-    margin: 32px
+    page-margin: 32px
     gutter: 32px
     header-height: 88px
     field-height: 36px
@@ -795,7 +795,7 @@ components:
 
 **내용 폭**
 
-- 신청자 화면은 최대 `{spacing.container}`(1060px), 관리 화면은 최대 `{spacing.container-admin}`(1200px)이고, 가운데에 둡니다.
+- 신청자 화면은 최대 `{spacing.container}`(1060px), 관리 화면은 최대 `{spacing.container-manage}`(1200px)이고, 가운데에 둡니다.
 
 **폭에 따른 배치 변화**
 

@@ -36,7 +36,7 @@
     padding: 0;
     border: 0;
     border-top: 2px solid var(--color-rule);
-    border-radius: 0;
+    border-radius: var(--radius-none);
   }
 
   .info-list--table :is(dt, dd) {

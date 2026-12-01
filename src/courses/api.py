@@ -2,12 +2,11 @@ from typing import TYPE_CHECKING, override
 
 from rest_framework import generics
 from rest_framework.response import Response
-from rest_framework.settings import api_settings
 from rest_framework.utils.urls import replace_query_param
 from rest_framework.views import APIView
 
 from common.pagination import PageSizeChoicesPagination
-from courses.models import Course
+from courses.models import RELATED_COURSE_LIMIT, Course
 from courses.schemas import (
     course_detail_schema,
     course_facets_schema,
@@ -26,9 +25,6 @@ from courses.services import course_facets, first_course_page, get_active_course
 if TYPE_CHECKING:
     from django.db.models import QuerySet
     from rest_framework.request import Request
-
-
-RELATED_COURSE_LIMIT = 4
 
 
 class CoursePagination(PageSizeChoicesPagination):
@@ -51,14 +47,13 @@ class CourseListView(generics.ListAPIView[Course]):
             .with_category()
             .with_curriculum_count()
         )
-        ordering = filters.validated_data.get("ordering")
-        return courses.order_by(ordering, "id") if ordering else courses
+        return courses.sorted_by(filters.validated_data.get("ordering"))
 
     @override
     def list(self, request: Request, *args: object, **kwargs: object) -> Response:
         if request.query_params:
             return super().list(request, *args, **kwargs)
-        courses, count = first_course_page(self.get_queryset(), api_settings.PAGE_SIZE)
+        courses, count = first_course_page(self.get_queryset(), CoursePagination.page_size)
         has_next_page = count > len(courses)
         next_url = replace_query_param(
             request.build_absolute_uri(), CoursePagination.page_query_param, 2
@@ -100,14 +95,5 @@ class RelatedCourseListView(generics.ListAPIView[Course]):
     @override
     def get_queryset(self) -> QuerySet[Course]:
         course = get_active_course(self.kwargs["slug"])
-        if course.category_id is None:
-            return Course.objects.none()
-        return (
-            Course.objects.active()
-            .recruiting()
-            .filter(category=course.category_id)
-            .exclude(pk=course.pk)
-            .with_category()
-            .with_curriculum_count()
-            .order_by("recruitment_deadline", "id")[:RELATED_COURSE_LIMIT]
-        )
+        related = Course.objects.related_to(course).with_category().with_curriculum_count()
+        return related[:RELATED_COURSE_LIMIT]

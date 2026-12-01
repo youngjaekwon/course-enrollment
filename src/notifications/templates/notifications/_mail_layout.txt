@@ -1,0 +1,9 @@
+{% autoescape off %}{% block content %}{% endblock %}교육 소개 보기: {{ course_url }}
+
+[신청 내용을 바꾸거나 취소하려면]
+신청 내용은 직접 수정하거나 취소할 수 없습니다. 아래 문의처로 연락해 주세요.
+이메일: {{ contact_email }}
+전화: {{ contact_phone }}
+
+이 메일은 아카데미 신청서에 적으신 주소로 보내 드렸습니다.
+{% endautoescape %}

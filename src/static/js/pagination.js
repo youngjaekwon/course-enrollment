@@ -14,7 +14,7 @@ export function renderPagination(nav, { page, pageCount, hrefFor }) {
   nav.hidden = pageCount <= 1;
 }
 
-export function elidedPages(page, pageCount) {
+function elidedPages(page, pageCount) {
   if (pageCount <= (PAGES_ON_EACH_SIDE + PAGES_ON_ENDS) * 2) {
     return range(1, pageCount);
   }

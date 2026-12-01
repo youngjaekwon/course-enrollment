@@ -49,7 +49,7 @@
 
 ## 실행
 
-- 전체 검사: `make check` (린트, 타입, 의존 방향, 테스트, Django 검사)
+- 전체 검사: `make check`
 - 테스트만: `make test`
 - 파일 하나: `uv run pytest tests/courses/test_api.py` (compose의 db가 떠 있어야 합니다)
 - 테스트 코드도 ruff와 mypy strict를 통과해야 합니다.
