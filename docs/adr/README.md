@@ -48,6 +48,8 @@
 | [0040](0040-manage-access-401-and-page-permissions.md) | 관리 화면 접근: 로그인하지 않은 API 요청은 401, 화면은 API와 같은 권한으로 막음 | 승인 |
 | [0041](0041-admin-application-list-screen.md) | 관리자 신청 목록 화면: 표는 처음부터 JS가 그리고, 모바일은 같은 표를 카드로 바꿈 | 승인 |
 | [0042](0042-course-list-screen.md) | 교육 목록 화면: 서버가 첫 화면을 그리고, 화면에 보일 값은 목록 API가 계산함 | 승인 |
+| [0043](0043-frontend-lint-and-format.md) | 화면 코드 린트와 포맷: JS·CSS는 Biome, 템플릿은 djLint | 승인 |
+| [0044](0044-local-tls-for-production-form.md) | 운영 형태의 로컬 TLS: Caddy가 ALB 대신 TLS를 끝내고, 주소는 127.0.0.1 | 승인 |
 
 ## 템플릿
 

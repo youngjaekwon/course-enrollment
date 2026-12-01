@@ -1,9 +1,11 @@
 import datetime as dt
+import re
 from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import reverse
 from django.utils import timezone
+from pytest_django.asserts import assertInHTML
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -27,15 +29,17 @@ def test_apply_page_shows_course_summary_and_form_fields_named_like_api(
 ) -> None:
     page = client.get(apply_url(course)).content.decode()
 
-    assert '<strong class="apply-course__title">파이썬 입문</strong>' in page
+    assertInHTML('<strong class="apply-course__title">파이썬 입문</strong>', page)
     assert f'data-course="{course.slug}"' in page
     for name in ("name", "phone", "email", "postal_code", "address", "address_detail"):
         assert f'name="{name}"' in page
     today = timezone.localdate().isoformat()
     assert 'name="contact_date" aria-describedby="contact_date-help contact_date-error"' in page
     assert f'required min="{today}"' in page
-    assert 'id="privacy_agreed" name="privacy_agreed" type="checkbox" required' in page
-    assert '<input id="website" name="website" tabindex="-1" autocomplete="off">' in page
+    assert re.search(
+        r'id="privacy_agreed"\s+name="privacy_agreed"\s+type="checkbox"\s+required', page
+    )
+    assertInHTML('<input id="website" name="website" tabindex="-1" autocomplete="off">', page)
 
 
 def test_apply_page_explains_personal_data_use_before_consent(
@@ -43,7 +47,7 @@ def test_apply_page_explains_personal_data_use_before_consent(
 ) -> None:
     page = client.get(apply_url(course)).content.decode()
 
-    assert "<dt>보관 기간</dt><dd>삭제를 요청하실 때까지</dd>" in page
+    assertInHTML("<dt>보관 기간</dt><dd>삭제를 요청하실 때까지</dd>", page)
     assert "거부하면 교육을 신청할 수 없습니다." in page
 
 
@@ -55,8 +59,8 @@ def test_apply_page_completion_panel_shows_contact(
 
     page = client.get(apply_url(course)).content.decode()
 
-    assert '<a href="mailto:help@academy.test">help@academy.test</a>' in page
-    assert '<a href="tel:02-1234-5678">02-1234-5678</a>' in page
+    assertInHTML('<a href="mailto:help@academy.test">help@academy.test</a>', page)
+    assertInHTML('<a href="tel:02-1234-5678">02-1234-5678</a>', page)
 
 
 def test_closed_course_apply_page_shows_notice_instead_of_form(
@@ -92,24 +96,24 @@ def test_list_page_fills_conditions_from_query(
         {"search": "홍길동", "status": "REVIEWING", "course": open_course.slug, "page_size": "50"},
     ).content.decode()
 
-    assert 'name="search" value="홍길동"' in page
-    assert '<option value="REVIEWING" selected>확인중</option>' in page
-    assert f'<option value="{open_course.slug}" selected>파이썬 입문</option>' in page
+    assert re.search(r'name="search"\s+value="홍길동"', page)
+    assertInHTML('<option value="REVIEWING" selected>확인중</option>', page)
+    assertInHTML(f'<option value="{open_course.slug}" selected>파이썬 입문</option>', page)
     assert ">지난 교육 (비공개)</option>" in page
-    assert '<option value="50" selected>50개씩</option>' in page
+    assertInHTML('<option value="50" selected>50개씩</option>', page)
 
 
 def test_list_page_names_bulk_status_targets(staff_client: Client) -> None:
     page = staff_client.get(LIST_PAGE_URL).content.decode()
 
-    assert '<option value="RECEIVED">접수로</option>' in page
-    assert '<option value="REVIEWING">확인중으로</option>' in page
-    assert '<option value="CANCELED">취소로</option>' in page
+    assertInHTML('<option value="RECEIVED">접수로</option>', page)
+    assertInHTML('<option value="REVIEWING">확인중으로</option>', page)
+    assertInHTML('<option value="CANCELED">취소로</option>', page)
 
 
 def test_list_page_waits_for_api_with_busy_table(staff_client: Client) -> None:
     page = staff_client.get(LIST_PAGE_URL).content.decode()
 
-    assert 'aria-label="신청 목록" aria-busy="true"' in page
+    assert re.search(r'aria-label="신청 목록"\s+aria-busy="true"', page)
     assert '<template id="application-row">' in page
     assert '<option value="">최근 접수순</option><option value="created_at">' in page

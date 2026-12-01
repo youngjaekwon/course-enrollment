@@ -14,7 +14,7 @@
 |---|---|
 | 기본 템플릿, 레이아웃 | `src/templates/base.html`, `src/templates/layouts/` |
 | 공용 컴포넌트 템플릿 | `src/templates/components/<이름>.html` |
-| 오류 페이지 | `src/templates/404.html`, `403.html`, `500.html` |
+| 오류 페이지 | `src/templates/404.html`, `403.html`, `500.html`, CSS·JS는 `src/static/errors/` |
 | 토큰, 기본, 공용 컴포넌트 CSS | `src/static/css/tokens.css`, `base.css`, `components/<이름>.css`, `layouts/<이름>.css` |
 | 공용 JS 모듈 | `src/static/js/<이름>.js` |
 | 아이콘 | `src/static/icons.svg` |
@@ -92,6 +92,7 @@
 - 모바일 시트는 `<dialog class="sheet">`이고, 여는 버튼에 `data-dialog-open="<dialog id>"`를 붙입니다. 닫기는 `<form method="dialog">` 안의 버튼입니다.
   - 시트는 `showModal()`을 직접 부르지 않고 `data-dialog-open`으로만 엽니다. 그래야 시트가 열린 동안 토스트가 시트 위에 보이고 스크린리더가 읽습니다.
 - 페이지 이동은 한 페이지에 하나만 둡니다. 복제용 `<template>`의 id가 겹치기 때문입니다.
+- 글자 옆에 붙여 include하는 partial은 `{% spaceless %}`로 감쌉니다. 포맷터(djLint)가 줄을 나눠도 앞뒤에 공백이 렌더링되지 않습니다([ADR 0043](adr/0043-frontend-lint-and-format.md)).
 
 ## CSS
 

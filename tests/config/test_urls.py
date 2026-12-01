@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
 from django.urls import reverse
 from django.views.defaults import permission_denied, server_error
+from pytest_django.asserts import assertInHTML
 
 if TYPE_CHECKING:
     from django.test import Client, RequestFactory
@@ -93,8 +94,12 @@ def test_unknown_address_shows_not_found_page(client: Client) -> None:
 
     assert response.status_code == 404
     page = response.content.decode()
-    assert "찾을 수 없습니다</h1>" in page
-    assert '<a class="button button--primary" href="/">교육 목록으로</a>' in page
+    assertInHTML(
+        '<h1 class="error-page__title">'
+        '요청하신 페이지를<br class="error-page__narrow"> 찾을 수 없습니다</h1>',
+        page,
+    )
+    assertInHTML('<a class="button button--primary" href="/">교육 목록으로</a>', page)
 
 
 def test_forbidden_page_offers_login_to_anonymous_user(rf: RequestFactory) -> None:

@@ -20,7 +20,12 @@ const PERIODS = [
   ["created_from", "created_to"],
   ["contact_date_from", "contact_date_to"],
 ];
-const BADGE_CONDITIONS = [["created_from", "created_to"], ["contact_date_from", "contact_date_to"], ["course"], ["search"]];
+const BADGE_CONDITIONS = [
+  ["created_from", "created_to"],
+  ["contact_date_from", "contact_date_to"],
+  ["course"],
+  ["search"],
+];
 const CREATED_PRESETS = {
   today: { days: 0 },
   week: { days: 7 },
@@ -634,7 +639,9 @@ selection.addEventListener("click", (event) => {
     bulkChangeStatus(button);
   } else if (action === "ask-delete" || action === "cancel-delete") {
     updateSelection({ confirming: action === "ask-delete" });
-    selection.querySelector(action === "ask-delete" ? '[data-bulk="cancel-delete"]' : '[data-bulk="ask-delete"]').focus();
+    selection
+      .querySelector(action === "ask-delete" ? '[data-bulk="cancel-delete"]' : '[data-bulk="ask-delete"]')
+      .focus();
   } else if (action === "delete") {
     bulkDelete(button);
   }

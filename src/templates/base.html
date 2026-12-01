@@ -1,42 +1,46 @@
-{% load static frontend %}<!doctype html>
+{% load static frontend %}
+<!DOCTYPE html>
 <html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="csrf-token" content="{{ csrf_token }}">
-{% block meta %}{% endblock %}
-<title>{% block title %}{% endblock %} | 아카데미</title>
-<link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-<link rel="stylesheet" href="{% static 'css/base.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/icon.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/logo.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/button.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/field.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/search-field.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/chip.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/tag.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/thumbnail.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/info-list.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/card.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/tabs.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/loading.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/toast.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/pagination.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/sheet.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/table.css' %}">
-<link rel="stylesheet" href="{% static 'css/layouts/public.css' %}">
-<link rel="stylesheet" href="{% static 'css/layouts/manage.css' %}">
-{% block styles %}{% endblock %}
-{% importmap %}
-<script type="module" src="{% static 'js/dialog.js' %}"></script>
-{% block scripts %}{% endblock %}
-</head>
-<body>
-{% block body %}{% endblock %}
-<div class="toast-region">
-<div role="status" data-toast-region="status"></div>
-<div role="alert" data-toast-region="alert"></div>
-</div>
-<template id="toast-template">{% include "components/toast.html" only %}</template>
-</body>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token }}">
+        {% block meta %}{% endblock %}
+        <title>{% block title %}{% endblock %} | 아카데미</title>
+        <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+        <link rel="stylesheet" href="{% static 'css/base.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/icon.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/logo.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/button.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/field.css' %}">
+        <link rel="stylesheet"
+              href="{% static 'css/components/search-field.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/chip.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/tag.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/thumbnail.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/info-list.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/card.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/tabs.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/loading.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/toast.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/pagination.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/sheet.css' %}">
+        <link rel="stylesheet" href="{% static 'css/components/table.css' %}">
+        <link rel="stylesheet" href="{% static 'css/layouts/public.css' %}">
+        <link rel="stylesheet" href="{% static 'css/layouts/manage.css' %}">
+        {% block styles %}{% endblock %}
+        {% importmap %}
+        <script type="module" src="{% static 'js/dialog.js' %}"></script>
+        {% block scripts %}{% endblock %}
+    </head>
+    <body>
+        {% block body %}{% endblock %}
+        <div class="toast-region">
+            <div role="status" data-toast-region="status"></div>
+            <div role="alert" data-toast-region="alert"></div>
+        </div>
+        <template id="toast-template">
+            {% include "components/toast.html" only %}
+        </template>
+    </body>
 </html>

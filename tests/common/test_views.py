@@ -1,3 +1,4 @@
+import re
 from typing import TYPE_CHECKING
 
 import pytest
@@ -93,6 +94,6 @@ def test_menu_links_course_admin_to_staff_who_manage_courses(
 
     page = client.get(reverse("exports:manage-list")).content.decode()
 
-    assert 'class="manage-nav__link" href="/manage/applications/"' not in page
+    assert not re.search(r'class="manage-nav__link"\s+href="/manage/applications/"', page)
     assert 'href="/manage/exports/" aria-current="page">내보내기 기록</a>' in page
-    assert 'href="/admin/courses/course/" target="_blank"' in page
+    assert re.search(r'href="/admin/courses/course/"\s+target="_blank"', page)

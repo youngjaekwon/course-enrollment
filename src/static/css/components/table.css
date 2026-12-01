@@ -49,12 +49,12 @@
   white-space: nowrap;
 }
 
-.table tr:has(> .table__check input:checked) {
-  background: var(--color-surface-selected);
-}
-
 .table tr:has([aria-expanded="true"]) {
   background: var(--color-surface-expanded);
+}
+
+.table tr:has(> .table__check input:checked) {
+  background: var(--color-surface-selected);
 }
 
 .table__detail > td {

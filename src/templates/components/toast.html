@@ -1,8 +1,11 @@
 <div class="toast"{% if kind %} data-kind="{{ kind }}"{% endif %}>
-{% include "components/icon.html" with name="check-circle" size=20 class="toast__icon toast__icon--success" only %}
-{% include "components/icon.html" with name="spinner" size=20 spin=True class="toast__icon toast__icon--progress" only %}
-{% include "components/icon.html" with name="alert" size=20 class="toast__icon toast__icon--error" only %}
-<p class="toast__message" data-slot="message">{{ message }}</p>
-<a class="toast__action" href="{{ action_href }}"{% if action_new_tab %} target="_blank" rel="noopener"{% endif %}{% if not action_label %} hidden{% endif %}><span data-slot="action">{{ action_label }}</span>{% include "components/icon.html" with name="external" size=13 label="새 창에서 열림" class="toast__new-tab" only %}</a>
-<button class="icon-button toast__close" type="button" aria-label="알림 닫기">{% include "components/icon.html" with name="close" size=18 only %}</button>
+    {% include "components/icon.html" with name="check-circle" size=20 class="toast__icon toast__icon--success" only %}
+    {% include "components/icon.html" with name="spinner" size=20 spin=True class="toast__icon toast__icon--progress" only %}
+    {% include "components/icon.html" with name="alert" size=20 class="toast__icon toast__icon--error" only %}
+    <p class="toast__message" data-slot="message">{{ message }}</p>
+    <a class="toast__action"
+       href="{{ action_href }}"{% if action_new_tab %} target="_blank" rel="noopener"{% endif %}{% if not action_label %} hidden{% endif %}><span data-slot="action">{{ action_label }}</span>{% include "components/icon.html" with name="external" size=13 label="새 창에서 열림" class="toast__new-tab" only %}</a>
+    <button class="icon-button toast__close" type="button" aria-label="알림 닫기">
+        {% include "components/icon.html" with name="close" size=18 only %}
+    </button>
 </div>

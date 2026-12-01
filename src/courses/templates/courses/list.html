@@ -2,123 +2,194 @@
 {% load static %}
 {% block title %}모집 중인 교육{% endblock %}
 {% block meta %}<meta name="description" content="모집 중인 교육을 분야, 난이도, 진행 방식으로 찾아보고 신청합니다.">{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'courses/list.css' %}">{% endblock %}
-{% block scripts %}<script type="module" src="{% static 'courses/list.js' %}"></script>{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'courses/list.css' %}">
+{% endblock %}
+{% block scripts %}
+    <script type="module" src="{% static 'courses/list.js' %}"></script>
+{% endblock %}
 {% block header_end %}{% endblock %}
-{% block header_nav %}{% include "courses/_category_tabs.html" with categories=categories current=current_category all_current=all_categories only %}{% endblock %}
+{% block header_nav %}
+    {% include "courses/_category_tabs.html" with categories=categories current=current_category all_current=all_categories only %}
+{% endblock %}
 {% block content %}
-<div class="course-list">
-<aside class="course-list__filters" aria-label="검색 조건">
-<form class="course-filters" id="course-filters" novalidate>
-<div class="course-filters__group course-filters__group--search">
-<label class="course-filters__title" for="course-within">결과 내 검색</label>
-<input class="input input--compact" id="course-within" type="search" placeholder="교육명, 키워드" maxlength="100" data-within-search>
+    <div class="course-list">
+        <aside class="course-list__filters" aria-label="검색 조건">
+            <form class="course-filters" id="course-filters" novalidate>
+                <div class="course-filters__group course-filters__group--search">
+                    <label class="course-filters__title" for="course-within">결과 내 검색</label>
+                    <input class="input input--compact"
+                           id="course-within"
+                           type="search"
+                           placeholder="교육명, 키워드"
+                           maxlength="100"
+                           data-within-search>
+                </div>
+                <fieldset class="course-filters__group course-filters__group--category"
+                          data-group-label="분야">
+                    <legend class="course-filters__title">분야</legend>
+                    {% include "courses/_filter_options.html" with name="category" options=options.category only %}
+                </fieldset>
+                <fieldset class="course-filters__group" data-group-label="난이도">
+                    <legend class="course-filters__title">난이도</legend>
+                    {% include "courses/_filter_options.html" with name="level" options=options.level only %}
+                </fieldset>
+                <fieldset class="course-filters__group" data-group-label="진행 방식">
+                    <legend class="course-filters__title">진행 방식</legend>
+                    {% include "courses/_filter_options.html" with name="delivery_mode" options=options.delivery_mode only %}
+                </fieldset>
+                <fieldset class="course-filters__group">
+                    <legend class="course-filters__title">모집 상태</legend>
+                    <label class="check"><input type="checkbox"
+                                                name="closing_soon"
+                                                value="true"
+                                                data-label="마감 임박"{% if closing_soon %} checked{% endif %}>마감 임박만 보기<span class="check__count">(<span data-count="closing_soon">{{ facets.closing_soon }}</span>)</span></label>
+                </fieldset>
+                <div class="course-filters__group course-filters__group--help">
+                    <p class="course-filters__help">조건을 선택하면 목록이 바로 바뀝니다.</p>
+                    <a class="course-filters__reset" href="{% url 'courses:list' %}">조건 초기화</a>
+                </div>
+            </form>
+        </aside>
+        <div class="course-list__main" aria-busy="false" data-results>
+            <div class="course-list__heading">
+                <h1 class="course-list__title"
+                    data-title>{% if search %}‘{{ search }}’ 검색 결과{% else %}모집 중인 교육{% endif %}</h1>
+                <p class="course-list__total"
+                   aria-live="polite">총 <strong data-total>{{ page.paginator.count }}</strong>건</p>
+                <div class="course-list__loading" role="status"><span class="loading-status" hidden data-loading>{% include "components/icon.html" with name="spinner" size=16 spin=True only %}불러오는 중</span></div>
+            </div>
+            <div class="course-list__conditions"{% if not chips %} hidden{% endif %}
+                 data-conditions>
+                <span class="course-list__conditions-title">선택한 조건</span>
+                <span class="course-list__condition-chips" data-condition-chips>
+                    {% for name, value, label in chips %}
+                        {% include "courses/_condition_chip.html" with name=name value=value label=label only %}
+                    {% endfor %}
+                </span>
+                <a class="course-list__clear" href="{% url 'courses:list' %}">조건 전체 해제</a>
+            </div>
+            <div class="course-list__bar"{% if not page.paginator.count %} hidden{% endif %}
+                 data-result-bar>
+                <div class="course-list__sort" role="group" aria-label="정렬">
+                    <a class="course-list__sort-link"
+                       href="{% querystring ordering=None page=None %}"
+                       data-ordering=""{% if not ordering %} aria-current="true"{% endif %}>기본순</a>
+                    {% for value, label in orderings %}<a class="course-list__sort-link"
+                                                          href="{% querystring ordering=value page=None %}"
+                                                          data-ordering="{{ value }}"{% if value == ordering %} aria-current="true"{% endif %}>{{ label }}</a>
+{% endfor %}
 </div>
-<fieldset class="course-filters__group course-filters__group--category" data-group-label="분야">
-<legend class="course-filters__title">분야</legend>
-{% include "courses/_filter_options.html" with name="category" options=options.category only %}</fieldset>
-<fieldset class="course-filters__group" data-group-label="난이도">
-<legend class="course-filters__title">난이도</legend>
-{% include "courses/_filter_options.html" with name="level" options=options.level only %}</fieldset>
-<fieldset class="course-filters__group" data-group-label="진행 방식">
-<legend class="course-filters__title">진행 방식</legend>
-{% include "courses/_filter_options.html" with name="delivery_mode" options=options.delivery_mode only %}</fieldset>
-<fieldset class="course-filters__group">
-<legend class="course-filters__title">모집 상태</legend>
-<label class="check"><input type="checkbox" name="closing_soon" value="true" data-label="마감 임박"{% if closing_soon %} checked{% endif %}>마감 임박만 보기<span class="check__count">(<span data-count="closing_soon">{{ facets.closing_soon }}</span>)</span></label>
-</fieldset>
-<div class="course-filters__group course-filters__group--help">
-<p class="course-filters__help">조건을 선택하면 목록이 바로 바뀝니다.</p>
-<a class="course-filters__reset" href="{% url 'courses:list' %}">조건 초기화</a>
-</div>
-</form>
-</aside>
-
-<div class="course-list__main" aria-busy="false" data-results>
-<div class="course-list__heading">
-<h1 class="course-list__title" data-title>{% if search %}‘{{ search }}’ 검색 결과{% else %}모집 중인 교육{% endif %}</h1>
-<p class="course-list__total" aria-live="polite">총 <strong data-total>{{ page.paginator.count }}</strong>건</p>
-<div class="course-list__loading" role="status"><span class="loading-status" hidden data-loading>{% include "components/icon.html" with name="spinner" size=16 spin=True only %}불러오는 중</span></div>
-</div>
-
-<div class="course-list__conditions"{% if not chips %} hidden{% endif %} data-conditions>
-<span class="course-list__conditions-title">선택한 조건</span>
-<span class="course-list__condition-chips" data-condition-chips>{% for name, value, label in chips %}{% include "courses/_condition_chip.html" with name=name value=value label=label only %}{% endfor %}</span>
-<a class="course-list__clear" href="{% url 'courses:list' %}">조건 전체 해제</a>
-</div>
-
-<div class="course-list__bar"{% if not page.paginator.count %} hidden{% endif %} data-result-bar>
-<div class="course-list__sort" role="group" aria-label="정렬">
-<a class="course-list__sort-link" href="{% querystring ordering=None page=None %}" data-ordering=""{% if not ordering %} aria-current="true"{% endif %}>기본순</a>
-{% for value, label in orderings %}<a class="course-list__sort-link" href="{% querystring ordering=value page=None %}" data-ordering="{{ value }}"{% if value == ordering %} aria-current="true"{% endif %}>{{ label }}</a>
-{% endfor %}</div>
 <p class="course-list__total course-list__total--bar">총 <strong data-total>{{ page.paginator.count }}</strong>건</p>
-<select class="course-list__select course-list__sort-select" aria-label="정렬" data-ordering-select>
-<option value="">기본순</option>
-{% for value, label in orderings %}<option value="{{ value }}"{% if value == ordering %} selected{% endif %}>{{ label }}</option>
-{% endfor %}</select>
-<button class="course-list__filter-button" type="button" aria-haspopup="dialog" data-dialog-open="course-filter-sheet">{% include "components/icon.html" with name="filter" size=18 only %}필터</button>
-<span class="course-list__range" data-range>{{ page.start_index }}–{{ page.end_index }} / {{ page.paginator.count }}</span>
-<select class="course-list__select course-list__page-size" aria-label="페이지당 개수" data-page-size>
-{% for size in page_sizes %}<option value="{{ size }}"{% if size == page.paginator.per_page %} selected{% endif %}>{{ size }}개씩</option>
-{% endfor %}</select>
+<select class="course-list__select course-list__sort-select"
+        aria-label="정렬"
+        data-ordering-select>
+    <option value="">기본순</option>
+    {% for value, label in orderings %}<option value="{{ value }}"{% if value == ordering %} selected{% endif %}>{{ label }}</option>
+{% endfor %}
+</select>
+<button class="course-list__filter-button"
+        type="button"
+        aria-haspopup="dialog"
+        data-dialog-open="course-filter-sheet">{% include "components/icon.html" with name="filter" size=18 only %}필터</button>
+<span class="course-list__range"
+      data-range>{{ page.start_index }}–{{ page.end_index }} / {{ page.paginator.count }}</span>
+<select class="course-list__select course-list__page-size"
+        aria-label="페이지당 개수"
+        data-page-size>
+    {% for size in page_sizes %}<option value="{{ size }}"{% if size == page.paginator.per_page %} selected{% endif %}>{{ size }}개씩</option>
+{% endfor %}
+</select>
 </div>
-
 <ol class="course-list__rows" aria-label="교육 목록" data-course-list>
-{% for course in courses %}{% include "courses/_course_row.html" with course=course number=page.start_index|add:forloop.counter0 today=today lazy=forloop.counter0 only %}{% endfor %}
+    {% for course in courses %}
+        {% include "courses/_course_row.html" with course=course number=page.start_index|add:forloop.counter0 today=today lazy=forloop.counter0 only %}
+    {% endfor %}
 </ol>
-
-<div class="course-list__empty"{% if page.paginator.count or not has_conditions %} hidden{% endif %} data-empty="filtered">
-{% include "components/icon.html" with name="search" size=40 only %}
-<p class="course-list__empty-title">조건에 맞는 교육이 없습니다.</p>
-<ul class="course-list__empty-tips">
-<li>검색어의 철자가 맞는지 확인해 주세요.</li>
-<li>더 짧거나 일반적인 검색어로 다시 검색해 보세요.</li>
-<li>선택한 조건을 줄이면 더 많은 교육을 볼 수 있습니다.</li>
-</ul>
-<a class="button button--outline course-list__empty-action" href="{% url 'courses:list' %}">전체 교육 보기</a>
+<div class="course-list__empty"{% if page.paginator.count or not has_conditions %} hidden{% endif %}
+     data-empty="filtered">
+    {% include "components/icon.html" with name="search" size=40 only %}
+    <p class="course-list__empty-title">조건에 맞는 교육이 없습니다.</p>
+    <ul class="course-list__empty-tips">
+        <li>검색어의 철자가 맞는지 확인해 주세요.</li>
+        <li>더 짧거나 일반적인 검색어로 다시 검색해 보세요.</li>
+        <li>선택한 조건을 줄이면 더 많은 교육을 볼 수 있습니다.</li>
+    </ul>
+    <a class="button button--outline course-list__empty-action"
+       href="{% url 'courses:list' %}">전체 교육 보기</a>
 </div>
-<div class="course-list__empty"{% if page.paginator.count or has_conditions %} hidden{% endif %} data-empty="none">
-<p class="course-list__empty-title">지금 모집 중인 교육이 없습니다.</p>
-<p class="course-list__empty-tips">새 교육이 열리면 이곳에 표시됩니다.</p>
+<div class="course-list__empty"{% if page.paginator.count or has_conditions %} hidden{% endif %}
+     data-empty="none">
+    <p class="course-list__empty-title">지금 모집 중인 교육이 없습니다.</p>
+    <p class="course-list__empty-tips">새 교육이 열리면 이곳에 표시됩니다.</p>
 </div>
-
 <div class="course-list__pagination">{% include "components/pagination.html" with page=page only %}</div>
 <div class="course-list__more">
-<button class="button course-list__more-button" type="button"{% if not page.has_next %} hidden{% endif %}{% if page.has_next %} data-next="{% url 'courses:api-list' %}{% querystring page=page.next_page_number %}"{% endif %} data-more>{% include "components/icon.html" with name="spinner" spin=True class="button__spinner" only %}더 보기<span class="course-list__more-count" data-more-count>{{ page.end_index }} / {{ page.paginator.count }}</span>{% include "components/icon.html" with name="chevron-down" only %}</button>
+    <button class="button course-list__more-button"
+            type="button"{% if not page.has_next %} hidden{% endif %}{% if page.has_next %} data-next="{% url 'courses:api-list' %}{% querystring page=page.next_page_number %}"{% endif %}
+            data-more>{% include "components/icon.html" with name="spinner" spin=True class="button__spinner" only %}더 보기<span class="course-list__more-count" data-more-count>{{ page.end_index }} / {{ page.paginator.count }}</span>{% include "components/icon.html" with name="chevron-down" only %}</button>
 </div>
 </div>
 </div>
-
-<dialog class="sheet course-filter-sheet" id="course-filter-sheet" aria-labelledby="course-filter-sheet-title">
-<div class="sheet__header">
-<h2 class="sheet__title" id="course-filter-sheet-title">필터</h2>
-<form method="dialog"><button class="icon-button" type="submit" aria-label="필터 닫기">{% include "components/icon.html" with name="close" size=24 only %}</button></form>
-</div>
-<form class="course-filter-sheet__form" method="dialog" data-sheet-form>
-<div class="sheet__body">
-<fieldset class="sheet__section course-filter-sheet__group" data-group-label="분야">
-<legend class="sheet__section-title">분야 <span class="course-filter-sheet__hint">여러 개 선택할 수 있습니다</span></legend>
-<div class="chips">{% include "courses/_filter_options.html" with name="category" options=options.category chip=True only %}</div>
-</fieldset>
-<fieldset class="sheet__section course-filter-sheet__group" data-group-label="난이도">
-<legend class="sheet__section-title">난이도</legend>
-<div class="chips">{% include "courses/_filter_options.html" with name="level" options=options.level chip=True only %}</div>
-</fieldset>
-<fieldset class="sheet__section course-filter-sheet__group" data-group-label="진행 방식">
-<legend class="sheet__section-title">진행 방식</legend>
-<div class="chips">{% include "courses/_filter_options.html" with name="delivery_mode" options=options.delivery_mode chip=True only %}</div>
-</fieldset>
-<label class="sheet__section course-filter-sheet__switch">마감 임박만 보기<input type="checkbox" role="switch" name="closing_soon" value="true" data-label="마감 임박"{% if closing_soon %} checked{% endif %}></label>
-</div>
-<div class="bottom-bar">
-<button class="button" type="button" data-sheet-reset>{% include "components/icon.html" with name="reset" size=18 only %}초기화</button>
-<button class="button button--primary" type="submit" data-sheet-apply><span><span data-preview-count>{{ page.paginator.count }}</span>건 보기</span></button>
-</div>
-</form>
+<dialog class="sheet course-filter-sheet"
+        id="course-filter-sheet"
+        aria-labelledby="course-filter-sheet-title">
+    <div class="sheet__header">
+        <h2 class="sheet__title" id="course-filter-sheet-title">필터</h2>
+        <form method="dialog">
+            <button class="icon-button" type="submit" aria-label="필터 닫기">
+                {% include "components/icon.html" with name="close" size=24 only %}
+            </button>
+        </form>
+    </div>
+    <form class="course-filter-sheet__form" method="dialog" data-sheet-form>
+        <div class="sheet__body">
+            <fieldset class="sheet__section course-filter-sheet__group"
+                      data-group-label="분야">
+                <legend class="sheet__section-title">분야 <span class="course-filter-sheet__hint">여러 개 선택할 수 있습니다</span></legend>
+                <div class="chips">
+                    {% include "courses/_filter_options.html" with name="category" options=options.category chip=True only %}
+                </div>
+            </fieldset>
+            <fieldset class="sheet__section course-filter-sheet__group"
+                      data-group-label="난이도">
+                <legend class="sheet__section-title">난이도</legend>
+                <div class="chips">
+                    {% include "courses/_filter_options.html" with name="level" options=options.level chip=True only %}
+                </div>
+            </fieldset>
+            <fieldset class="sheet__section course-filter-sheet__group"
+                      data-group-label="진행 방식">
+                <legend class="sheet__section-title">진행 방식</legend>
+                <div class="chips">
+                    {% include "courses/_filter_options.html" with name="delivery_mode" options=options.delivery_mode chip=True only %}
+                </div>
+            </fieldset>
+            <label class="sheet__section course-filter-sheet__switch">마감 임박만 보기<input type="checkbox"
+                                                                                      role="switch"
+                                                                                      name="closing_soon"
+                                                                                      value="true"
+                                                                                      data-label="마감 임박"{% if closing_soon %} checked{% endif %}></label>
+        </div>
+        <div class="bottom-bar">
+            <button class="button"
+                    type="button"
+                    data-sheet-reset>{% include "components/icon.html" with name="reset" size=18 only %}초기화</button>
+            <button class="button button--primary"
+                    type="submit"
+                    data-sheet-apply><span><span data-preview-count>{{ page.paginator.count }}</span>건 보기</span></button>
+        </div>
+    </form>
 </dialog>
-
-<template id="course-row">{% include "courses/_course_row.html" with lazy=True only %}</template>
-<template id="course-skeleton"><li class="course-row course-row--skeleton" aria-hidden="true"><span class="course-row__number"><span class="skeleton"></span></span><span class="course-row__thumbnail skeleton"></span><span class="course-row__body"><span class="skeleton skeleton--muted course-row__skeleton-tags"></span><span class="skeleton course-row__skeleton-title"></span><span class="skeleton skeleton--muted course-row__skeleton-meta"></span><span class="skeleton skeleton--muted"></span></span><span class="course-row__actions"><span class="skeleton skeleton--muted course-row__skeleton-button"></span><span class="skeleton skeleton--muted course-row__skeleton-button"></span></span></li></template>
-<template id="course-condition">{% include "courses/_condition_chip.html" only %}</template>
+<template id="course-row">
+    {% include "courses/_course_row.html" with lazy=True only %}
+</template>
+<template id="course-skeleton">
+    <li class="course-row course-row--skeleton" aria-hidden="true">
+        <span class="course-row__number"><span class="skeleton"></span></span><span class="course-row__thumbnail skeleton"></span><span class="course-row__body"><span class="skeleton skeleton--muted course-row__skeleton-tags"></span><span class="skeleton course-row__skeleton-title"></span><span class="skeleton skeleton--muted course-row__skeleton-meta"></span><span class="skeleton skeleton--muted"></span></span><span class="course-row__actions"><span class="skeleton skeleton--muted course-row__skeleton-button"></span><span class="skeleton skeleton--muted course-row__skeleton-button"></span></span>
+    </li>
+</template>
+<template id="course-condition">
+    {% include "courses/_condition_chip.html" only %}
+</template>
 {% endblock %}

@@ -10,7 +10,7 @@
 | `make check` | 린트, 타입, 의존 방향, 테스트, Django 검사 전부. 작업을 끝내기 전에 반드시 통과 |
 | `make up` / `make down` | 개발 스택(compose + override) 실행·중지 |
 | `uv run python src/manage.py <cmd>` | Django 관리 명령 |
-| `docker compose -f compose.yml up` | 운영 형태(Nginx → Gunicorn, production 설정)로 실행 |
+| `docker compose -f compose.yml up` | 운영 형태(Caddy → Nginx → Gunicorn, production 설정)로 실행. 주소는 `https://127.0.0.1:<HTTP_PORT>/`, 개발 스택으로 돌아가기 전에 `docker compose -f compose.yml down` |
 
 - `.env`는 사용자가 `.env.example`을 복사해 채운다. 없으면 compose가 실행되지 않는다.
 - 의존성은 `uv add <pkg>` / `uv add --dev <pkg>`로 추가한다. `pyproject.toml`을 직접 고치지 않는다.
@@ -37,7 +37,7 @@
   - 라이브러리가 자동 생성한 주석(마이그레이션 헤더 등)은 그대로 둔다.
   - 결정의 배경은 ADR, 알려진 한계나 임시 처리는 GitHub 이슈로 남긴다.
   - YAML, Dockerfile, nginx 설정, Makefile 같은 설정 파일도 같다.
-- **인라인 `# noqa`, `# type: ignore`를 쓰지 않는다.** 예외가 꼭 필요하면 이유를 PR에 적고 `pyproject.toml`에 추가한다(사용자 승인 필요).
+- **인라인 `# noqa`, `# type: ignore`를 쓰지 않는다.** 예외가 꼭 필요하면 이유를 PR에 적고 `pyproject.toml`이나 `biome.json`에 추가한다(사용자 승인 필요).
 - **compose의 비밀값은 `${VAR:?}`로만 쓴다.** 기본값(`${VAR:-...}`)을 두지 않는다. 새 환경변수는 `.env.example`에 키를 추가한다.
 - settings는 `base` / `local` / `test` / `production`으로 나뉜다. 환경별 차이는 해당 파일에만 둔다.
 - 외부 입력은 경계(serializer, form)에서 검증하고, 안쪽 코드는 검증된 값을 믿는다.
@@ -45,7 +45,7 @@
 
 ## 테스트
 
-- 사용자가 관찰할 수 있는 동작을 검증한다(API 응답, DB 상태, 보낸 메일). 내부 구현을 테스트하지 않는다.
+- 사용자가 관찰할 수 있는 동작을 검증한다. 내부 구현을 테스트하지 않는다.
 - 파일 위치, 파일 안 순서, 공통 fixture(`conftest.py`), 테스트 환경(DB, 캐시, Celery)은 [docs/testing.md](docs/testing.md)를 따른다.
 
 ## 작업 흐름
@@ -53,7 +53,7 @@
 1. GitHub 이슈 하나를 맡는다. 이슈에 없는 기능은 만들지 않는다.
 2. 브랜치: `<type>/<이슈번호>-<짧은-설명>` (예: `feat/12-course-api`)
 3. 커밋: Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`)
-4. PR 본문에 `Closes #N`, 실제로 동작을 확인한 증거(요청·응답, 로그)를 남긴다.
+4. PR 본문에 `Closes #N`, 실제로 동작을 확인한 증거를 남긴다.
 5. CI가 통과하면 squash merge한다.
 
 - git 훅을 우회하지 않는다(`--no-verify`, `-n`, `SKIP=`). 훅으로 막혀 있다.
@@ -72,4 +72,4 @@
 
 ## 승인이 필요한 파일
 
-검사 기준을 담은 파일은 편집할 때 사용자 승인을 받는다: `pyproject.toml`, `.pre-commit-config.yaml`, `Makefile`, `.github/workflows/`, `.claude/`. 검사를 통과시키려고 규칙을 끄거나 기준을 낮추지 않는다.
+검사 기준을 담은 파일은 편집할 때 사용자 승인을 받는다: `pyproject.toml`, `biome.json`, `.pre-commit-config.yaml`, `Makefile`, `.github/workflows/`, `.claude/`. 검사를 통과시키려고 규칙을 끄거나 기준을 낮추지 않는다.

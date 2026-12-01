@@ -72,6 +72,12 @@ ignore = [
 "src/config/settings/*.py" = ["F403", "F405"]
 "tests/**/*.py" = ["S101", "PLR2004"]
 
+[tool.djlint]
+ignore = "H030"
+
+[tool.djlint.per-file-ignores]
+"src/notifications/templates/" = "H021"
+
 [tool.mypy]
 python_version = "3.14"
 strict = true

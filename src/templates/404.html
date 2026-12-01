@@ -1,16 +1,28 @@
 {% extends "layouts/public.html" %}
 {% load static %}
 {% block title %}페이지를 찾을 수 없음{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'errors/error.css' %}">{% endblock %}
-{% block scripts %}<script type="module" src="{% static 'errors/error.js' %}"></script>{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'errors/error.css' %}">
+{% endblock %}
+{% block scripts %}
+    <script type="module" src="{% static 'errors/error.js' %}"></script>
+{% endblock %}
 {% block content %}
-<div class="error-page">
-<p class="error-page__code" aria-hidden="true">404</p>
-<h1 class="error-page__title">요청하신 페이지를<br class="error-page__narrow"> 찾을 수 없습니다</h1>
-<p class="error-page__lead">주소가 잘못되었거나 모집이 끝난 교육일 수 있습니다.<span class="error-page__wide"><br>찾는 교육이 있다면 위 검색창에서 검색해 보세요.</span></p>
-<div class="error-page__actions">
-<button class="button" type="button" data-history-back hidden>이전 페이지</button>
-<a class="button button--primary" href="/">교육 목록으로</a>
-</div>
-</div>
+    <div class="error-page">
+        <p class="error-page__code" aria-hidden="true">404</p>
+        <h1 class="error-page__title">
+            요청하신 페이지를
+            <br class="error-page__narrow">
+            찾을 수 없습니다
+        </h1>
+        <p class="error-page__lead">
+            주소가 잘못되었거나 모집이 끝난 교육일 수 있습니다.<span class="error-page__wide">
+            <br>
+            찾는 교육이 있다면 위 검색창에서 검색해 보세요.</span>
+        </p>
+        <div class="error-page__actions">
+            <button class="button" type="button" data-history-back hidden>이전 페이지</button>
+            <a class="button button--primary" href="/">교육 목록으로</a>
+        </div>
+    </div>
 {% endblock %}

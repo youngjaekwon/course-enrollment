@@ -54,8 +54,10 @@ GOOGLE_SHEETS_SPREADSHEET_ID=<스프레드시트 주소 /d/와 /edit 사이의 �
 |---|---|
 | `make check` | 린트, 타입, 의존 방향, 테스트, Django 검사 |
 | `make up` / `make down` | 개발 스택 실행·중지 |
-| `docker compose -f compose.yml up` | 운영 형태로 실행 (Nginx → Gunicorn, production 설정) |
+| `docker compose -f compose.yml up` | 운영 형태로 실행 (Caddy → Nginx → Gunicorn, production 설정) |
 | `docker compose -f compose.yml run --rm k6 run <스크립트>` | 부하 테스트 ([docs/load-testing.md](docs/load-testing.md)) |
+
+운영 형태는 `https://127.0.0.1:8000/`처럼 `127.0.0.1`과 `HTTP_PORT`로 엽니다. 인증서는 Caddy가 로컬에서 발급하므로 처음 열 때 브라우저 경고를 넘깁니다. 개발 스택으로 돌아가기 전에 `docker compose -f compose.yml down`으로 운영 형태를 내립니다.
 
 ## 사용 기술
 

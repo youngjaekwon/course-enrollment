@@ -93,6 +93,13 @@
   font-weight: 500;
 }
 
+.button:is(:disabled, [aria-disabled="true"]) {
+  border-color: var(--color-border-box);
+  background: var(--color-surface);
+  color: var(--color-subtle);
+  cursor: not-allowed;
+}
+
 .button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--color-surface-muted);
 }
@@ -108,13 +115,6 @@
 
 .button--danger:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--color-error-strong);
-}
-
-.button:is(:disabled, [aria-disabled="true"]) {
-  border-color: var(--color-border-box);
-  background: var(--color-surface);
-  color: var(--color-subtle);
-  cursor: not-allowed;
 }
 
 .button:is(.button--primary, .button--accent, .button--danger):is(:disabled, [aria-disabled="true"]) {

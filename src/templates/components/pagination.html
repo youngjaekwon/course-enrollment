@@ -1,15 +1,52 @@
-{% load frontend %}<nav class="pagination{% if compact %} pagination--compact{% endif %}" aria-label="페이지 이동" data-pagination{% if page.paginator.num_pages <= 1 %} hidden{% endif %}>
-{% if page.has_previous %}{% querystring page=page.previous_page_number as href %}{% include "components/pagination_item.html" with kind="previous" href=href only %}{% else %}{% include "components/pagination_item.html" with kind="previous-disabled" only %}{% endif %}
-<span class="pagination__pages">
-{% for number in page|elided_pages %}{% if number == page.number %}{% include "components/pagination_item.html" with kind="current" number=number only %}{% elif number == page.paginator.ELLIPSIS %}{% include "components/pagination_item.html" with kind="ellipsis" only %}{% else %}{% querystring page=number as href %}{% include "components/pagination_item.html" with kind="page" number=number href=href only %}{% endif %}{% endfor %}
-</span>
-<span class="pagination__status" data-slot="status">{{ page.number }} / {{ page.paginator.num_pages }}</span>
-{% if page.has_next %}{% querystring page=page.next_page_number as href %}{% include "components/pagination_item.html" with kind="next" href=href only %}{% else %}{% include "components/pagination_item.html" with kind="next-disabled" only %}{% endif %}
-<template id="pagination-page">{% include "components/pagination_item.html" with kind="page" only %}</template>
-<template id="pagination-current">{% include "components/pagination_item.html" with kind="current" only %}</template>
-<template id="pagination-ellipsis">{% include "components/pagination_item.html" with kind="ellipsis" only %}</template>
-<template id="pagination-previous">{% include "components/pagination_item.html" with kind="previous" only %}</template>
-<template id="pagination-previous-disabled">{% include "components/pagination_item.html" with kind="previous-disabled" only %}</template>
-<template id="pagination-next">{% include "components/pagination_item.html" with kind="next" only %}</template>
-<template id="pagination-next-disabled">{% include "components/pagination_item.html" with kind="next-disabled" only %}</template>
+{% load frontend %}
+<nav class="pagination{% if compact %} pagination--compact{% endif %}"
+     aria-label="페이지 이동"
+     data-pagination{% if page.paginator.num_pages <= 1 %}
+     hidden{% endif %}>
+    {% if page.has_previous %}
+        {% querystring page=page.previous_page_number as href %}
+        {% include "components/pagination_item.html" with kind="previous" href=href only %}
+    {% else %}
+        {% include "components/pagination_item.html" with kind="previous-disabled" only %}
+    {% endif %}
+    <span class="pagination__pages">
+        {% for number in page|elided_pages %}
+            {% if number == page.number %}
+                {% include "components/pagination_item.html" with kind="current" number=number only %}
+            {% elif number == page.paginator.ELLIPSIS %}
+                {% include "components/pagination_item.html" with kind="ellipsis" only %}
+            {% else %}
+                {% querystring page=number as href %}
+                {% include "components/pagination_item.html" with kind="page" number=number href=href only %}
+            {% endif %}
+        {% endfor %}
+    </span>
+    <span class="pagination__status" data-slot="status">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}
+        {% querystring page=page.next_page_number as href %}
+        {% include "components/pagination_item.html" with kind="next" href=href only %}
+    {% else %}
+        {% include "components/pagination_item.html" with kind="next-disabled" only %}
+    {% endif %}
+    <template id="pagination-page">
+        {% include "components/pagination_item.html" with kind="page" only %}
+    </template>
+    <template id="pagination-current">
+        {% include "components/pagination_item.html" with kind="current" only %}
+    </template>
+    <template id="pagination-ellipsis">
+        {% include "components/pagination_item.html" with kind="ellipsis" only %}
+    </template>
+    <template id="pagination-previous">
+        {% include "components/pagination_item.html" with kind="previous" only %}
+    </template>
+    <template id="pagination-previous-disabled">
+        {% include "components/pagination_item.html" with kind="previous-disabled" only %}
+    </template>
+    <template id="pagination-next">
+        {% include "components/pagination_item.html" with kind="next" only %}
+    </template>
+    <template id="pagination-next-disabled">
+        {% include "components/pagination_item.html" with kind="next-disabled" only %}
+    </template>
 </nav>

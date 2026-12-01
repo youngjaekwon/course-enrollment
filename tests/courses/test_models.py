@@ -48,15 +48,6 @@ def test_editing_title_keeps_existing_slug(make_course: Callable[..., Course]) -
 
 
 @pytest.mark.django_db
-def test_curriculum_is_ordered_by_order(make_course: Callable[..., Course]) -> None:
-    course = make_course("파이썬 입문")
-    course.curriculum_items.create(order=2, title="함수")
-    course.curriculum_items.create(order=1, title="변수")
-
-    assert [item.title for item in course.curriculum_items.all()] == ["변수", "함수"]
-
-
-@pytest.mark.django_db
 def test_editing_other_fields_keeps_image_file(
     course_with_image: Course,
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,

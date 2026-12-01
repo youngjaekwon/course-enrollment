@@ -5,8 +5,9 @@ from typing import TYPE_CHECKING
 import pytest
 from django.urls import reverse
 from django.utils import timezone
+from pytest_django.asserts import assertInHTML
 
-from config.frontend import korean_date
+from common.frontend import korean_date
 from courses.models import CourseLevel
 from courses.serializers import SEARCH_MAX_LENGTH
 
@@ -30,7 +31,8 @@ def list_page(client: Client, params: dict[str, str] | None = None) -> str:
 
 def listed_titles(page: str) -> list[str]:
     return re.findall(
-        r'class="course-row__title" href="[^"]*" data-slot="title" data-detail-link>([^<]+)<', page
+        r'class="course-row__title"\s+href="[^"]*"\s+data-slot="title"\s+data-detail-link>([^<]+)<',
+        page,
     )
 
 
@@ -57,14 +59,14 @@ def test_detail_page_shows_course_information(
 
     page = detail_page(client, course)
 
-    assert "<title>파이썬 기초 | 아카데미</title>" in page
-    assert '<meta name="description" content="코딩이 처음인 분을 위한 교육입니다.">' in page
-    assert '<span class="tag">프로그래밍</span><span class="tag">온라인</span>' in page
-    assert '<span class="tag tag--urgent">마감 임박</span>' in page
-    assert "<dt>난이도</dt><dd>초급</dd>" in page
+    assertInHTML("<title>파이썬 기초 | 아카데미</title>", page)
+    assertInHTML('<meta name="description" content="코딩이 처음인 분을 위한 교육입니다.">', page)
+    assertInHTML('<span class="tag">프로그래밍</span><span class="tag">온라인</span>', page)
+    assertInHTML('<span class="tag tag--urgent">마감 임박</span>', page)
+    assertInHTML("<dt>난이도</dt><dd>초급</dd>", page)
     assert f"<dd>4주, {korean_date(start)} ~ " in page
-    assert '<strong class="course-detail__d-day">D-3</strong>' in page
-    assert "<dt>구성</dt><dd>2개 과정</dd>" in page
+    assertInHTML('<strong class="course-detail__d-day">D-3</strong>', page)
+    assertInHTML("<dt>구성</dt><dd>2개 과정</dd>", page)
     assert '<span class="course-detail__lesson-number">02</span>변수와 자료형' in page
 
 
@@ -96,8 +98,8 @@ def test_detail_page_links_to_category_and_apply_page(
     assert (
         '<a href="/?category=%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D">프로그래밍</a>' in page
     )
-    assert f'<a class="button button--primary" href="{course_url}apply/">신청하기</a>' in page
-    assert f'<meta property="og:url" content="http://testserver{course_url}">' in page
+    assertInHTML(f'<a class="button button--primary" href="{course_url}apply/">신청하기</a>', page)
+    assertInHTML(f'<meta property="og:url" content="http://testserver{course_url}">', page)
 
 
 def test_detail_page_without_classification_shows_it_as_undecided(
@@ -107,8 +109,8 @@ def test_detail_page_without_classification_shows_it_as_undecided(
 
     page = detail_page(client, course)
 
-    assert "<dt>분야</dt><dd>미정</dd>" in page
-    assert "<dt>난이도</dt><dd>미정</dd>" in page
+    assertInHTML("<dt>분야</dt><dd>미정</dd>", page)
+    assertInHTML("<dt>난이도</dt><dd>미정</dd>", page)
     assert 'class="tag"' not in page
 
 
@@ -121,7 +123,7 @@ def test_closed_course_cannot_be_applied_for(
     page = detail_page(client, course)
 
     assert "신청하기" not in page
-    assert '<span class="button button--primary" aria-disabled="true">모집 마감</span>' in page
+    assertInHTML('<span class="button button--primary" aria-disabled="true">모집 마감</span>', page)
     assert "모집이 마감된 교육입니다." in page
 
 
@@ -134,7 +136,7 @@ def test_detail_page_shows_related_courses_in_same_category(
 
     page = detail_page(client, course)
 
-    assert '<span class="course-detail__related-title">Django 입문</span>' in page
+    assertInHTML('<span class="course-detail__related-title">Django 입문</span>', page)
     assert "데이터 분석" not in page
 
 
@@ -187,9 +189,9 @@ def test_list_row_links_to_course_and_apply_pages(
 
     page = list_page(client)
 
-    assert f'class="course-row__title" href="{course_url}"' in page
-    assert f'href="{course_url}apply/" data-apply-link>신청하기</a>' in page
-    assert '<p class="course-row__meta" data-slot="meta">입문 | 5주 | 2개 과정</p>' in page
+    assert re.search(rf'class="course-row__title"\s+href="{course_url}"', page)
+    assert re.search(rf'href="{course_url}apply/"\s+data-apply-link>신청하기</a>', page)
+    assertInHTML('<p class="course-row__meta" data-slot="meta">입문 | 5주 | 2개 과정</p>', page)
 
 
 def test_list_page_renders_conditions_from_query(
@@ -202,11 +204,13 @@ def test_list_page_renders_conditions_from_query(
     page = list_page(client, {"search": "파이썬", "level": "INTRODUCTORY", "ordering": "title"})
 
     assert listed_titles(page) == ["파이썬 기초"]
-    assert '<h1 class="course-list__title" data-title>\u2018파이썬\u2019 검색 결과</h1>' in page
-    assert 'value="INTRODUCTORY" data-label="입문" checked>' in page
-    assert '<span data-slot="label">난이도: 입문</span>' in page
+    assertInHTML(
+        '<h1 class="course-list__title" data-title>\u2018파이썬\u2019 검색 결과</h1>', page
+    )
+    assert re.search(r'value="INTRODUCTORY"\s+data-label="입문" checked>', page)
+    assertInHTML('<span data-slot="label">난이도: 입문</span>', page)
     assert 'data-ordering="title" aria-current="true">이름순</a>' in page
-    assert 'name="search" value="파이썬" maxlength="100"' in page
+    assert re.search(r'name="search"\s+value="파이썬"\s+maxlength="100"', page)
 
 
 def test_list_page_counts_courses_for_each_condition(
@@ -217,18 +221,19 @@ def test_list_page_counts_courses_for_each_condition(
 
     page = list_page(client, {"category": "데이터"})
 
-    assert '<span data-count="category:프로그래밍">1</span>' in page
-    assert '<span data-count="level:INTRODUCTORY">1</span>' in page
-    assert (
+    assertInHTML('<span data-count="category:프로그래밍">1</span>', page)
+    assertInHTML('<span data-count="level:INTRODUCTORY">1</span>', page)
+    assertInHTML(
         '<a class="tabs__item" href="/?category=%EB%8D%B0%EC%9D%B4%ED%84%B0" aria-current="page">'
-        in page
+        "데이터</a>",
+        page,
     )
 
 
 def test_header_search_accepts_api_search_length(client: Client) -> None:
     page = list_page(client)
 
-    assert f'maxlength="{SEARCH_MAX_LENGTH}" aria-label="교육 검색어"' in page
+    assert re.search(rf'maxlength="{SEARCH_MAX_LENGTH}"\s+aria-label="교육 검색어"', page)
 
 
 def test_list_page_splits_courses_into_pages(
@@ -241,7 +246,7 @@ def test_list_page_splits_courses_into_pages(
     larger_page = list_page(client, {"page_size": "40"})
 
     assert listed_titles(second_page) == ["교육 20"]
-    assert '<span class="course-list__range" data-range>21\u201321 / 21</span>' in second_page
+    assertInHTML('<span class="course-list__range" data-range>21\u201321 / 21</span>', second_page)
     assert len(listed_titles(larger_page)) == 21
 
 
@@ -271,12 +276,12 @@ def test_list_page_explains_why_no_course_matches(
 
     page = list_page(client, {"search": "블록체인"})
 
-    assert '<div class="course-list__empty" data-empty="filtered">' in page
-    assert '<div class="course-list__empty" hidden data-empty="none">' in page
+    assert re.search(r'<div class="course-list__empty"\s+data-empty="filtered">', page)
+    assert re.search(r'<div class="course-list__empty" hidden\s+data-empty="none">', page)
 
 
 def test_list_page_tells_when_no_course_is_recruiting(client: Client) -> None:
     page = list_page(client)
 
-    assert '<div class="course-list__empty" data-empty="none">' in page
-    assert '<div class="course-list__empty" hidden data-empty="filtered">' in page
+    assert re.search(r'<div class="course-list__empty"\s+data-empty="none">', page)
+    assert re.search(r'<div class="course-list__empty" hidden\s+data-empty="filtered">', page)
