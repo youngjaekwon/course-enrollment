@@ -1,0 +1,8 @@
+<div class="toast"{% if kind %} data-kind="{{ kind }}"{% endif %}>
+{% include "components/icon.html" with name="check-circle" size=20 class="toast__icon toast__icon--success" only %}
+{% include "components/icon.html" with name="spinner" size=20 spin=True class="toast__icon toast__icon--progress" only %}
+{% include "components/icon.html" with name="alert" size=20 class="toast__icon toast__icon--error" only %}
+<p class="toast__message" data-slot="message">{{ message }}</p>
+<a class="toast__action" href="{{ action_href }}"{% if not action_label %} hidden{% endif %}>{{ action_label }}</a>
+<button class="toast__close" type="button" aria-label="알림 닫기">{% include "components/icon.html" with name="close" size=18 only %}</button>
+</div>

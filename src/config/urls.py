@@ -20,10 +20,18 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from config.health import healthz
+from config.views import component_catalog
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("healthz", healthz, name="healthz"),
+    path("_components/", component_catalog, {"layout": "public"}, name="component-catalog"),
+    path(
+        "_components/manage/",
+        component_catalog,
+        {"layout": "manage"},
+        name="component-catalog-manage",
+    ),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("", include("courses.urls")),

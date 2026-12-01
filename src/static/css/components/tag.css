@@ -1,0 +1,28 @@
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.tag {
+  min-height: var(--tag-height);
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border-box);
+  color: var(--color-muted);
+  font: var(--text-caption);
+  white-space: nowrap;
+}
+
+.tag--urgent {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  font: var(--text-badge);
+}
+
+@media (min-width: 768px) {
+  .tag {
+    padding: 0 5px;
+  }
+}

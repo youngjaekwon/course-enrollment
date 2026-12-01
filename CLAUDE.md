@@ -18,7 +18,8 @@
 
 ## 구조
 
-- `src/`: Django 코드. `config/`, 앱들, 앱이 함께 쓰는 `common/`
+- `src/`: Django 코드. `config/`, 앱들, 앱이 함께 쓰는 `common/`, 공용 `templates/`·`static/`
+- 화면(템플릿, CSS, JS)은 [docs/frontend.md](docs/frontend.md)와 DEBUG에서 열리는 컴포넌트 목록 페이지(`/_components/`)를 따른다
 - `tests/`: pytest. 테스트 대상과 같은 경로에 `test_<파일 이름>.py`로 둔다
 - `nginx/`, compose 파일, `Dockerfile`: 실행 환경
 - `docs/adr/`: 결정 기록

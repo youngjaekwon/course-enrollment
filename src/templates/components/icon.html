@@ -1,0 +1,1 @@
+{% load static %}<svg class="icon{% if spin %} icon--spin{% endif %}{% if class %} {{ class }}{% endif %}" width="{{ size|default:20 }}" height="{{ size|default:20 }}"{% if label %} role="img" aria-label="{{ label }}"{% else %} aria-hidden="true"{% endif %}><use href="{% static 'icons.svg' %}#{{ name }}"></use></svg>

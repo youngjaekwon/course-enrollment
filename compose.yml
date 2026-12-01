@@ -108,6 +108,8 @@ services:
 
   web:
     <<: *django
+    volumes:
+      - static:/app/staticfiles:ro
     depends_on:
       release:
         condition: service_completed_successfully

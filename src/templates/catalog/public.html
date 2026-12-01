@@ -1,0 +1,238 @@
+{% extends "layouts/public.html" %}
+{% load static %}
+{% block title %}컴포넌트 목록{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'catalog/catalog.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'catalog/catalog.js' %}"></script>{% endblock %}
+{% block search_scope %}<select class="search-field__scope" name="category" aria-label="검색할 분야">{% for value, label in options %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>{% endblock %}
+{% block header_nav %}
+<nav class="tabs tabs--category container" aria-label="분야">
+<a class="tabs__item" href="?" aria-current="page">전체</a>
+<a class="tabs__item" href="?category=programming">프로그래밍</a>
+<a class="tabs__item" href="?category=data">데이터</a>
+<a class="tabs__item" href="?category=web">웹 개발</a>
+<a class="tabs__item" href="?category=collaboration">협업 도구</a>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="catalog">
+<h1 class="catalog__title">컴포넌트 목록</h1>
+<p class="catalog__lead">공개 화면 레이아웃(<code>layouts/public.html</code>)과 공용 컴포넌트입니다. 관리 화면은 <a href="{% url 'component-catalog-manage' %}">관리 화면 컴포넌트 목록</a>에 있습니다. 마크업은 이 페이지의 템플릿(<code>templates/catalog/public.html</code>)을 그대로 복사해 씁니다.</p>
+
+<section class="catalog__section" aria-labelledby="c-icon">
+<h2 id="c-icon">아이콘 <code>components/icon.html</code></h2>
+<ul class="catalog__icons">
+<li>{% include "components/icon.html" with name="search" only %}<code>search</code></li>
+<li>{% include "components/icon.html" with name="chevron-down" only %}<code>chevron-down</code></li>
+<li>{% include "components/icon.html" with name="chevron-up" only %}<code>chevron-up</code></li>
+<li>{% include "components/icon.html" with name="chevron-left" only %}<code>chevron-left</code></li>
+<li>{% include "components/icon.html" with name="chevron-right" only %}<code>chevron-right</code></li>
+<li>{% include "components/icon.html" with name="arrow-down" only %}<code>arrow-down</code></li>
+<li>{% include "components/icon.html" with name="arrow-up" only %}<code>arrow-up</code></li>
+<li>{% include "components/icon.html" with name="close" only %}<code>close</code></li>
+<li>{% include "components/icon.html" with name="menu" only %}<code>menu</code></li>
+<li>{% include "components/icon.html" with name="share" only %}<code>share</code></li>
+<li>{% include "components/icon.html" with name="filter" only %}<code>filter</code></li>
+<li>{% include "components/icon.html" with name="check" only %}<code>check</code></li>
+<li>{% include "components/icon.html" with name="check-circle" only %}<code>check-circle</code></li>
+<li>{% include "components/icon.html" with name="alert" only %}<code>alert</code></li>
+<li>{% include "components/icon.html" with name="external" only %}<code>external</code></li>
+<li>{% include "components/icon.html" with name="phone" only %}<code>phone</code></li>
+<li>{% include "components/icon.html" with name="download" only %}<code>download</code></li>
+<li>{% include "components/icon.html" with name="sheet" only %}<code>sheet</code></li>
+<li>{% include "components/icon.html" with name="memo" only %}<code>memo</code></li>
+<li>{% include "components/icon.html" with name="lock" only %}<code>lock</code></li>
+<li>{% include "components/icon.html" with name="reset" only %}<code>reset</code></li>
+<li>{% include "components/icon.html" with name="spinner" spin=True only %}<code>spinner</code></li>
+</ul>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-button">
+<h2 id="c-button">버튼 <code>.button</code></h2>
+<h3>큰 버튼</h3>
+<div class="catalog__row">
+<a class="button button--primary" href="#c-button">신청하기</a>
+<a class="button button--outline" href="#c-button">커리큘럼 보기</a>
+<a class="button" href="#c-button">교육 소개로</a>
+<button class="button button--accent" type="button">관리자 로그인</button>
+</div>
+<h3>작은 버튼 <code>--small</code></h3>
+<div class="catalog__row">
+<a class="button button--primary button--small" href="#c-button">신청하기</a>
+<a class="button button--outline button--small" href="#c-button">자세히 보기</a>
+<button class="button button--small" type="button">우편번호 찾기</button>
+</div>
+<h3>상태</h3>
+<div class="catalog__row catalog-focus">
+<a class="button button--primary" href="#c-button">포커스</a>
+<button class="button" type="button">포커스</button>
+</div>
+<div class="catalog__row">
+<button class="button button--primary" type="button" disabled>신청서 제출</button>
+<span class="button" aria-disabled="true">취소</span>
+<button class="button button--primary" type="submit" disabled aria-busy="true">{% include "components/icon.html" with name="spinner" spin=True class="button__spinner" only %}보내는 중…</button>
+</div>
+<div class="catalog__stack">
+<button class="button button--primary button--block" type="button" disabled aria-describedby="c-wait">신청서 제출</button>
+<p class="button-note" id="c-wait">42초 후에 다시 제출할 수 있습니다.</p>
+</div>
+<h3>아이콘 버튼 <code>.icon-button</code></h3>
+<div class="catalog__row">
+<button class="icon-button" type="button" aria-label="공유하기">{% include "components/icon.html" with name="share" only %}</button>
+<button class="icon-button icon-button--outline" type="button" aria-label="공유하기">{% include "components/icon.html" with name="share" only %}</button>
+<a class="icon-button" href="#c-button" aria-label="뒤로 가기">{% include "components/icon.html" with name="chevron-left" size=24 only %}</a>
+</div>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-field">
+<h2 id="c-field">입력 필드 <code>components/field.html</code></h2>
+<div class="catalog__grid">
+{% include "components/field.html" with id="c-name" label="이름" required=True autocomplete="name" only %}
+{% include "components/field.html" with id="c-email" type="email" label="이메일" required=True placeholder="name@example.com" help="확인 메일을 이 주소로 보내 드립니다." only %}
+<div class="catalog-focus">{% include "components/field.html" with id="c-focus" label="포커스" value="홍길동" only %}</div>
+{% include "components/field.html" with id="c-error" type="date" label="연락 가능 날짜" required=True value="2026-11-30" error="지난 날짜는 선택할 수 없습니다." only %}
+{% include "components/field.html" with id="c-readonly" label="주소" value="서울특별시 중구 세종대로 110" readonly=True only %}
+{% include "components/field.html" with id="c-disabled" label="상세주소" value="3층" disabled=True only %}
+{% include "components/field.html" with id="c-select" type="select" label="분야" options=options only %}
+{% include "components/field.html" with id="c-textarea" type="textarea" label="관리자 메모" rows=3 only %}
+{% include "components/field.html" with id="c-compact" type="select" label="분야(compact, 고른 조건)" options=options value="data" compact=True only %}
+{% include "components/field.html" with id="c-search" type="search" label="결과 내 검색(compact)" placeholder="교육명, 키워드" compact=True only %}
+</div>
+<h3>체크박스와 라디오 <code>.check</code></h3>
+<div class="catalog__row">
+<label class="check"><input type="checkbox" checked>프로그래밍<span class="check__count">(8)</span></label>
+<label class="check"><input type="checkbox">데이터<span class="check__count">(7)</span></label>
+<label class="check"><input type="checkbox" disabled>웹 개발<span class="check__count">(0)</span></label>
+<label class="check"><input type="radio" name="c-sort" checked>기본순</label>
+<label class="check"><input type="radio" name="c-sort">최신순</label>
+<label class="check"><input type="checkbox" role="switch">마감 임박만 보기</label>
+</div>
+<h3>검색창 <code>.search-field</code></h3>
+<div class="catalog__stack">
+<form class="search-field" role="search" action="#c-field"><input class="search-field__input" type="search" aria-label="교육 검색어" placeholder="교육명이나 키워드를 입력하세요"><button class="search-field__submit" type="submit" aria-label="검색">{% include "components/icon.html" with name="search" size=22 only %}</button></form>
+<form class="search-field search-field--muted" role="search" action="#c-field"><input class="search-field__input" type="search" aria-label="교육 검색어" placeholder="교육명이나 키워드 검색"><button class="search-field__submit" type="submit" aria-label="검색">{% include "components/icon.html" with name="search" size=22 only %}</button></form>
+</div>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-chip">
+<h2 id="c-chip">칩 <code>.chip</code></h2>
+<div class="chips">
+<button class="chip" type="button" aria-pressed="true">프로그래밍 8</button>
+<button class="chip" type="button" aria-pressed="false">데이터 7</button>
+<button class="chip chip--strong" type="button" aria-pressed="true">전체</button>
+<button class="chip chip--strong" type="button" aria-pressed="false">접수</button>
+<a class="chip" href="#c-chip">확인중<strong>5</strong></a>
+</div>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-tag">
+<h2 id="c-tag">태그와 배지 <code>.tag</code></h2>
+<div class="tags"><span class="tag">프로그래밍</span><span class="tag">온라인</span><span class="tag tag--urgent">마감 임박</span></div>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-thumbnail">
+<h2 id="c-thumbnail">썸네일 <code>components/thumbnail.html</code></h2>
+<div class="catalog__thumbnail">{% include "components/thumbnail.html" with image=None only %}</div>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-info">
+<h2 id="c-info">정보 목록 <code>.info-list</code></h2>
+<div class="catalog__grid">
+<dl class="info-list"><dt>난이도</dt><dd>입문</dd><dt>교육 기간</dt><dd>4주, 1월 5일(화) ~ 1월 29일(금)</dd><dt>모집 마감</dt><dd>12월 4일(금)</dd></dl>
+<dl class="info-list info-list--card"><dt>난이도</dt><dd>입문</dd><dt>구성</dt><dd>6개 과정</dd><dt>신청 방법</dt><dd>신청서를 제출하면 확인 메일을 보내 드립니다.</dd></dl>
+<dl class="info-list info-list--table"><dt>이름</dt><dd>홍길동</dd><dt>이메일</dt><dd>gildong@example.com</dd><dt>연락 가능 날짜</dt><dd>2026년 12월 9일(수)</dd></dl>
+</div>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-card">
+<h2 id="c-card">카드 <code>.card</code></h2>
+<div class="card">신청할 교육: 파이썬 기초</div>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-tabs">
+<h2 id="c-tabs">탭 <code>.tabs</code></h2>
+<p>분야 탭(<code>.tabs--category</code>)은 위 머리글에 있습니다. 모바일에서는 칩 모양입니다.</p>
+<nav class="tabs tabs--section" aria-label="교육 소개 목차">
+<a class="tabs__item" href="#c-tabs" aria-current="true">교육 소개</a>
+<a class="tabs__item" href="#c-tabs">커리큘럼</a>
+<a class="tabs__item" href="#c-tabs">신청 안내</a>
+</nav>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-loading">
+<h2 id="c-loading">불러오는 중 <code>.loading-status</code>, <code>.skeleton</code></h2>
+<p class="loading-status" role="status">{% include "components/icon.html" with name="spinner" size=16 spin=True only %}불러오는 중</p>
+<div class="catalog__skeleton" aria-hidden="true">
+<span class="skeleton catalog__skeleton-cover"></span>
+<span class="catalog__stack catalog__skeleton-lines"><span class="skeleton skeleton--muted"></span><span class="skeleton"></span><span class="skeleton skeleton--muted"></span></span>
+</div>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-toast">
+<h2 id="c-toast">토스트 <code>showToast()</code></h2>
+<div class="catalog__stack catalog__toasts">
+{% include "components/toast.html" with kind="success" message="Google Sheets로 49건을 내보냈습니다." action_label="시트 열기" action_href="#c-toast" only %}
+{% include "components/toast.html" with kind="progress" message="내보내는 중입니다." only %}
+{% include "components/toast.html" with kind="error" message="입력 내용을 확인해 주세요. 3개 항목에 오류가 있습니다." only %}
+</div>
+<div class="catalog__row">
+<button class="button button--small" type="button" data-toast-demo="success">안내 토스트</button>
+<button class="button button--small" type="button" data-toast-demo="progress">진행 중 토스트</button>
+<button class="button button--small" type="button" data-toast-demo="error">오류 토스트</button>
+</div>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-pagination">
+<h2 id="c-pagination">페이지 이동 <code>components/pagination.html</code>, <code>renderPagination()</code></h2>
+{% include "components/pagination.html" with page=page only %}
+<div class="catalog__row"><button class="button button--small" type="button" data-pagination-demo>JS로 다시 그리기(30쪽 중 12쪽)</button></div>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-sheet">
+<h2 id="c-sheet">시트와 하단 바 <code>.sheet</code>, <code>.bottom-bar</code></h2>
+<button class="button button--small" type="button" aria-haspopup="dialog" data-dialog-open="c-filter">{% include "components/icon.html" with name="filter" only %}필터 열기</button>
+<dialog class="sheet" id="c-filter" aria-labelledby="c-filter-title">
+<div class="sheet__header">
+<h2 class="sheet__title" id="c-filter-title">필터</h2>
+<form method="dialog"><button class="icon-button" type="submit" aria-label="필터 닫기">{% include "components/icon.html" with name="close" size=24 only %}</button></form>
+</div>
+<div class="sheet__body">
+<div class="sheet__section" role="group" aria-labelledby="c-filter-level">
+<h3 class="sheet__section-title" id="c-filter-level">난이도</h3>
+<div class="chips"><button class="chip" type="button" aria-pressed="true">입문 10</button><button class="chip" type="button" aria-pressed="false">초급 9</button></div>
+</div>
+</div>
+<div class="bottom-bar">
+<button class="button" type="button">{% include "components/icon.html" with name="reset" size=18 only %}초기화</button>
+<button class="button button--primary" type="button">5건 보기</button>
+</div>
+</dialog>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-fetch">
+<h2 id="c-fetch">fetch 공통 처리 <code>request()</code>, <code>showFieldErrors()</code></h2>
+<p>실제 API를 부릅니다. 403은 로그아웃한 상태에서 확인합니다. 429는 신청 API의 분당 제한을 넘을 때까지 보냅니다.</p>
+<form class="catalog__grid" id="c-apply" novalidate>
+{% include "components/field.html" with id="name" label="이름" required=True only %}
+{% include "components/field.html" with id="email" type="email" label="이메일" required=True only %}
+{% include "components/field.html" with id="postal_code" label="우편번호" required=True only %}
+{% include "components/field.html" with id="contact_date" type="date" label="연락 가능 날짜" required=True only %}
+</form>
+<div class="catalog__row">
+<button class="button button--small" type="button" data-fetch-demo="invalid">400 필드 오류</button>
+<button class="button button--small" type="button" data-fetch-demo="throttled">429 요청 제한</button>
+<button class="button button--small" type="button" data-fetch-demo="forbidden">403 권한 없음</button>
+<button class="button button--small" type="button" data-fetch-demo="network">네트워크 오류</button>
+<button class="button button--small" type="button" data-fetch-demo="abort">이전 요청 취소</button>
+</div>
+<output class="catalog__log" data-fetch-log></output>
+</section>
+
+<section class="catalog__section" aria-labelledby="c-bar">
+<h2 id="c-bar">고정 하단 바 <code>.bottom-bar--fixed</code></h2>
+<p>모바일 폭에서만 화면 아래에 보입니다.</p>
+<div class="bottom-bar bottom-bar--fixed">
+<a class="button button--primary" href="#c-bar">신청하기</a>
+</div>
+</section>
+</div>
+{% endblock %}
