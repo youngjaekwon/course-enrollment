@@ -28,14 +28,14 @@
 | [0020](0020-google-sheets-export.md) | Google Sheets 내보내기: 선택 연동, 내보낼 때마다 새 탭, 지금은 동기 처리 | 승인, 일부 대체됨 (0023) |
 | [0021](0021-confirmation-mail-recovery.md) | 확인 메일 유실 대비: 미발송 재발송 스캔 | 승인, 일부 대체됨 (0039) |
 | [0022](0022-reminder-mail-schedule.md) | 연락일 안내 메일: 당일 08~18시 매시 스캔 | 승인 |
-| [0023](0023-sheets-export-task.md) | Google Sheets 내보내기를 작업 큐로: 내보내기 기록과 일시 오류 재시도 | 승인 |
+| [0023](0023-sheets-export-task.md) | Google Sheets 내보내기를 작업 큐로: 내보내기 기록과 일시 오류 재시도 | 승인, 일부 대체됨 (0045) |
 | [0024](0024-csv-export.md) | CSV 내보내기: 별도 경로, 연동과 상관없이 사용, 수식 차단 | 승인 |
 | [0025](0025-observability-pipeline.md) | 관측성 구성: OTLP는 Collector로, 로그는 컨테이너 stdout을 Alloy로 | 승인, 일부 대체됨 (0039) |
 | [0026](0026-load-testing.md) | 부하 테스트: k6를 compose 네트워크 안에서 실행 | 승인 |
 | [0027](0027-shared-common-package.md) | 앱이 함께 쓰는 코드: 의존 방향 맨 아래의 `common` 패키지 | 승인, 일부 대체됨 (0036) |
 | [0028](0028-personal-data-retention.md) | 개인정보 수집과 보관: 신청은 삭제를 요청할 때까지 보관 | 승인 |
 | [0029](0029-page-size-choices.md) | 페이지 크기: API마다 정한 값 중에서 고름 | 승인 |
-| [0030](0030-admin-bulk-actions-and-status-counts.md) | 관리자 신청 일괄 처리와 상태별 건수: 별도 API, 하나라도 없으면 전체 거부 | 승인 |
+| [0030](0030-admin-bulk-actions-and-status-counts.md) | 관리자 신청 일괄 처리와 상태별 건수: 별도 API, 하나라도 없으면 전체 거부 | 승인, 일부 대체됨 (0045) |
 | [0031](0031-course-classification-and-schedule.md) | 교육 분류와 일정: 분야는 관리자가 관리하는 모델, 기존 교육의 분류는 비워 둠 | 승인 |
 | [0032](0032-course-list-queries.md) | 교육 목록 조회: 모집 중인 교육을 DB에서 거르고, 조건 없는 첫 페이지만 캐시 | 승인 |
 | [0033](0033-frontend-structure.md) | 화면 구현 구조: 클래스와 include 컴포넌트, 토큰 CSS, manifest로 만든 import map | 승인, 일부 대체됨 (0040) |
@@ -50,6 +50,7 @@
 | [0042](0042-course-list-screen.md) | 교육 목록 화면: 서버가 첫 화면을 그리고, 화면에 보일 값은 목록 API가 계산함 | 승인 |
 | [0043](0043-frontend-lint-and-format.md) | 화면 코드 린트와 포맷: JS·CSS는 Biome, 템플릿은 djLint | 승인 |
 | [0044](0044-local-tls-for-production-form.md) | 운영 형태의 로컬 TLS: Caddy가 ALB 대신 TLS를 끝내고, 주소는 127.0.0.1 | 승인 |
+| [0045](0045-changed-columns-and-unfinished-exports.md) | 신청 저장은 바뀐 열만 쓰고, 내보내기는 탭 이름이 겹치면 재시도하고 30분 뒤 끝냄 | 승인 |
 
 ## 템플릿
 
