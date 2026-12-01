@@ -1,6 +1,8 @@
+import datetime as dt
 from typing import TYPE_CHECKING, Any, override
 
 from celery import Task, shared_task
+from django.utils import timezone
 
 from applications.models import Application
 from exports.models import SheetsExport, SheetsExportStatus
@@ -13,6 +15,9 @@ from exports.services import (
 
 if TYPE_CHECKING:
     from billiard.einfo import ExceptionInfo
+
+GIVE_UP_AFTER = dt.timedelta(minutes=30)
+UNFINISHED_MESSAGE = "30분 안에 끝나지 않았습니다. 다시 내보내세요."
 
 
 class RecordSheetsExportFailure(Task[[int, list[int]], None]):
@@ -48,3 +53,10 @@ def write_sheets_export(export_id: int, application_ids: list[int]) -> None:
         worksheet_title=worksheet.title,
         worksheet_url=worksheet.url,
     )
+
+
+@shared_task
+def fail_unfinished_sheets_exports() -> None:
+    SheetsExport.objects.filter(
+        status=SheetsExportStatus.QUEUED, created_at__lt=timezone.now() - GIVE_UP_AFTER
+    ).update(status=SheetsExportStatus.FAILED, error=UNFINISHED_MESSAGE)
