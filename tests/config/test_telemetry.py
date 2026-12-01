@@ -1,37 +1,65 @@
+from collections import Counter
 from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import reverse
 from opentelemetry import trace
-from opentelemetry.instrumentation.django import DjangoInstrumentor
+from opentelemetry.instrumentation.celery import CeleryInstrumentor
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import Histogram, HistogramDataPoint, InMemoryMetricReader
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from structlog import get_logger
 from structlog.testing import capture_logs
 
-from config.telemetry import add_trace_ids, redact_logged_urls, redact_search_in_span
+from config.telemetry import TASK_RUNTIME_VIEW, add_trace_ids, redact_logged_urls
+from notifications.tasks import resend_unsent_confirmation_mails
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
     from django.test import Client
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 SEARCH_TERM = "9876-5432"
 SEARCH_URL = f"{reverse('applications:api-admin-list')}?status=RECEIVED&search={SEARCH_TERM}"
 ADMIN_SEARCH_URL = (
     f"{reverse('admin:applications_application_changelist')}?q={SEARCH_TERM}&status__exact=RECEIVED"
 )
+UNROUTED_SEARCH_URL = SEARCH_URL.replace("/?", "?", 1)
+COURSE_SEARCH_URL = f"{reverse('courses:list')}?search={SEARCH_TERM}"
+
+
+def request_counts_by_metric_target(metric_reader: InMemoryMetricReader) -> Counter[object]:
+    counts: Counter[object] = Counter()
+    data = metric_reader.get_metrics_data()
+    for resource_metrics in data.resource_metrics if data else []:
+        for scope_metrics in resource_metrics.scope_metrics:
+            for metric in scope_metrics.metrics:
+                if metric.name == "http.server.duration" and isinstance(metric.data, Histogram):
+                    for point in metric.data.data_points:
+                        counts[(point.attributes or {}).get("http.target")] += point.count
+    return counts
+
+
+def task_runtime_points(metric_reader: InMemoryMetricReader) -> list[HistogramDataPoint]:
+    data = metric_reader.get_metrics_data()
+    return [
+        point
+        for resource_metrics in (data.resource_metrics if data else [])
+        for scope_metrics in resource_metrics.scope_metrics
+        for metric in scope_metrics.metrics
+        if metric.name == "flower.task.runtime.seconds" and isinstance(metric.data, Histogram)
+        for point in metric.data.data_points
+    ]
 
 
 @pytest.fixture
-def exported_spans() -> Iterator[InMemorySpanExporter]:
-    exporter = InMemorySpanExporter()
-    provider = TracerProvider()
-    provider.add_span_processor(SimpleSpanProcessor(exporter))
-    DjangoInstrumentor().instrument(tracer_provider=provider, request_hook=redact_search_in_span)
-    yield exporter
-    DjangoInstrumentor().uninstrument()
+def task_metric_reader() -> Iterator[InMemoryMetricReader]:
+    reader = InMemoryMetricReader()
+    meter_provider = MeterProvider(metric_readers=[reader], views=[TASK_RUNTIME_VIEW])
+    CeleryInstrumentor().instrument(meter_provider=meter_provider)
+    yield reader
+    CeleryInstrumentor().uninstrument()
 
 
 def test_logs_inside_a_span_carry_its_trace_and_span_ids() -> None:
@@ -88,3 +116,38 @@ def test_request_span_hides_search_term_but_keeps_path(
     url_values = [str(value) for value in (span.attributes or {}).values()]
     assert all(SEARCH_TERM not in value for value in url_values)
     assert any("search=[FILTERED]" in value for value in url_values)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("url", "target"),
+    [
+        (SEARCH_URL, "api/admin/applications/"),
+        (COURSE_SEARCH_URL, "/"),
+        (UNROUTED_SEARCH_URL, None),
+    ],
+    ids=["routed", "empty-route", "unrouted"],
+)
+@pytest.mark.usefixtures("exported_spans")
+def test_request_metric_is_labeled_with_route_instead_of_address(
+    client: Client,
+    metric_reader: InMemoryMetricReader,
+    url: str,
+    target: str | None,
+) -> None:
+    before = request_counts_by_metric_target(metric_reader)
+
+    client.get(url, RAW_URI=url)
+
+    assert request_counts_by_metric_target(metric_reader) - before == Counter({target: 1})
+
+
+@pytest.mark.django_db
+def test_fast_task_runtime_is_counted_in_a_bucket_below_one_second(
+    task_metric_reader: InMemoryMetricReader,
+) -> None:
+    resend_unsent_confirmation_mails.delay()
+
+    [point] = task_runtime_points(task_metric_reader)
+    filled_bucket = next(index for index, count in enumerate(point.bucket_counts) if count)
+    assert point.explicit_bounds[filled_bucket] < 1

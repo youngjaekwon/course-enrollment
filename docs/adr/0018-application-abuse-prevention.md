@@ -1,6 +1,6 @@
 # 0018. 신청 남용 방지: IP별 분당 10회 제한과 honeypot
 
-- 상태: 승인
+- 상태: 승인, 횟수를 세는 방식은 대체됨 ([0048](0048-metric-labels-error-log-and-attempt-limits.md))
 - 날짜: 2026-11-30
 
 ## 맥락

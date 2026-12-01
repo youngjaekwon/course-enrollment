@@ -11,6 +11,7 @@ from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 
+from applications.api import ApplicationCreateThrottle
 from applications.models import Application
 
 if TYPE_CHECKING:
@@ -51,6 +52,11 @@ def listed_names(body: dict[str, Any]) -> list[str]:
 
 def selection(*applications: Application, status: str = "COMPLETED") -> dict[str, object]:
     return {"public_ids": [str(each.public_id) for each in applications], "status": status}
+
+
+@pytest.fixture
+def fifteen_seconds_into_a_minute(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ApplicationCreateThrottle, "timer", staticmethod(lambda: 1_800_000_015.0))
 
 
 @pytest.fixture
@@ -310,7 +316,8 @@ def test_only_saved_applications_are_counted(
     assert counter_total("applications.created") == before + 1
 
 
-def test_requests_over_rate_limit_are_rejected(client: Client) -> None:
+@pytest.mark.usefixtures("fifteen_seconds_into_a_minute")
+def test_requests_over_rate_limit_are_rejected_until_the_minute_ends(client: Client) -> None:
     allowed = [
         client.post(CREATE_URL, {}, content_type=JSON) for _ in range(APPLICATIONS_PER_MINUTE)
     ]
@@ -319,6 +326,7 @@ def test_requests_over_rate_limit_are_rejected(client: Client) -> None:
 
     assert {each.status_code for each in allowed} == {400}
     assert response.status_code == 429
+    assert response["Retry-After"] == "45"
 
 
 @pytest.mark.django_db

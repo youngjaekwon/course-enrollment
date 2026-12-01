@@ -1,7 +1,11 @@
 const WEEKDAYS = "일월화수목금토";
 
+export function seoulToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+}
+
 function currentSeoulYear() {
-  return Number(new Intl.DateTimeFormat("en", { timeZone: "Asia/Seoul", year: "numeric" }).format(new Date()));
+  return Number(seoulToday().slice(0, 4));
 }
 
 export function koreanDate(isoDate, { omitCurrentYear = false } = {}) {

@@ -1,4 +1,5 @@
 import { isAborted, request } from "../js/api.js";
+import { seoulToday } from "../js/date.js";
 import { renderPagination } from "../js/pagination.js";
 import { fillForm, formToQuery, onQueryChange, readQuery, writeQuery } from "../js/query.js";
 import { cloneTemplate } from "../js/template.js";
@@ -76,22 +77,16 @@ function address(application) {
   return `(${application.postal_code}) ${application.address}${detail}`;
 }
 
-function isoDate(date) {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
 function presetRange(name) {
   const preset = CREATED_PRESETS[name];
   if (!preset) {
     return ["", ""];
   }
-  const today = new Date();
-  const start = new Date(today);
-  start.setDate(start.getDate() - (preset.days ?? 0));
-  start.setMonth(start.getMonth() - (preset.months ?? 0));
-  return [isoDate(start), isoDate(today)];
+  const today = seoulToday();
+  const start = new Date(`${today}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - (preset.days ?? 0));
+  start.setUTCMonth(start.getUTCMonth() - (preset.months ?? 0));
+  return [start.toISOString().slice(0, 10), today];
 }
 
 function hasPeriod(query) {

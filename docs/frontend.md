@@ -99,6 +99,7 @@
 ## CSS
 
 - 색, 글자, 간격, 반경은 `tokens.css`의 변수(`var(--color-primary)`, `font: var(--text-label)`, `var(--space-4)`)로만 씁니다. hex 값, 임의의 px 값, 인라인 `style`을 쓰지 않습니다.
+  - 예외: `500.html`은 다른 템플릿과 정적 파일 없이 떠야 하므로 `<style>`과 SVG에 값을 직접 씁니다. 색은 `tokens.css`의 같은 값으로 맞추고, 토큰 값을 바꾸면 이 파일도 함께 고칩니다.
 - 모바일 스타일을 기본으로 쓰고, `@media (min-width: 768px)`와 `@media (min-width: 1024px)`에서 넓힙니다. 폭마다 달라지는 값은 대부분 변수가 이미 바꿔 줍니다.
 - 클래스 이름은 BEM입니다. 페이지 CSS의 블록 이름은 페이지 이름으로 시작합니다(`.course-list__row`).
 - 공용 컴포넌트 CSS를 새로 만들면 `base.html`에 `<link>`를 한 줄 추가합니다. 페이지 CSS는 `styles` 블록에서 불러옵니다.

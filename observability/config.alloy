@@ -21,7 +21,16 @@ loki.source.docker "compose" {
   targets       = discovery.docker.compose.targets
   labels        = {}
   relabel_rules = discovery.relabel.compose.rules
-  forward_to    = [loki.write.local.receiver]
+  forward_to    = [loki.process.redact_search.receiver]
+}
+
+loki.process "redact_search" {
+  stage.replace {
+    expression = "[?&](?:search|q)=([^&#\\s\"]*)"
+    replace    = "[FILTERED]"
+  }
+
+  forward_to = [loki.write.local.receiver]
 }
 
 loki.write "local" {

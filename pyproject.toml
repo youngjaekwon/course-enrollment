@@ -86,6 +86,7 @@ files = ["src", "tests"]
 explicit_package_bases = true
 exclude = ["/migrations/"]
 plugins = ["mypy_django_plugin.main"]
+untyped_calls_exclude = ["opentelemetry.instrumentation.celery"]
 
 [[tool.mypy.overrides]]
 module = ["environ", "environ.*"]
