@@ -40,7 +40,7 @@
   }
 
   .site-header__bar {
-    gap: 28px;
+    gap: var(--space-7);
   }
 
   .site-header__back,

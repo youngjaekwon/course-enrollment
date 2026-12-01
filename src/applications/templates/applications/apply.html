@@ -34,9 +34,12 @@
                 <dl class="info-list apply-course__facts">
                     <dt>교육 기간</dt>
                     <dd>
-                        {{ course.start_date|korean_month_day }} ~ {{ course.end_date|korean_month_day }}
+                        {{ course.start_date|korean_period:course.end_date }}
                     </dd>
-                    <dt>모집 마감</dt><dd>{{ course.recruitment_deadline|korean_month_day }} <strong class="apply-course__d-day">{% if not course.is_recruiting %}모집 마감{% elif course.days_until_deadline %}D-{{ course.days_until_deadline }}{% else %}D-day{% endif %}</strong></dd>
+                    <dt>모집 마감</dt>
+                    <dd>
+                        {{ course.recruitment_deadline|korean_short_date }} <strong class="apply-course__d-day">{{ course.d_day_label }}</strong>
+                    </dd>
                 </dl>
                 <a class="apply-course__link" href="{{ course_url }}">교육 소개 다시 보기</a>
             </aside>
@@ -182,7 +185,10 @@
                 확인 메일을 <strong data-slot="email"></strong>으로 보내 드립니다.
             </p>
             <dl class="info-list info-list--table apply-done__summary">
-                <dt>교육</dt><dd>{{ course.title }}, {{ course.start_date|korean_date }} ~ {% if course.start_date.year == course.end_date.year %}{{ course.end_date|korean_month_day }}{% else %}{{ course.end_date|korean_date }}{% endif %}</dd>
+                <dt>교육</dt>
+                <dd>
+                    {{ course.title }}, {{ course.start_date|korean_period:course.end_date }}
+                </dd>
                 <dt>이름</dt>
                 <dd data-slot="name">
                 </dd>

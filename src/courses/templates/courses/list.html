@@ -103,7 +103,7 @@
 </div>
 <ol class="course-list__rows" aria-label="교육 목록" data-course-list>
     {% for course in courses %}
-        {% include "courses/_course_row.html" with course=course number=page.start_index|add:forloop.counter0 today=today lazy=forloop.counter0 only %}
+        {% include "courses/_course_row.html" with course=course number=page.start_index|add:forloop.counter0 lazy=forloop.counter0 only %}
     {% endfor %}
 </ol>
 <div class="course-list__empty"{% if page.paginator.count or not has_conditions %} hidden{% endif %}

@@ -17,7 +17,7 @@
            data-detail-link>{{ course.title }}</a>
         <p class="course-row__meta" data-slot="meta">{% if course %}{% if course.level %}{{ course.get_level_display }} | {% endif %}{{ course.duration_label }} | {{ course.curriculum_count }}개 과정{% endif %}</p>
         <p class="course-row__summary" data-slot="summary">{{ course.summary }}</p>
-        <p class="course-row__deadline"><span class="course-row__deadline-label">모집 마감 </span><span data-slot="deadline">{% if course %}{% if course.recruitment_deadline.year == today.year %}{{ course.recruitment_deadline|korean_month_day }}{% else %}{{ course.recruitment_deadline|korean_date }}{% endif %}{% endif %}</span><span class="course-row__deadline-suffix"> 마감</span> <strong class="course-row__d-day" data-slot="d_day">{% if course %}{% if course.days_until_deadline %}D-{{ course.days_until_deadline }}{% else %}D-day{% endif %}{% endif %}</strong></p>
+        <p class="course-row__deadline"><span class="course-row__deadline-label">모집 마감 </span><span data-slot="deadline">{% if course %}{{ course.recruitment_deadline|korean_short_date }}{% endif %}</span><span class="course-row__deadline-suffix"> 마감</span> <strong class="course-row__d-day" data-slot="d_day">{{ course.d_day_label }}</strong></p>
     </div>
     <div class="course-row__actions">
         <a class="button button--primary button--small"

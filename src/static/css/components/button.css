@@ -27,7 +27,7 @@
   }
 
   .button--primary {
-    padding-inline: 40px;
+    padding-inline: var(--space-10);
   }
 }
 
@@ -40,7 +40,7 @@
 
 .button--compact {
   min-height: var(--control-height);
-  padding: 0 10px;
+  padding: 0 var(--space-2-5);
   border-radius: var(--radius-field);
   font: var(--text-button-sm);
 }

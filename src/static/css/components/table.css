@@ -23,7 +23,7 @@
 
 .table th[aria-sort] .icon {
   display: inline-block;
-  margin-left: 2px;
+  margin-left: var(--space-0-5);
   vertical-align: -1px;
 }
 

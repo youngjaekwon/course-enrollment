@@ -198,6 +198,13 @@ class Course(models.Model):
         return self.days_until_deadline >= 0
 
     @property
+    def d_day_label(self) -> str:
+        days = self.days_until_deadline
+        if days < 0:
+            return "모집 마감"
+        return f"D-{days}" if days else "D-day"
+
+    @property
     def is_closing_soon(self) -> bool:
         return 0 <= self.days_until_deadline <= CLOSING_SOON_DAYS
 
