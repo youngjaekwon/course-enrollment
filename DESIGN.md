@@ -500,7 +500,7 @@ components:
   search-field:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.body}"
-    typography: "{typography.body-sm}"
+    typography: "{typography.input}"
     rounded: "{rounded.full}"
     height: 46px
     padding: 16px
@@ -728,8 +728,8 @@ components:
   - `{colors.rule}`: 표, 목록, 정보 표 위의 2px 구획선과 관리 화면 머리글 아래 2px 선
   - `{colors.border}`: 구획 사이 선, 표의 행 구분, 머리글 아래 1px 선
   - `{colors.border-subtle}`: 목록 행 사이 선, 모바일 머리글 아래 선
-  - `{colors.border-box}`: 상자, 태그, 칩, 작은 버튼의 테두리
-  - `{colors.border-control}`: 큰 보조 버튼과 상태 선택 버튼의 테두리
+  - `{colors.border-box}`: 상자, 태그, 칩, 모바일 보조 버튼의 테두리
+  - `{colors.border-control}`: 태블릿 이상 보조 버튼과 상태 선택 버튼의 테두리
   - `{colors.border-input}`: 입력칸과 선택 상자의 테두리
   - `{colors.border-warm}`: 관리 화면 왼쪽 메뉴의 테두리
 - **Inverse** `{colors.inverse}`: 토스트 배경입니다. 토스트의 오류 아이콘은 `{colors.on-inverse-error}`입니다.
@@ -886,16 +886,16 @@ components:
 | 변형 | 쓰는 곳 |
 |---|---|
 | `button-primary` / `button-primary-wide` | 화면이나 영역에서 가장 중요한 행동 하나 |
-| `button-primary-compact` | 목록 행 끝의 "신청하기" |
+| `button-primary-compact` | 목록 행 끝의 "신청하기". 글자 굵기 500 |
 | `button-outline` | 주요 버튼 옆의 두 번째 행동("커리큘럼 보기", "전체 교육 보기"). 1px `{colors.primary}` 테두리, 굵은 글자 |
-| `button-outline-compact` | 목록 행 끝의 "자세히 보기". 1px `{colors.primary}` 테두리 |
+| `button-outline-compact` | 목록 행 끝의 "자세히 보기". 1px `{colors.primary}` 테두리, 글자 굵기 500 |
 | `button-neutral` / `button-neutral-wide` | 주요 버튼 옆의 덜 중요한 행동. 1px `{colors.border-control}` 테두리(모바일은 `{colors.border-box}`) |
-| `button-neutral-compact` | 표와 조건 영역의 작은 버튼, 내보내기 버튼. 1px `{colors.border-box}` 테두리 |
-| `button-accent` | 관리 화면의 실행 버튼("변경", "메모 저장"). 1px `{colors.accent-strong}` 테두리 |
+| `button-neutral-compact` | 표와 조건 영역의 작은 버튼, 내보내기 버튼. 1px `{colors.border-control}` 테두리 |
+| `button-accent` | 관리 화면의 실행 버튼("변경", "메모 저장"). 1px `{colors.accent-strong}` 테두리, 굵은 글자 |
 | `button-accent-large` | 관리 화면 쪽의 큰 주요 행동(403 화면의 "관리자 로그인", 관리 화면 필터 시트의 "N건 보기") |
-| `button-danger` | 삭제처럼 되돌릴 수 없는 행동의 마지막 확인 |
-| `button-danger-outline` | 되돌릴 수 없는 행동의 첫 단계("선택 삭제"). 1px `{colors.error}` 테두리 |
-| `segment-selected` | 붙어 있는 버튼 묶음(빠른 기간 선택)에서 누른 버튼. `aria-pressed="true"` |
+| `button-danger` | 삭제처럼 되돌릴 수 없는 행동의 마지막 확인. 굵은 글자 |
+| `button-danger-outline` | 되돌릴 수 없는 행동의 첫 단계("선택 삭제"). 1px `{colors.error}` 테두리, 굵은 글자 |
+| `segment-selected` | 붙어 있는 버튼 묶음(빠른 기간 선택)에서 누른 버튼. `aria-pressed="true"`, 굵은 글자 |
 
 **상태**
 
@@ -911,13 +911,14 @@ components:
 
 ### Tab and sort
 
-- 분야 탭: `tab`이고, 현재 탭은 `tab-current` 굵은 글자에 아래 2px `{colors.primary}` 선을 두고 `aria-current="page"`를 붙입니다. 모바일에서는 탭 대신 `chip`을 가로로 밀어 넘기고, 현재 분야는 `chip-selected`입니다.
-- 목차 탭(교육 소개)과 관리 화면 태블릿 메뉴 탭: 현재 탭 아래 3px `{colors.primary}` 선입니다. 목차 탭은 칸을 같은 폭으로 나누고 위에 2px `{colors.rule}` 선을 긋습니다.
+- 분야 탭: `tab`이고, 현재 탭은 `tab-current` 굵은 글자에 아래 2px `{colors.primary}` 선을 두고 `aria-current="page"`를 붙입니다. 탭 사이는 태블릿 24px, 데스크톱 28px입니다. 모바일에서는 탭 대신 높이 34px의 `chip`을 가로로 밀어 넘기고, 현재 분야는 `chip-selected`입니다.
+- 목차 탭(교육 소개)과 관리 화면 태블릿 메뉴 탭: 현재 탭 아래 3px `{colors.primary}` 선입니다. 목차 탭은 높이 48px(데스크톱 50px)이고, 칸을 같은 폭으로 나누고 위에 2px `{colors.rule}` 선을 긋습니다.
 - 정렬: 글자 링크를 세로선으로 나눠 나열하고, 현재 정렬만 `{colors.heading}` 굵은 글자입니다. 모바일과 관리 화면은 선택 상자를 씁니다.
 
 ### Search field
 
 - `search-field`: 2px `{colors.primary}` 테두리의 둥근 검색창입니다. 앞에 분야 선택 상자, 끝에 `{colors.primary}` 돋보기 버튼을 둡니다. 태블릿은 높이 44px입니다.
+- 검색창 안의 요소 사이는 10px(모바일 8px)이고, 돋보기 버튼은 36px(모바일 40px)입니다.
 - `search-field-mobile`: 모바일은 테두리 없이 `{colors.surface-muted}` 바탕입니다.
 - 검색어는 입력을 멈추면 보냅니다.
 
@@ -928,7 +929,7 @@ components:
 - **크기**
   - 신청서는 `input`(모바일), `input-wide`(태블릿 이상)입니다.
   - 관리 화면 조건, 결과 내 검색, 선택 상자는 `input-compact`입니다.
-- **구성:** 데스크톱 신청서는 정보 표처럼 위에 2px `{colors.rule}` 선을 긋고, 줄마다 왼쪽 150px 레이블 칸(`info-table-label` 바탕, 태블릿은 130px)과 오른쪽 입력칸을 둡니다. 모바일에서는 레이블을 입력칸 위에 둡니다. 입력칸 아래에 도움말(`field-helper`)이나 오류 문구(`field-error`, 굵게, 앞에 경고 아이콘)를 둡니다.
+- **구성:** 데스크톱 신청서는 정보 표처럼 위에 2px `{colors.rule}` 선을 긋고, 줄마다 왼쪽 150px 레이블 칸(`info-table-label` 바탕, 태블릿은 130px)과 오른쪽 입력칸을 둡니다. 모바일에서는 레이블을 입력칸 위에 둡니다. 태블릿 이상에서 레이블을 위에 둘 때는 레이블과 입력칸 사이를 6px 띄웁니다. 입력칸 아래에 도움말(`field-helper`)이나 오류 문구(`field-error`, 굵게, 앞에 경고 아이콘)를 둡니다.
 - **테두리:** 1px `{colors.border-input}`입니다. `textarea`는 120px부터 늘어납니다.
 - **필수:** 레이블 뒤에 `*`(`{colors.error}`, `aria-hidden="true"`)를 붙이고 입력칸에 `required`를 겁니다. 폼 위에 "* 표시는 필수 입력 항목입니다."를 둡니다.
 - **상태**
@@ -951,6 +952,7 @@ components:
   - 신청자 화면은 `{colors.primary}`, 관리 화면의 행 선택은 `{colors.accent}`입니다.
   - 크기는 모바일 20px(`checkbox`), 태블릿 이상 14px(`checkbox-wide`)입니다. 개인정보 동의 체크박스는 한 화면의 핵심 동작이라 데스크톱 18px, 모바일 22px로 키웁니다.
   - 레이블 전체를 누를 수 있습니다. 조건 옆에는 건수를 `{colors.subtle}`로 붙입니다("프로그래밍 (8)").
+  - 태블릿 이상에서 조건 한 줄은 높이 26px이고, 체크박스와 글자 사이는 6px입니다.
 - **칩:** 모바일 필터와 분야 고르기는 `chip`입니다. 1px `{colors.border-box}` 테두리이고, 선택하면 `chip-selected`에 `aria-pressed="true"`입니다. 관리 화면의 상태 칩은 선택하면 `chip-selected-strong`입니다.
 - **켜고 끄는 조건:** "마감 임박만 보기"처럼 하나만 켜고 끄는 조건은 모바일에서 스위치(`role="switch"`)입니다.
 
@@ -958,7 +960,7 @@ components:
 
 - `tag`: 분야, 진행 방식처럼 분류를 보여 줍니다. 1px `{colors.border-box}` 테두리입니다.
 - `badge-urgent`: "마감 임박" 하나뿐입니다. 1px `{colors.primary}` 테두리입니다.
-- 모바일에서는 두 컴포넌트 모두 높이 22px입니다.
+- 모바일에서는 두 컴포넌트 모두 높이 22px, 좌우 여백 6px입니다.
 
 ### List row
 
@@ -981,6 +983,8 @@ components:
 
 교육 정보, 신청 내용 요약처럼 항목 이름과 값의 짝입니다. `<dl>`로 만들고 위에 2px `{colors.rule}` 선, 줄마다 1px `{colors.border}` 선을 둡니다. 항목 이름 칸은 `info-table-label`, 값 칸은 `info-table-value`입니다. 모바일에서는 바탕색 없이 두 열로 둡니다.
 
+선 없이 두 열로 둘 때 줄 사이는 10px(모바일 8px)입니다. 모바일에서 카드로 감쌀 때는 안쪽 여백을 위아래 14px, 좌우 16px로 둡니다.
+
 ### Table
 
 - 위에 2px `{colors.rule}` 선을 긋습니다. 머리 행은 `table-header`, 셀은 `table-cell`이고, 행 사이는 1px `{colors.border}` 선입니다.
@@ -1001,12 +1005,12 @@ components:
 
 ### Side navigation
 
-관리 화면 왼쪽 메뉴입니다. 위에 `side-nav-title` 제목 줄, 아래에 `side-nav` 목록을 두고 1px `{colors.border-warm}` 테두리로 감쌉니다. 묶음 제목 앞에 작은 사각형 표시(5px, `{colors.accent}`)를 둡니다. 현재 메뉴는 `side-nav-current` 굵은 글자와 `aria-current="page"`입니다. 태블릿에서는 머리글 아래 44px 메뉴 탭 줄(`{colors.surface-warm}` 바탕)로 펼치고, 모바일에서는 머리글의 메뉴 버튼으로 여는 시트에 둡니다.
+관리 화면 왼쪽 메뉴입니다. 위에 `side-nav-title` 제목 줄, 아래에 `side-nav` 목록을 두고 1px `{colors.border-warm}` 테두리로 감쌉니다. 묶음 제목 앞에 작은 사각형 표시(5px, `{colors.accent}`)를 둡니다. 목록 영역은 안쪽 16px, 묶음 사이 18px, 묶음 제목 아래 6px, 메뉴 사이 4px이고, 메뉴는 묶음 제목 글자에 맞춰 11px 들여 씁니다. 현재 메뉴는 `side-nav-current` 굵은 글자와 `aria-current="page"`입니다. 태블릿에서는 머리글 아래 44px 메뉴 탭 줄(`{colors.surface-warm}` 바탕)로 펼치고, 모바일에서는 머리글의 메뉴 버튼으로 여는 시트에 둡니다.
 
 ### Loading
 
-- 목록과 표를 다시 불러오는 동안 그 자리를 뼈대 막대로 바꾸고 `aria-busy="true"`를 겁니다. 썸네일과 제목처럼 눈에 띄는 자리는 `skeleton`, 나머지는 `skeleton-muted`입니다. 조건, 탭, 선택한 상자는 누르는 즉시 바뀝니다.
-- 결과 줄에는 스피너와 "불러오는 중"을 `role="status"`로 보여 주고, 결과에 따라 달라지는 버튼(정렬, 내보내기)은 잠급니다.
+- 목록과 표를 다시 불러오는 동안 그 자리를 뼈대 막대(높이 14px)로 바꾸고 `aria-busy="true"`를 겁니다. 썸네일과 제목처럼 눈에 띄는 자리는 `skeleton`, 나머지는 `skeleton-muted`입니다. 조건, 탭, 선택한 상자는 누르는 즉시 바뀝니다.
+- 결과 줄에는 스피너와 "불러오는 중"을 6px 띄워 `role="status"`로 보여 주고, 결과에 따라 달라지는 버튼(정렬, 내보내기)은 잠급니다.
 - 행 하나를 저장하는 동안에는 그 행에만 스피너를 보여 주고, 저장되면 체크 아이콘으로 바꿉니다.
 
 ### Toast
@@ -1015,9 +1019,10 @@ components:
 
 - **모양**
   - 모바일은 `toast`이고, 화면 아래에 좌우 16px 여백을 둔 전체 폭입니다.
-  - 태블릿 이상은 `toast-wide`이고, 화면 아래 가운데에 둡니다.
-  - 왼쪽에 상태 아이콘(오류는 `toast-error-icon`), 오른쪽에 닫기 버튼(`aria-label="알림 닫기"`)을 둡니다.
-  - 버튼이나 링크를 하나 넣을 수 있습니다("시트 열기").
+  - 태블릿 이상은 `toast-wide`이고, 화면 아래에서 40px 띄워 가운데에 둡니다.
+  - 왼쪽에 상태 아이콘(오류는 `toast-error-icon`), 오른쪽에 닫기 버튼(`aria-label="알림 닫기"`, 태블릿 이상 36px)을 두고, 요소 사이는 10px입니다.
+  - 버튼이나 링크를 하나 넣을 수 있습니다("시트 열기"). 새 탭으로 여는 링크에는 새 창 아이콘을 붙입니다.
+  - 시트가 열려 있으면 시트 위에 보입니다.
 - **표시**
   - 한 번에 하나만 보입니다. 새 알림이 오면 이전 것을 바꿉니다. 진행 중 알림("내보내는 중")은 끝나면 결과 알림으로 바뀝니다.
   - 성공과 안내는 4초 뒤 닫히고, 마우스나 포커스가 올라가 있는 동안은 닫히지 않습니다. 오류는 저절로 닫히지 않습니다.
@@ -1026,7 +1031,7 @@ components:
 
 ### Pagination
 
-- "이전", 번호, "다음"으로 이루어집니다. "이전"과 "다음"은 1px `{colors.border-box}` 테두리 상자입니다.
+- "이전", 번호, "다음"으로 이루어집니다. "이전"과 "다음"은 1px `{colors.border-box}` 테두리 상자이고 좌우 여백은 10px입니다.
 - 현재 페이지는 `pagination-current` 굵은 글자이고 `aria-current="page"`를 붙입니다. 번호 링크에는 `aria-label="3페이지"`를 붙입니다.
 - 갈 곳이 없는 "이전", "다음"은 `{colors.subtle}` 글자와 `aria-disabled="true"`입니다.
 - 모바일 목록은 "더 보기" 버튼입니다. 불러오는 동안 버튼에 스피너를 보여 주고, 마지막 페이지면 버튼을 숨깁니다.
@@ -1041,8 +1046,11 @@ components:
   - 심볼만 따로 쓰거나 색과 비율을 바꾸지 않습니다.
 - 신청자 화면
   - 데스크톱은 `header-wide`(88px)에 검색창을 두고, 그 아래 44px 줄에 분야 탭을 둡니다. 아래에 1px `{colors.border}` 선을 긋습니다.
+  - 검색창은 최대 560px입니다. 태블릿은 로고와 검색창 사이를 28px 띄웁니다.
   - 모바일은 `header`(52px)입니다. 하위 화면은 왼쪽에 뒤로 가기 버튼과 화면 제목을 둡니다.
 - 관리 화면은 높이 64px(태블릿 60px, 모바일 52px)에 로고와 "관리자" 표시, 로그인한 사람, Django 관리자 링크, 로그아웃을 두고, 아래에 2px `{colors.rule}` 선을 긋습니다. 모바일은 사용자 정보 대신 메뉴 버튼을 둡니다.
+  - "관리자" 표시는 `{colors.rule}` 테두리와 `badge` 글자의 `tag`입니다.
+  - 사용자 정보 사이는 14px(태블릿 12px)이고, 데스크톱은 머리글 아래 본문을 28px 띄웁니다.
 
 ### Bottom bar
 

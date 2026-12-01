@@ -73,10 +73,11 @@ document.addEventListener("click", async (event) => {
     toastDemos[toastButton.dataset.toastDemo]();
     return;
   }
-  if (event.target.closest("[data-pagination-demo]")) {
+  const paginationButton = event.target.closest("[data-pagination-demo]");
+  if (paginationButton) {
     renderPagination(document.querySelector("[data-pagination]"), {
-      page: 12,
-      pageCount: 30,
+      page: Number(paginationButton.dataset.page),
+      pageCount: Number(paginationButton.dataset.pageCount),
       hrefFor: (page) => `?page=${page}`,
     });
     return;

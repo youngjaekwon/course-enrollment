@@ -40,7 +40,7 @@ function removeCurrent() {
 }
 
 function showAction(link, { label, href, newTab = false }) {
-  link.textContent = label;
+  link.querySelector('[data-slot="action"]').textContent = label;
   link.href = href;
   if (newTab) {
     link.target = "_blank";

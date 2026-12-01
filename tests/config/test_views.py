@@ -51,6 +51,18 @@ def test_pagination_marks_current_page_and_keeps_other_query(
     assert 'href="?category=data&amp;page=2" aria-label="2페이지"' in html
 
 
+def test_toast_link_opening_new_tab_is_labeled(client: Client, settings: Settings) -> None:
+    settings.DEBUG = True
+
+    page = client.get(reverse("component-catalog")).content.decode()
+
+    assert 'target="_blank" rel="noopener"><span data-slot="action">시트 열기</span>' in page
+    assert (
+        'class="icon toast__new-tab" width="13" height="13" role="img" aria-label="새 창에서 열림"'
+        in page
+    )
+
+
 @pytest.mark.django_db
 def test_manage_layout_shows_menu_to_staff(staff_client: Client, settings: Settings) -> None:
     settings.DEBUG = True
