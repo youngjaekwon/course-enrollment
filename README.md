@@ -46,7 +46,7 @@ GOOGLE_SHEETS_SPREADSHEET_ID=<스프레드시트 주소 /d/와 /edit 사이의 �
 
 키 파일 내용은 `python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin), separators=(',', ':')))" < key.json`으로 한 줄로 만듭니다. 작은따옴표로 감싸야 `\n`이 그대로 전달됩니다. 키 파일과 `.env`는 커밋하지 않습니다.
 
-연동이 없어도 `GET /api/admin/applications/export.csv`로 같은 조건의 신청 목록을 CSV 파일로 받을 수 있습니다. 엑셀에서 수식으로 실행될 수 있는 값(`=`, `+`, `-`, `@`로 시작) 앞에는 `'`를 붙입니다.
+연동이 없어도 `GET /api/admin/applications/export.csv`로 같은 조건의 신청 목록을 CSV 파일로 받을 수 있습니다. 엑셀에서 수식으로 실행될 수 있는 값(`=`, `+`, `-`, `@`, 탭, CR로 시작) 앞에는 `'`를 붙입니다.
 
 ## 명령
 

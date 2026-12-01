@@ -1,6 +1,6 @@
 # 0003. 앱 구성, 의존 방향, 데이터 모델
 
-- 상태: 승인, 앱 내부 레이어는 대체됨 ([0013](0013-model-queries-and-serializers.md))
+- 상태: 승인, 앱 내부 레이어는 대체됨 ([0013](0013-model-queries-and-serializers.md)), 의존 방향에 `common`을 더함 ([0027](0027-shared-common-package.md))
 - 날짜: 2026-11-29
 
 ## 맥락

@@ -18,14 +18,14 @@
 
 ## 구조
 
-- `src/`: Django 코드. `config/`와 앱들
-- `tests/`: pytest. 테스트 대상과 같은 경로에 `test_<파일 이름>.py`로 둔다. 예: `src/courses/api.py` → `tests/courses/test_api.py`, `src/courses/fixtures/sample_courses.json` → `tests/courses/fixtures/test_sample_courses.py`
+- `src/`: Django 코드. `config/`, 앱들, 앱이 함께 쓰는 `common/`
+- `tests/`: pytest. 테스트 대상과 같은 경로에 `test_<파일 이름>.py`로 둔다
 - `nginx/`, compose 파일, `Dockerfile`: 실행 환경
 - `docs/adr/`: 결정 기록
 
-의존 방향과 앱 내부 레이어는 [ADR 0003](docs/adr/0003-app-structure-and-data-model.md), [ADR 0013](docs/adr/0013-model-queries-and-serializers.md)을 따르고 import-linter가 강제한다.
+의존 방향과 앱 내부 레이어는 [ADR 0003](docs/adr/0003-app-structure-and-data-model.md), [ADR 0013](docs/adr/0013-model-queries-and-serializers.md), [ADR 0027](docs/adr/0027-shared-common-package.md)을 따르고 import-linter가 강제한다.
 
-- 앱 사이: `config` → `notifications`, `exports` → `applications` → `courses`
+- 앱 사이: `config` → `notifications`, `exports` → `applications` → `courses` → `common`. `common`에는 두 앱 이상이 쓰고 특정 도메인에 속하지 않는 코드만 둔다
 - 앱 안: `api` · `admin` · `tasks` · `receivers` · `views` · `urls` → `schemas` → `serializers` → `services` → `models`
 - API 문서 데코레이터(`@extend_schema`)는 `schemas.py`에 두고 `api.py`에서 import해 붙인다
 - 조회 조건(공개 여부, 함께 가져올 관계, 정렬)은 모델의 QuerySet과 `Meta`에 두고, 템플릿 뷰와 API가 같이 쓴다
@@ -46,8 +46,7 @@
 ## 테스트
 
 - 사용자가 관찰할 수 있는 동작을 검증한다(API 응답, DB 상태, 보낸 메일). 내부 구현을 테스트하지 않는다.
-- DB가 필요한 테스트는 실제 PostgreSQL로 돈다. `make test`가 compose의 db를 띄운다.
-- 파일 위치, 파일 안 순서, 공통 fixture(`conftest.py`)는 [docs/testing.md](docs/testing.md)를 따른다.
+- 파일 위치, 파일 안 순서, 공통 fixture(`conftest.py`), 테스트 환경(DB, 캐시, Celery)은 [docs/testing.md](docs/testing.md)를 따른다.
 
 ## 작업 흐름
 

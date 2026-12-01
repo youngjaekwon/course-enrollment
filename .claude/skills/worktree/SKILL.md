@@ -17,13 +17,7 @@ allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/create.sh *)
 3. `${CLAUDE_SKILL_DIR}/scripts/create.sh $0 <브랜치>`를 실행한다.
 4. 스크립트가 출력한 경로, 브랜치, 포트, 새 세션 시작 명령을 그대로 전한다.
 
-스크립트가 하는 일:
-
-- `origin/main`에서 새 브랜치로 `<레포 디렉터리>-<이슈번호>` 경로에 worktree를 만든다.
-- 원래 디렉터리의 `.env`를 복사하면서 `COMPOSE_PROJECT_NAME`을 `<compose 이름>-<이슈번호>`로, 호스트 포트를 `20000 + 이슈번호 × 10`부터 차례로(HTTP, Postgres, Redis, S3, Mailpit, Grafana) 바꾼다. 같은 키를 덧붙이지 않고 그 자리에서 바꾼다.
-- `uv sync --locked`로 의존성을 설치한다. git 훅은 원래 디렉터리와 함께 쓴다.
-
-`.env` 내용을 읽거나 출력하지 않는다.
+스크립트가 정하는 경로, `.env`, 포트 규칙은 [ADR 0017](../../../docs/adr/0017-parallel-worktrees.md)에 있다. `.env` 내용을 읽거나 출력하지 않는다.
 
 ## 정리
 

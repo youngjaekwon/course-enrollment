@@ -1,12 +1,15 @@
 from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 
-from applications.constants import FORBIDDEN_FOR_NON_STAFF, INVALID_ADMIN_FILTER
 from applications.serializers import (
     AdminApplicationFilterSerializer,
     AdminApplicationSerializer,
     ApplicationSerializer,
 )
+from common.schemas import FORBIDDEN_FOR_NON_STAFF, PAGE_OUT_OF_RANGE
 
+INVALID_ADMIN_FILTER = OpenApiResponse(
+    description="필터 값이 잘못됐습니다. 키는 파라미터 이름입니다."
+)
 APPLICATION_NOT_FOUND = OpenApiResponse(description="없는 신청입니다.")
 
 application_create_schema = extend_schema(
@@ -37,7 +40,7 @@ admin_application_list_schema = extend_schema(
         200: AdminApplicationSerializer,
         400: INVALID_ADMIN_FILTER,
         403: FORBIDDEN_FOR_NON_STAFF,
-        404: OpenApiResponse(description="범위를 벗어난 페이지입니다."),
+        404: PAGE_OUT_OF_RANGE,
     },
 )
 

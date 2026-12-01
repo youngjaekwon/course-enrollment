@@ -24,6 +24,9 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
         queryset=Course.objects.active(),
         error_messages={"does_not_exist": "신청할 수 없는 교육입니다."},
     )
+    postal_code = serializers.RegexField(
+        r"^[0-9]{5}$", error_messages={"invalid": "우편번호는 숫자 5자리여야 합니다."}
+    )
     privacy_agreed = serializers.ChoiceField(
         choices=(True,),
         write_only=True,

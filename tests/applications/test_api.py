@@ -10,13 +10,14 @@ from django.urls import reverse
 from django.utils import timezone
 
 from applications.models import Application
-from courses.models import Course
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from django.contrib.auth.models import User
     from pytest_django import DjangoAssertNumQueries
+
+    from courses.models import Course
 
     type PayloadFactory = Callable[..., dict[str, object]]
 
@@ -43,8 +44,12 @@ def listed_names(body: dict[str, Any]) -> list[str]:
 
 
 @pytest.fixture
-def filterable_applications(course: Course, make_application: Callable[..., Application]) -> None:
-    java = Course.objects.create(title="자바 입문", summary="요약", description="설명")
+def filterable_applications(
+    course: Course,
+    make_course: Callable[..., Course],
+    make_application: Callable[..., Application],
+) -> None:
+    java = make_course("자바 입문")
     make_application(
         course,
         "chulsoo@example.com",
@@ -93,11 +98,9 @@ def test_application_is_saved_as_received_with_agreement_time(
 
 @pytest.mark.django_db
 def test_invalid_fields_are_reported_per_field(
-    client: Client, application_payload: PayloadFactory
+    client: Client, make_course: Callable[..., Course], application_payload: PayloadFactory
 ) -> None:
-    hidden_course = Course.objects.create(
-        title="숨긴 교육", summary="요약", description="설명", is_active=False
-    )
+    hidden_course = make_course("숨긴 교육", is_active=False)
     yesterday = timezone.localdate() - dt.timedelta(days=1)
     payload = application_payload(
         hidden_course,
@@ -115,6 +118,24 @@ def test_invalid_fields_are_reported_per_field(
         "contact_date": ["지난 날짜는 선택할 수 없습니다."],
         "privacy_agreed": ["개인정보 수집·이용에 동의해야 신청할 수 있습니다."],
     }
+    assert not Application.objects.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "postal_code",
+    ["abcde", "0623", "062361", "\uff10\uff16\uff12\uff13\uff16"],
+    ids=["letters", "four-digits", "six-digits", "fullwidth-digits"],
+)
+def test_postal_code_must_be_five_digits(
+    client: Client, course: Course, application_payload: PayloadFactory, postal_code: str
+) -> None:
+    payload = application_payload(course, postal_code=postal_code)
+
+    response = client.post(CREATE_URL, payload, content_type=JSON)
+
+    assert response.status_code == 400
+    assert response.json() == {"postal_code": ["우편번호는 숫자 5자리여야 합니다."]}
     assert not Application.objects.exists()
 
 

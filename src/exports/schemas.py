@@ -1,7 +1,7 @@
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 
-from applications.constants import FORBIDDEN_FOR_NON_STAFF
+from common.schemas import FORBIDDEN_FOR_NON_STAFF
 from exports.serializers import ExportFilterSerializer, SheetsExportSerializer
 
 EXPORT_PARAMETERS: list[OpenApiParameter | type[ExportFilterSerializer]] = [

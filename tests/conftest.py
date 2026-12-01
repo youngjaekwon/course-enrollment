@@ -50,8 +50,21 @@ def counter_total(metric_reader: InMemoryMetricReader) -> Callable[..., int]:
 
 
 @pytest.fixture
-def course() -> Course:
-    return Course.objects.create(title="파이썬 입문", summary="요약", description="설명")
+def make_course() -> Callable[..., Course]:
+    def make(title: str, *, is_active: bool = True, curriculum: tuple[str, ...] = ()) -> Course:
+        course = Course.objects.create(
+            title=title, summary=f"{title} 요약", description=f"{title} 설명", is_active=is_active
+        )
+        for order, item_title in enumerate(curriculum, start=1):
+            course.curriculum_items.create(order=order, title=item_title)
+        return course
+
+    return make
+
+
+@pytest.fixture
+def course(make_course: Callable[..., Course]) -> Course:
+    return make_course("파이썬 입문")
 
 
 @pytest.fixture

@@ -1,9 +1,7 @@
 from typing import TYPE_CHECKING, Any, override
 
 from rest_framework import generics, mixins
-from rest_framework.authentication import SessionAuthentication
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.permissions import IsAdminUser
 from rest_framework.throttling import ScopedRateThrottle
 
 from applications.models import Application
@@ -17,6 +15,7 @@ from applications.serializers import (
     AdminApplicationSerializer,
     ApplicationSerializer,
 )
+from common.api import AdminAPIView
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -45,9 +44,7 @@ class NewestFirstTiebreakOrderingFilter(OrderingFilter):
         return [*ordering, "-id"]
 
 
-class AdminApplicationQueryView(generics.GenericAPIView[Application]):
-    authentication_classes = (SessionAuthentication,)
-    permission_classes = (IsAdminUser,)
+class AdminApplicationQueryView(AdminAPIView[Application]):
     serializer_class = AdminApplicationSerializer
     filter_backends = (SearchFilter, NewestFirstTiebreakOrderingFilter)
     search_fields = ("name", "email")
@@ -69,10 +66,8 @@ class AdminApplicationListView(mixins.ListModelMixin, AdminApplicationQueryView)
 
 @admin_application_detail_schema
 class AdminApplicationDetailView(
-    mixins.UpdateModelMixin, mixins.DestroyModelMixin, generics.GenericAPIView[Application]
+    mixins.UpdateModelMixin, mixins.DestroyModelMixin, AdminAPIView[Application]
 ):
-    authentication_classes = (SessionAuthentication,)
-    permission_classes = (IsAdminUser,)
     serializer_class = AdminApplicationSerializer
     queryset = Application.objects.with_course()
     lookup_field = "public_id"

@@ -1,11 +1,10 @@
-import logging
-
+import structlog
 from django.core.cache import cache
 from django.db import connection
 from django.http import HttpRequest, JsonResponse
 from django.views.decorators.http import require_GET
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 
 PROBE_KEY = "healthz:probe"
 
@@ -15,7 +14,7 @@ def database_is_reachable() -> bool:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
     except Exception:
-        logger.exception("database health check failed")
+        logger.exception("database_health_check_failed")
         return False
     return True
 
@@ -25,7 +24,7 @@ def cache_is_reachable() -> bool:
         cache.set(PROBE_KEY, "ok", timeout=5)
         value: object = cache.get(PROBE_KEY)
     except Exception:
-        logger.exception("cache health check failed")
+        logger.exception("cache_health_check_failed")
         return False
     return value == "ok"
 

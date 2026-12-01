@@ -3,18 +3,17 @@ from typing import TYPE_CHECKING, override
 from django.http import HttpResponse
 from django.urls import reverse
 from django.utils import timezone
-from rest_framework import generics, status
-from rest_framework.authentication import SessionAuthentication
+from rest_framework import mixins, status
 from rest_framework.exceptions import NotFound
 from rest_framework.negotiation import DefaultContentNegotiation
-from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
 from applications.api import AdminApplicationQueryView
+from common.api import AdminAPIView
 from exports.models import SheetsExport
 from exports.schemas import csv_export_schema, sheets_export_detail_schema, sheets_export_schema
 from exports.serializers import ExportFilterSerializer, SheetsExportSerializer
-from exports.services import sheets_export_enabled, write_csv
+from exports.services import SHEETS_EXPORT_ENABLE_HINT, sheets_export_enabled, write_csv
 from exports.tasks import write_sheets_export
 
 if TYPE_CHECKING:
@@ -24,8 +23,7 @@ if TYPE_CHECKING:
     from rest_framework.request import Request
 
 SHEETS_EXPORT_DISABLED_MESSAGE = (
-    "Google Sheets 연동이 설정되지 않았습니다. "
-    "GOOGLE_SERVICE_ACCOUNT_JSON과 GOOGLE_SHEETS_SPREADSHEET_ID를 설정하면 켜집니다."
+    f"Google Sheets 연동이 설정되지 않았습니다. {SHEETS_EXPORT_ENABLE_HINT}"
 )
 EXCEL_UTF8_BOM = "\ufeff"
 
@@ -62,12 +60,13 @@ class SheetsExportView(AdminApplicationQueryView):
 
 
 @sheets_export_detail_schema
-class SheetsExportDetailView(generics.RetrieveAPIView[SheetsExport]):
-    authentication_classes = (SessionAuthentication,)
-    permission_classes = (IsAdminUser,)
+class SheetsExportDetailView(mixins.RetrieveModelMixin, AdminAPIView[SheetsExport]):
     serializer_class = SheetsExportSerializer
     queryset = SheetsExport.objects.all()
     lookup_field = "public_id"
+
+    def get(self, request: Request, *args: object, **kwargs: object) -> Response:
+        return self.retrieve(request, *args, **kwargs)
 
 
 @csv_export_schema
