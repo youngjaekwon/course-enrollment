@@ -3,35 +3,21 @@ from typing import TYPE_CHECKING
 import pytest
 from django.urls import reverse
 from opentelemetry import trace
-from opentelemetry.instrumentation.django import DjangoInstrumentor
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from structlog import get_logger
 from structlog.testing import capture_logs
 
-from config.telemetry import add_trace_ids, redact_logged_urls, redact_search_in_span
+from config.telemetry import add_trace_ids, redact_logged_urls
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
-
     from django.test import Client
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 SEARCH_TERM = "9876-5432"
 SEARCH_URL = f"{reverse('applications:api-admin-list')}?status=RECEIVED&search={SEARCH_TERM}"
 ADMIN_SEARCH_URL = (
     f"{reverse('admin:applications_application_changelist')}?q={SEARCH_TERM}&status__exact=RECEIVED"
 )
-
-
-@pytest.fixture
-def exported_spans() -> Iterator[InMemorySpanExporter]:
-    exporter = InMemorySpanExporter()
-    provider = TracerProvider()
-    provider.add_span_processor(SimpleSpanProcessor(exporter))
-    DjangoInstrumentor().instrument(tracer_provider=provider, request_hook=redact_search_in_span)
-    yield exporter
-    DjangoInstrumentor().uninstrument()
 
 
 def test_logs_inside_a_span_carry_its_trace_and_span_ids() -> None:
