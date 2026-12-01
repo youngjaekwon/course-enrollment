@@ -1,0 +1,13 @@
+{
+	local_certs
+	skip_install_trust
+	default_sni 127.0.0.1
+}
+
+https://127.0.0.1:443 {
+	reverse_proxy nginx:80
+}
+
+https://127.0.0.1:8333 {
+	reverse_proxy s3:8333
+}

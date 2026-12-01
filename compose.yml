@@ -19,15 +19,14 @@ x-django: &django
     AWS_STORAGE_BUCKET_NAME: ${AWS_STORAGE_BUCKET_NAME:?}
     AWS_S3_REGION_NAME: ${AWS_S3_REGION_NAME:?}
     AWS_S3_ENDPOINT_URL: http://s3:8333
-    AWS_S3_CUSTOM_DOMAIN: localhost:${S3_PORT:-8333}/${AWS_STORAGE_BUCKET_NAME:?}
-    AWS_S3_URL_PROTOCOL: "http:"
+    AWS_S3_CUSTOM_DOMAIN: 127.0.0.1:${S3_PORT:-8333}/${AWS_STORAGE_BUCKET_NAME:?}
     AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?}
     AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?}
     GOOGLE_SERVICE_ACCOUNT_JSON: ${GOOGLE_SERVICE_ACCOUNT_JSON:-}
     GOOGLE_SHEETS_SPREADSHEET_ID: ${GOOGLE_SHEETS_SPREADSHEET_ID:-}
     EMAIL_HOST: mailpit
     EMAIL_PORT: "1025"
-    SITE_URL: http://localhost:${HTTP_PORT:-80}
+    SITE_URL: https://127.0.0.1:${HTTP_PORT:-80}
     OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
     OTEL_LOGS_EXPORTER: none
@@ -71,8 +70,6 @@ services:
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?}
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?}
       S3_BUCKET: ${AWS_STORAGE_BUCKET_NAME:?}
-    ports:
-      - "127.0.0.1:${S3_PORT:-8333}:8333"
     volumes:
       - s3-data:/data
     healthcheck:
@@ -141,8 +138,6 @@ services:
 
   nginx:
     image: nginx:1.30-alpine
-    ports:
-      - "${HTTP_PORT:-80}:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - static:/usr/share/nginx/static:ro
@@ -150,6 +145,18 @@ services:
       web:
         condition: service_healthy
         restart: true
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-80}:443"
+      - "127.0.0.1:${S3_PORT:-8333}:8333"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - nginx
+      - s3
 
   otel-collector:
     image: otel/opentelemetry-collector:0.166.0
@@ -208,3 +215,4 @@ volumes:
   postgres-data:
   static:
   s3-data:
+  caddy-data:

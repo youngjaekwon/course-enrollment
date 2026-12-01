@@ -10,7 +10,7 @@
 | `make check` | 린트, 타입, 의존 방향, 테스트, Django 검사 전부. 작업을 끝내기 전에 반드시 통과 |
 | `make up` / `make down` | 개발 스택(compose + override) 실행·중지 |
 | `uv run python src/manage.py <cmd>` | Django 관리 명령 |
-| `docker compose -f compose.yml up` | 운영 형태(Nginx → Gunicorn, production 설정)로 실행 |
+| `docker compose -f compose.yml up` | 운영 형태(Caddy → Nginx → Gunicorn, production 설정)로 실행. 주소는 `https://127.0.0.1:<HTTP_PORT>/`, 개발 스택으로 돌아가기 전에 `docker compose -f compose.yml down` |
 
 - `.env`는 사용자가 `.env.example`을 복사해 채운다. 없으면 compose가 실행되지 않는다.
 - 의존성은 `uv add <pkg>` / `uv add --dev <pkg>`로 추가한다. `pyproject.toml`을 직접 고치지 않는다.
