@@ -22,6 +22,10 @@ LARGE_PAGE_SIZE = 40
 INTRODUCTORY = CourseLevel.INTRODUCTORY
 
 
+def related_url(slug: str) -> str:
+    return reverse("courses:api-related", kwargs={"slug": slug})
+
+
 def listed(client: Client, params: dict[str, Any]) -> list[str]:
     return [course["title"] for course in client.get(LIST_URL, params).json()["results"]]
 
@@ -427,3 +431,50 @@ def test_detail_of_unknown_slug_is_not_found(
     response = client.get(course_detail_url("없는-교육"))
 
     assert response.status_code == 404
+
+
+@pytest.mark.django_db
+def test_related_courses_are_open_courses_of_same_category_closing_soonest(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    today = timezone.localdate()
+    course = make_course("기준 교육")
+    for title, days_left in (
+        ("열흘", 10),
+        ("닷새 1", 5),
+        ("스무날", 20),
+        ("사흘", 3),
+        ("닷새 2", 5),
+    ):
+        make_course(title, recruitment_deadline=today + dt.timedelta(days=days_left))
+    make_course("어제 마감", recruitment_deadline=today - dt.timedelta(days=1))
+    make_course("숨긴 교육", is_active=False)
+    make_course("다른 분야", category="데이터")
+
+    response = client.get(related_url(course.slug))
+
+    assert [each["title"] for each in response.json()] == ["사흘", "닷새 1", "닷새 2", "열흘"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("category", ["프로그래밍", None])
+def test_related_courses_are_empty_without_other_courses_in_same_category(
+    client: Client, make_course: Callable[..., Course], category: str | None
+) -> None:
+    course = make_course("기준 교육", category=category)
+    make_course("다른 분야", category="데이터")
+    make_course("분류 전", category=None)
+
+    response = client.get(related_url(course.slug))
+
+    assert (response.status_code, response.json()) == (200, [])
+
+
+@pytest.mark.django_db
+def test_related_courses_of_hidden_or_unknown_course_are_not_found(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    hidden = make_course("숨긴 교육", is_active=False)
+
+    assert client.get(related_url(hidden.slug)).status_code == 404
+    assert client.get(related_url("없는-교육")).status_code == 404

@@ -9,6 +9,14 @@ from courses.serializers import (
     CourseSummarySerializer,
 )
 
+COURSE_SLUG = OpenApiParameter(
+    "slug",
+    str,
+    OpenApiParameter.PATH,
+    description="교육 제목에서 만든 slug입니다. 한글을 포함할 수 있습니다.",
+)
+COURSE_NOT_FOUND = OpenApiResponse(description="비공개이거나 없는 교육입니다.")
+
 course_list_schema = extend_schema(
     summary="공개 교육 목록",
     description=(
@@ -37,17 +45,20 @@ course_facets_schema = extend_schema(
 
 course_detail_schema = extend_schema(
     summary="교육 상세",
-    description="공개된 교육 하나와 커리큘럼을 순서대로 반환합니다.",
-    parameters=[
-        OpenApiParameter(
-            "slug",
-            str,
-            OpenApiParameter.PATH,
-            description="교육 제목에서 만든 slug입니다. 한글을 포함할 수 있습니다.",
-        ),
-    ],
-    responses={
-        200: CourseDetailSerializer,
-        404: OpenApiResponse(description="비공개이거나 없는 교육입니다."),
-    },
+    description=(
+        "공개된 교육 하나와 커리큘럼을 순서대로 반환합니다. 모집이 마감된 교육도 반환합니다."
+    ),
+    parameters=[COURSE_SLUG],
+    responses={200: CourseDetailSerializer, 404: COURSE_NOT_FOUND},
+)
+
+related_course_list_schema = extend_schema(
+    summary="같은 분야 교육",
+    description=(
+        "같은 분야의 공개되고 모집 중인 다른 교육을 마감이 가까운 순서로 최대 4개 반환합니다. "
+        "페이지를 나누지 않습니다. 같은 분야 교육이 없거나 분야가 정해지지 않은 교육이면 "
+        "빈 목록입니다."
+    ),
+    parameters=[COURSE_SLUG],
+    responses={200: CourseSummarySerializer(many=True), 404: COURSE_NOT_FOUND},
 )

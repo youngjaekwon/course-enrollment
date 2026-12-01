@@ -8,7 +8,12 @@ from rest_framework.views import APIView
 
 from common.pagination import PageSizeChoicesPagination
 from courses.models import Course
-from courses.schemas import course_detail_schema, course_facets_schema, course_list_schema
+from courses.schemas import (
+    course_detail_schema,
+    course_facets_schema,
+    course_list_schema,
+    related_course_list_schema,
+)
 from courses.serializers import (
     CourseDetailSerializer,
     CourseFacetsSerializer,
@@ -21,6 +26,9 @@ from courses.services import course_facets, first_course_page, get_active_course
 if TYPE_CHECKING:
     from django.db.models import QuerySet
     from rest_framework.request import Request
+
+
+RELATED_COURSE_LIMIT = 4
 
 
 class CoursePagination(PageSizeChoicesPagination):
@@ -82,3 +90,24 @@ class CourseDetailView(generics.RetrieveAPIView[Course]):
         course = get_active_course(self.kwargs["slug"])
         self.check_object_permissions(self.request, course)
         return course
+
+
+@related_course_list_schema
+class RelatedCourseListView(generics.ListAPIView[Course]):
+    serializer_class = CourseSummarySerializer
+    pagination_class = None
+
+    @override
+    def get_queryset(self) -> QuerySet[Course]:
+        course = get_active_course(self.kwargs["slug"])
+        if course.category_id is None:
+            return Course.objects.none()
+        return (
+            Course.objects.active()
+            .recruiting()
+            .filter(category=course.category_id)
+            .exclude(pk=course.pk)
+            .with_category()
+            .with_curriculum_count()
+            .order_by("recruitment_deadline", "id")[:RELATED_COURSE_LIMIT]
+        )

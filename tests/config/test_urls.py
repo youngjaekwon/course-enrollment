@@ -16,6 +16,7 @@ def test_api_schema_documents_course_endpoints(client: Client) -> None:
         "/api/courses/",
         "/api/course-facets/",
         "/api/courses/{slug}/",
+        "/api/courses/{slug}/related/",
     } <= set(response.json()["paths"])
 
 
