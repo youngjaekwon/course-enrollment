@@ -4,16 +4,20 @@ from typing import TYPE_CHECKING
 import pytest
 from django.urls import reverse
 from opentelemetry import trace
-from opentelemetry.sdk.metrics.export import Histogram
+from opentelemetry.instrumentation.celery import CeleryInstrumentor
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import Histogram, HistogramDataPoint, InMemoryMetricReader
 from opentelemetry.sdk.trace import TracerProvider
 from structlog import get_logger
 from structlog.testing import capture_logs
 
-from config.telemetry import add_trace_ids, redact_logged_urls
+from config.telemetry import TASK_RUNTIME_VIEW, add_trace_ids, redact_logged_urls
+from notifications.tasks import resend_unsent_confirmation_mails
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from django.test import Client
-    from opentelemetry.sdk.metrics.export import InMemoryMetricReader
     from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 SEARCH_TERM = "9876-5432"
@@ -35,6 +39,27 @@ def request_counts_by_metric_target(metric_reader: InMemoryMetricReader) -> Coun
                     for point in metric.data.data_points:
                         counts[(point.attributes or {}).get("http.target")] += point.count
     return counts
+
+
+def task_runtime_points(metric_reader: InMemoryMetricReader) -> list[HistogramDataPoint]:
+    data = metric_reader.get_metrics_data()
+    return [
+        point
+        for resource_metrics in (data.resource_metrics if data else [])
+        for scope_metrics in resource_metrics.scope_metrics
+        for metric in scope_metrics.metrics
+        if metric.name == "flower.task.runtime.seconds" and isinstance(metric.data, Histogram)
+        for point in metric.data.data_points
+    ]
+
+
+@pytest.fixture
+def task_metric_reader() -> Iterator[InMemoryMetricReader]:
+    reader = InMemoryMetricReader()
+    meter_provider = MeterProvider(metric_readers=[reader], views=[TASK_RUNTIME_VIEW])
+    CeleryInstrumentor().instrument(meter_provider=meter_provider)
+    yield reader
+    CeleryInstrumentor().uninstrument()
 
 
 def test_logs_inside_a_span_carry_its_trace_and_span_ids() -> None:
@@ -115,3 +140,14 @@ def test_request_metric_is_labeled_with_route_instead_of_address(
     client.get(url, RAW_URI=url)
 
     assert request_counts_by_metric_target(metric_reader) - before == Counter({target: 1})
+
+
+@pytest.mark.django_db
+def test_fast_task_runtime_is_counted_in_a_bucket_below_one_second(
+    task_metric_reader: InMemoryMetricReader,
+) -> None:
+    resend_unsent_confirmation_mails.delay()
+
+    [point] = task_runtime_points(task_metric_reader)
+    filled_bucket = next(index for index, count in enumerate(point.bucket_counts) if count)
+    assert point.explicit_bounds[filled_bucket] < 1
