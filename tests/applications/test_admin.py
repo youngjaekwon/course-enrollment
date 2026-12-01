@@ -107,6 +107,19 @@ def test_change_form_saves_status_and_memo_but_keeps_applicant_input(
         "홍길동",
         "010-1234-5678",
     )
+    assert application.admin_memo_updated_at is not None
+
+
+@pytest.mark.django_db
+def test_change_form_without_memo_change_keeps_memo_time_empty(
+    admin_client: Client, application: Application
+) -> None:
+    change_url = reverse("admin:applications_application_change", args=[application.pk])
+
+    admin_client.post(change_url, {"status": "COMPLETED", "admin_memo": ""})
+
+    application.refresh_from_db()
+    assert (application.status, application.admin_memo_updated_at) == ("COMPLETED", None)
 
 
 @pytest.mark.django_db

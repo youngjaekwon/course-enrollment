@@ -1,12 +1,12 @@
 import re
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, Any, override
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from opentelemetry import metrics
 from rest_framework import serializers
 
-from applications.models import Application, ApplicationStatus
+from applications.models import Application, ApplicationQuerySet, ApplicationStatus
 from courses.models import Course
 
 if TYPE_CHECKING:
@@ -14,6 +14,8 @@ if TYPE_CHECKING:
 
 DUPLICATE_APPLICATION_MESSAGE = "이 교육에 이미 신청한 이메일입니다."
 INVALID_PHONE_MESSAGE = "전화번호는 010-1234-5678 형식이어야 합니다."
+APPLICATION_NOT_FOUND_MESSAGE = "없는 신청입니다."
+BULK_APPLICATION_LIMIT = 100
 PHONE_PATTERN = re.compile(r"(01[016789]|02|0[3-6][1-5]|070)-?([0-9]{3,4})-?([0-9]{4})")
 
 applications_created = metrics.get_meter(__name__).create_counter(
@@ -113,6 +115,10 @@ class AdminApplicationSerializer(serializers.ModelSerializer[Application]):
             "contact_date",
             "status",
             "admin_memo",
+            "admin_memo_updated_at",
+            "agreed_at",
+            "confirmation_sent_at",
+            "reminder_sent_at",
             "created_at",
         )
         read_only_fields = (
@@ -123,11 +129,56 @@ class AdminApplicationSerializer(serializers.ModelSerializer[Application]):
             "address",
             "address_detail",
             "contact_date",
+            "admin_memo_updated_at",
+            "agreed_at",
+            "confirmation_sent_at",
+            "reminder_sent_at",
         )
 
+    @override
+    def update(self, instance: Application, validated_data: dict[str, Any]) -> Application:
+        if validated_data.get("admin_memo", instance.admin_memo) != instance.admin_memo:
+            validated_data["admin_memo_updated_at"] = timezone.now()
+        return super().update(instance, validated_data)
 
-class AdminApplicationFilterSerializer(serializers.Serializer[None]):
-    status = serializers.ChoiceField(choices=ApplicationStatus.choices, required=False)
+
+class AdminApplicationSelectionSerializer(serializers.Serializer[None]):
+    public_ids = serializers.ListField(
+        child=serializers.UUIDField(),
+        allow_empty=False,
+        max_length=BULK_APPLICATION_LIMIT,
+        help_text=f"고른 신청의 public_id입니다. 한 번에 {BULK_APPLICATION_LIMIT}개까지 보냅니다.",
+    )
+
+    def delete_selected(self) -> None:
+        with transaction.atomic():
+            self.lock_selected().delete()
+
+    def lock_selected(self) -> ApplicationQuerySet:
+        public_ids = self.validated_data["public_ids"]
+        selected = Application.objects.select_for_update().filter(public_id__in=public_ids)
+        found = set(selected.values_list("public_id", flat=True))
+        missing = {
+            index: [APPLICATION_NOT_FOUND_MESSAGE]
+            for index, public_id in enumerate(public_ids)
+            if public_id not in found
+        }
+        if missing:
+            raise serializers.ValidationError({"public_ids": missing})
+        return selected
+
+
+class AdminApplicationBulkStatusSerializer(AdminApplicationSelectionSerializer):
+    status = serializers.ChoiceField(choices=ApplicationStatus.choices)
+
+    def change_status(self) -> None:
+        with transaction.atomic():
+            self.lock_selected().update(
+                status=self.validated_data["status"], updated_at=timezone.now()
+            )
+
+
+class AdminApplicationCountFilterSerializer(serializers.Serializer[None]):
     course = serializers.SlugRelatedField(
         slug_field="slug", queryset=Course.objects.all(), required=False
     )
@@ -151,3 +202,7 @@ class AdminApplicationFilterSerializer(serializers.Serializer[None]):
         required=False,
         help_text="연락 가능 날짜가 이 날짜 이전인 신청입니다. 이 날짜를 포함합니다.",
     )
+
+
+class AdminApplicationFilterSerializer(AdminApplicationCountFilterSerializer):
+    status = serializers.ChoiceField(choices=ApplicationStatus.choices, required=False)
