@@ -424,21 +424,30 @@ async function deleteApplication(item) {
   setBusy(button, true);
   try {
     await request(detailUrl(item), { method: "DELETE" });
+    const rows = rowItems();
+    const neighbour = rows[rows.indexOf(item) + 1] ?? rows[rows.indexOf(item) - 1];
     item.remove();
     showToast(`${item.dataset.name}님의 신청을 삭제했습니다.`);
-    afterRowsRemoved();
+    if (neighbour) {
+      focusRow(neighbour);
+      updateSelection();
+      refreshCounts();
+    } else {
+      reloadRows();
+    }
   } catch {
     setBusy(button, false);
   }
 }
 
-function afterRowsRemoved() {
-  if (rowItems().length) {
-    updateSelection();
-    refreshCounts();
-    return;
-  }
-  load(readQuery());
+function focusRow(item) {
+  const target = item?.querySelector("[data-row-toggle]") ?? emptyState.querySelector("button:not([hidden])");
+  target?.focus();
+}
+
+async function reloadRows() {
+  await load(readQuery());
+  focusRow(rowItems()[0]);
 }
 
 function selectedItems() {
@@ -466,7 +475,7 @@ async function bulkChangeStatus(button) {
       body: { public_ids: items.map((item) => item.dataset.publicId), status: target.value },
     });
     showToast(`${items.length}건을 ${target.selectedOptions[0].textContent} 바꿨습니다.`);
-    load(readQuery());
+    reloadRows();
   } catch (error) {
     if (error.kind === "invalid") {
       showToast("상태를 바꾸지 못했습니다. 목록을 새로 고친 뒤 다시 시도해 주세요.", { kind: "error" });
@@ -485,7 +494,7 @@ async function bulkDelete(button) {
       body: { public_ids: items.map((item) => item.dataset.publicId) },
     });
     showToast(`${items.length}건을 삭제했습니다.`);
-    load(readQuery());
+    reloadRows();
   } catch (error) {
     if (error.kind === "invalid") {
       showToast("삭제하지 못했습니다. 목록을 새로 고친 뒤 다시 시도해 주세요.", { kind: "error" });

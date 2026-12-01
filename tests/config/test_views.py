@@ -52,7 +52,10 @@ def test_pagination_marks_current_page_and_keeps_other_query(
         '<span class="pagination__page" aria-current="page" data-slot="number">1</span>', html
     )
     assert re.search(r'pagination__step--previous"\s+aria-disabled="true"', html)
-    assert re.search(r'href="\?category=data&amp;page=2"\s+aria-label="2페이지"', html)
+    assertInHTML(
+        '<a class="pagination__page" href="?category=data&amp;page=2" data-slot="number">2</a>',
+        html,
+    )
 
 
 def test_toast_link_opening_new_tab_is_labeled(client: Client, settings: Settings) -> None:

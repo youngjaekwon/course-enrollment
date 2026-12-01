@@ -302,7 +302,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  color: var(--color-subtle);
+  color: var(--color-muted);
 }
 
 .application-list__memo-saved {
@@ -639,7 +639,7 @@
   }
 
   .application-filter__note {
-    color: var(--color-subtle);
+    color: var(--color-muted);
     font: var(--text-caption);
   }
 
@@ -698,7 +698,7 @@
   .application-list__selection-empty {
     border: 1px solid var(--color-border);
     background: var(--color-surface-subtle);
-    color: var(--color-subtle);
+    color: var(--color-muted);
   }
 
   .application-list__selection-empty .application-list__divider {

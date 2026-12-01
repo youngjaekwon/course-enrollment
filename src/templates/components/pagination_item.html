@@ -1,8 +1,5 @@
 {% if kind == "page" %}
-    <a class="pagination__page"
-       href="{{ href }}"
-       aria-label="{{ number }}페이지"
-       data-slot="number">{{ number }}</a>
+    <a class="pagination__page" href="{{ href }}" data-slot="number">{{ number }}</a>
 {% elif kind == "current" %}
     <span class="pagination__page" aria-current="page" data-slot="number">{{ number }}</span>
 {% elif kind == "ellipsis" %}

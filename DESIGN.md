@@ -619,7 +619,7 @@ components:
     padding: 12px
   selection-bar-empty:
     backgroundColor: "{colors.surface-subtle}"
-    textColor: "{colors.subtle}"
+    textColor: "{colors.muted}"
     typography: "{typography.body-md}"
     height: 44px
     padding: 12px
@@ -744,7 +744,7 @@ components:
   - `{colors.surface-warm}` 바탕의 `{colors.primary}` 글자: 4.6:1
   - `{colors.accent}`: 5.3:1
   - `{colors.link}`: 4.9:1
-  - `{colors.subtle}`: 4.5:1
+  - `{colors.subtle}`: 흰 바탕에서 4.5:1. 회색 바탕(`{colors.surface-muted}`, `{colors.surface-subtle}`) 위에서는 4.5:1보다 낮으므로, 그 위의 글자는 `{colors.muted}`로 씁니다.
 - 입력칸 테두리와 포커스 표시선은 바탕과 3:1 이상입니다(`{colors.border-input}` 3.4:1).
 - `{colors.border-box}`와 `{colors.border-control}`은 3:1보다 옅습니다. 그래서 글자가 있어 테두리 없이도 알아볼 수 있는 버튼, 칩, 태그에만 씁니다.
 
@@ -1034,7 +1034,7 @@ components:
 ### Pagination
 
 - "이전", 번호, "다음"으로 이루어집니다. "이전"과 "다음"은 1px `{colors.border-box}` 테두리 상자이고 좌우 여백은 10px입니다.
-- 현재 페이지는 `pagination-current` 굵은 글자이고 `aria-current="page"`를 붙입니다. 번호 링크에는 `aria-label="3페이지"`를 붙입니다.
+- 현재 페이지는 `pagination-current` 굵은 글자이고 `aria-current="page"`를 붙입니다. 번호 링크의 이름은 보이는 숫자 그대로 두고, `aria-label`로 바꾸지 않습니다. 음성으로 보이는 글자를 말해 누를 수 있어야 하기 때문입니다.
 - 갈 곳이 없는 "이전", "다음"은 `{colors.subtle}` 글자와 `aria-disabled="true"`입니다.
 - 모바일 목록은 "더 보기" 버튼입니다. 불러오는 동안 버튼에 스피너를 보여 주고, 마지막 페이지면 버튼을 숨깁니다.
 
@@ -1068,6 +1068,8 @@ components:
 - Don't: 분홍과 파랑 말고 다른 강조색을 더하지 않습니다. 상태를 색으로 구분하지 않습니다.
 - Don't: `alert`, `confirm`, `prompt`를 쓰지 않습니다. 화면 흐름을 끊고, 화면 낭독기와 모바일에서 다루기 어렵습니다.
 - Don't: 포커스 표시를 없애지 않습니다. 키보드 사용자가 위치를 잃습니다.
+- Don't: 포커스가 있던 요소를 지우거나 숨긴 채 두지 않습니다. 행을 지우면 옆 행으로, 목록을 다시 불러오면 첫 행으로 포커스를 옮깁니다. 화면 가장자리에 붙은 버튼은 포커스 표시선을 안쪽으로 그려 잘리지 않게 합니다.
+- Don't: 같은 글자의 링크를 목록에 여럿 두고 구분 없이 두지 않습니다. "자세히 보기"처럼 반복되는 링크는 보이는 글자 뒤에 무엇에 대한 링크인지 `visually-hidden` 글자로 붙입니다.
 - Don't: 색만으로 상태나 오류를 나타내지 않습니다. 글자나 아이콘을 함께 씁니다.
 - Don't: 모바일에서 13px보다 작은 글자, 44px보다 작은 터치 영역, 16px보다 작은 입력 글자를 쓰지 않습니다. 데스크톱에서는 11px보다 작은 글자를 쓰지 않습니다.
 - Don't: 상자와 카드에 그림자, 그라데이션, 반투명 유리 효과를 쓰지 않습니다.
