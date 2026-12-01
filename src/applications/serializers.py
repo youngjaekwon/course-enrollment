@@ -11,6 +11,7 @@ from applications.models import (
     ApplicationStatus,
     change_status,
     hyphenated_phone,
+    save_edits,
     search_condition,
 )
 from common.serializers import QueryFilterSerializer
@@ -139,7 +140,9 @@ class AdminApplicationSerializer(serializers.ModelSerializer[Application]):
             "admin_memo_updated_at",
             "agreed_at",
             "confirmation_sent_at",
+            "confirmation_failed_at",
             "reminder_sent_at",
+            "reminder_failed_at",
             "created_at",
         )
         read_only_fields = (
@@ -153,14 +156,18 @@ class AdminApplicationSerializer(serializers.ModelSerializer[Application]):
             "admin_memo_updated_at",
             "agreed_at",
             "confirmation_sent_at",
+            "confirmation_failed_at",
             "reminder_sent_at",
+            "reminder_failed_at",
         )
 
     @override
     def update(self, instance: Application, validated_data: dict[str, Any]) -> Application:
-        if validated_data.get("admin_memo", instance.admin_memo) != instance.admin_memo:
-            validated_data["admin_memo_updated_at"] = timezone.now()
-        return super().update(instance, validated_data)
+        before = {field: getattr(instance, field) for field in validated_data}
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        save_edits(instance, before)
+        return instance
 
 
 class AdminApplicationSelectionSerializer(serializers.Serializer[None]):

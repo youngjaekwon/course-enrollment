@@ -47,11 +47,14 @@ def send_mail_once(
     applications: QuerySet[Application],
     *,
     sent_at_field: str,
+    failed_at_field: str,
     subject_template: str,
     template_name: str,
 ) -> None:
     claimed_at = timezone.now()
-    unsent = applications.filter(**{f"{sent_at_field}__isnull": True})
+    unsent = applications.filter(
+        **{f"{sent_at_field}__isnull": True, f"{failed_at_field}__isnull": True}
+    )
     if not unsent.update(**{sent_at_field: claimed_at}):
         return
     logger.info("mail_claimed")
@@ -72,8 +75,10 @@ def send_mail_once(
             recipient=recipient.email,
         )
     except Exception as error:
-        if not isinstance(error, MailRejectedError):
-            applications.filter(**{sent_at_field: claimed_at}).update(**{sent_at_field: None})
+        released: dict[str, object] = {sent_at_field: None}
+        if isinstance(error, MailRejectedError):
+            released[failed_at_field] = timezone.now()
+        applications.filter(**{sent_at_field: claimed_at}).update(**released)
         logger.exception("mail_send_failed")
         mail_deliveries.add(1, {"outcome": "failed"})
         raise

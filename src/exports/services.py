@@ -99,8 +99,17 @@ def spreadsheet_not_editable(error: Exception) -> bool:
 def temporarily_unavailable(error: Exception) -> bool:
     if isinstance(error, APIError):
         status = error.response.status_code
-        return status == HTTPStatus.TOO_MANY_REQUESTS or status >= HTTPStatus.INTERNAL_SERVER_ERROR
+        return (
+            status == HTTPStatus.TOO_MANY_REQUESTS
+            or status >= HTTPStatus.INTERNAL_SERVER_ERROR
+            or worksheet_title_taken(error)
+        )
     return isinstance(error, (OSError, TransportError))
+
+
+def worksheet_title_taken(error: APIError) -> bool:
+    bad_request = error.response.status_code == HTTPStatus.BAD_REQUEST
+    return bad_request and "already exists" in error.error["message"]
 
 
 def application_row(application: Application) -> list[str]:

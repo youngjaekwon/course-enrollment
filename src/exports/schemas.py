@@ -55,6 +55,7 @@ sheets_export_detail_schema = extend_schema(
     summary="Google Sheets 내보내기 결과(관리자)",
     description=(
         "staff만 씁니다. `status`가 `QUEUED`면 아직 쓰는 중이거나 다시 시도하는 중입니다. "
+        "30분이 지나도 끝나지 않으면 `FAILED`로 바뀝니다. "
         "`SUCCEEDED`면 `worksheet_url`에 시트 링크가, `FAILED`면 `error`에 고칠 방법이나 "
         "다시 시도할지가 있습니다."
     ),

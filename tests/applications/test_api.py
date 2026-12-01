@@ -430,7 +430,9 @@ def test_staff_sees_application_with_course_and_memo(
             "admin_memo_updated_at": None,
             "agreed_at": ANY,
             "confirmation_sent_at": None,
+            "confirmation_failed_at": None,
             "reminder_sent_at": None,
+            "reminder_failed_at": None,
             "created_at": ANY,
         }
     ]
@@ -641,6 +643,25 @@ def test_only_memo_change_records_memo_time(staff_client: Client, application: A
     memo_time = dt.datetime.fromisoformat(memo_changed.json()["admin_memo_updated_at"])
     assert before_memo <= memo_time <= timezone.now()
     assert same_memo.json()["admin_memo_updated_at"] == memo_changed.json()["admin_memo_updated_at"]
+
+
+@pytest.mark.django_db
+def test_memo_save_keeps_mail_claim_and_status_written_while_saving(
+    staff_client: Client, application: Application, write_before_save: Callable[..., None]
+) -> None:
+    claimed_at = timezone.now()
+    write_before_save(application, reminder_sent_at=claimed_at, status="CANCELED")
+
+    staff_client.patch(
+        admin_detail_url(application), {"admin_memo": "통화 완료"}, content_type=JSON
+    )
+
+    application.refresh_from_db()
+    assert (application.admin_memo, application.status, application.reminder_sent_at) == (
+        "통화 완료",
+        "CANCELED",
+        claimed_at,
+    )
 
 
 @pytest.mark.django_db

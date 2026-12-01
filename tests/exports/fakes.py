@@ -1,9 +1,26 @@
+from http import HTTPStatus
+from unittest.mock import Mock
+
+from gspread.exceptions import APIError
+
 SPREADSHEET_ID = "spreadsheet-id"
 
 
 def raise_next(errors: list[Exception]) -> None:
     if errors:
         raise errors.pop(0)
+
+
+def title_taken_error(title: str) -> APIError:
+    message = (
+        f'Invalid requests[0].addSheet: A sheet with the name "{title}" already exists. '
+        "Please enter another name."
+    )
+    response = Mock(status_code=HTTPStatus.BAD_REQUEST)
+    response.json.return_value = {
+        "error": {"code": HTTPStatus.BAD_REQUEST, "message": message, "status": "INVALID_ARGUMENT"}
+    }
+    return APIError(response)
 
 
 class FakeWorksheet:
@@ -34,6 +51,8 @@ class FakeSpreadsheet:
 
     def add_worksheet(self, title: str, rows: int, cols: int) -> FakeWorksheet:
         raise_next(self.add_errors)
+        if any(worksheet.title == title for worksheet in self.worksheets):
+            raise title_taken_error(title)
         worksheet = FakeWorksheet(title, rows, cols, self.write_errors)
         self.worksheets.append(worksheet)
         return worksheet

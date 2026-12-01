@@ -160,8 +160,10 @@ def test_resend_scan_does_not_requeue_permanently_refused_recipient(
         created_at=timezone.now() - dt.timedelta(minutes=31)
     )
 
-    resend_unsent_confirmation_mails.delay()
+    with capture_logs() as logs:
+        resend_unsent_confirmation_mails.delay()
 
+    assert [log for log in logs if log["event"] == "confirmation_mail_requeued"] == []
     assert len(refused) == 1
 
 
@@ -223,6 +225,22 @@ def test_reminder_scan_running_twice_sends_one_mail(
     send_due_reminder_mails.delay()
 
     assert len(mailoutbox) == 1
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("seoul_8am")
+def test_reminder_scan_does_not_retry_permanently_refused_recipient(
+    course: Course,
+    make_application: Callable[..., Application],
+    start_refusing_mail_server: Callable[[int], list[str]],
+) -> None:
+    make_application(course, "hong@example.com", contact_date=CONTACT_DAY_IN_SEOUL)
+    refused = start_refusing_mail_server(550)
+
+    send_due_reminder_mails.delay()
+    send_due_reminder_mails.delay()
+
+    assert len(refused) == 1
 
 
 @pytest.mark.django_db

@@ -1,9 +1,11 @@
+import datetime as dt
 from typing import TYPE_CHECKING
 
 import pytest
 from django.contrib.admin.models import DELETION, LogEntry
 from django.contrib.auth.models import Permission
 from django.urls import reverse
+from django.utils import timezone
 
 from applications.models import Application, ApplicationStatus
 
@@ -125,6 +127,39 @@ def test_change_form_without_memo_change_keeps_memo_time_empty(
 
     application.refresh_from_db()
     assert (application.status, application.admin_memo_updated_at) == ("COMPLETED", None)
+
+
+@pytest.mark.django_db
+def test_change_form_with_browser_line_endings_keeps_memo_time(
+    admin_client: Client, course: Course, make_application: ApplicationFactory
+) -> None:
+    saved_at = timezone.now() - dt.timedelta(days=1)
+    application = make_application(
+        course,
+        "hong@example.com",
+        admin_memo="오전 부재\n오후 통화",
+        admin_memo_updated_at=saved_at,
+    )
+    change_url = reverse("admin:applications_application_change", args=[application.pk])
+
+    admin_client.post(change_url, {"status": "COMPLETED", "admin_memo": "오전 부재\r\n오후 통화"})
+
+    application.refresh_from_db()
+    assert (application.status, application.admin_memo_updated_at) == ("COMPLETED", saved_at)
+
+
+@pytest.mark.django_db
+def test_change_form_keeps_mail_claim_written_while_saving(
+    admin_client: Client, application: Application, write_before_save: Callable[..., None]
+) -> None:
+    claimed_at = timezone.now()
+    write_before_save(application, reminder_sent_at=claimed_at)
+    change_url = reverse("admin:applications_application_change", args=[application.pk])
+
+    admin_client.post(change_url, {"status": "RECEIVED", "admin_memo": "통화 완료"})
+
+    application.refresh_from_db()
+    assert (application.admin_memo, application.reminder_sent_at) == ("통화 완료", claimed_at)
 
 
 @pytest.mark.django_db

@@ -21,6 +21,7 @@ def send_confirmation_mail(application_id: int) -> None:
         send_mail_once(
             Application.objects.confirmation_recipients().filter(pk=application_id),
             sent_at_field="confirmation_sent_at",
+            failed_at_field="confirmation_failed_at",
             subject_template="[{course}] 신청이 접수되었습니다",
             template_name="notifications/confirmation_mail",
         )
@@ -32,6 +33,7 @@ def send_reminder_mail(application_id: int) -> None:
         send_mail_once(
             Application.objects.reminder_recipients().filter(pk=application_id),
             sent_at_field="reminder_sent_at",
+            failed_at_field="reminder_failed_at",
             subject_template="[{course}] 오늘 담당자가 연락드립니다",
             template_name="notifications/reminder_mail",
         )
@@ -44,6 +46,7 @@ def resend_unsent_confirmation_mails() -> None:
         Application.objects.confirmation_recipients()
         .filter(
             confirmation_sent_at__isnull=True,
+            confirmation_failed_at__isnull=True,
             created_at__range=(now - GIVE_UP_AFTER, now - RESEND_AFTER),
         )
         .values_list("pk", flat=True)
@@ -57,7 +60,11 @@ def resend_unsent_confirmation_mails() -> None:
 def send_due_reminder_mails() -> None:
     due_ids = (
         Application.objects.reminder_recipients()
-        .filter(contact_date=timezone.localdate(), reminder_sent_at__isnull=True)
+        .filter(
+            contact_date=timezone.localdate(),
+            reminder_sent_at__isnull=True,
+            reminder_failed_at__isnull=True,
+        )
         .values_list("pk", flat=True)
     )
     for application_id in due_ids:

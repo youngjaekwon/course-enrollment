@@ -1,9 +1,14 @@
 from typing import TYPE_CHECKING, Any, override
 
 from django.contrib import admin
-from django.utils import timezone
 
-from applications.models import Application, ApplicationStatus, change_status, search_condition
+from applications.models import (
+    Application,
+    ApplicationStatus,
+    change_status,
+    save_edits,
+    search_condition,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -33,7 +38,13 @@ def change_status_action(status: ApplicationStatus) -> StatusAction:
 @admin.register(Application)
 class ApplicationAdmin(admin.ModelAdmin[Application]):
     list_display = ("course", "name", "email", "contact_date", "status", "created_at")
-    list_filter = ("status", "course", "contact_date")
+    list_filter = (
+        "status",
+        "course",
+        "contact_date",
+        "confirmation_failed_at",
+        "reminder_failed_at",
+    )
     search_fields = ("name", "email", "phone")
     actions = tuple(change_status_action(status) for status in ApplicationStatus)
     readonly_fields = (
@@ -49,7 +60,9 @@ class ApplicationAdmin(admin.ModelAdmin[Application]):
         "admin_memo_updated_at",
         "agreed_at",
         "confirmation_sent_at",
+        "confirmation_failed_at",
         "reminder_sent_at",
+        "reminder_failed_at",
         "created_at",
         "updated_at",
     )
@@ -57,9 +70,7 @@ class ApplicationAdmin(admin.ModelAdmin[Application]):
 
     @override
     def save_model(self, request: HttpRequest, obj: Application, form: Any, change: bool) -> None:
-        if "admin_memo" in form.changed_data:
-            obj.admin_memo_updated_at = timezone.now()
-        super().save_model(request, obj, form, change)
+        save_edits(obj, form.initial)
 
     @override
     def has_add_permission(self, request: HttpRequest) -> bool:

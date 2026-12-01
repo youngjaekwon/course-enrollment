@@ -1,6 +1,6 @@
 # 0023. Google Sheets 내보내기를 작업 큐로: 내보내기 기록과 일시 오류 재시도
 
-- 상태: 승인
+- 상태: 승인, 같은 초에 겹친 탭 이름과 끝나지 않는 `QUEUED` 기록은 대체됨 ([0045](0045-changed-columns-and-unfinished-exports.md))
 - 날짜: 2026-11-30
 
 ## 맥락
