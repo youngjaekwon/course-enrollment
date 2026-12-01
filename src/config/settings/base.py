@@ -7,7 +7,7 @@ import structlog
 from redis.backoff import ExponentialBackoff
 from redis.retry import Retry
 
-from config.telemetry import add_trace_ids
+from config.telemetry import add_trace_ids, redact_logged_urls
 
 django_stubs_ext.monkeypatch()
 
@@ -139,6 +139,11 @@ SPECTACULAR_SETTINGS = {
 EMAIL_HOST = env.str("EMAIL_HOST", default="localhost")
 EMAIL_PORT = env.int("EMAIL_PORT", default=25)
 EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = "아카데미 <no-reply@academy.example>"
+
+SITE_URL = env.str("SITE_URL", default="http://localhost:8000")
+CONTACT_EMAIL = "help@academy.example"
+CONTACT_PHONE = "02-0000-0000"
 
 CELERY_BROKER_URL = f"redis://:{quote(redis_password, safe='')}@{redis_host}:{redis_port}/1"
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
@@ -153,6 +158,7 @@ GOOGLE_SHEETS_SPREADSHEET_ID = env.str("GOOGLE_SHEETS_SPREADSHEET_ID", default="
 shared_log_processors: list[structlog.typing.Processor] = [
     structlog.contextvars.merge_contextvars,
     add_trace_ids,
+    redact_logged_urls,
     structlog.stdlib.add_logger_name,
     structlog.stdlib.add_log_level,
     structlog.processors.TimeStamper(fmt="iso"),

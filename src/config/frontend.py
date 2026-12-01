@@ -3,15 +3,19 @@ from typing import TYPE_CHECKING
 from django.conf import settings
 from django.contrib.staticfiles.storage import ManifestFilesMixin, staticfiles_storage
 from django.template import Library
+from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
 if TYPE_CHECKING:
+    import datetime as dt
+
     from django.core.paginator import Page
     from django.utils.safestring import SafeString
 
 register = Library()
 
 SHARED_MODULE_DIR = "js/"
+WEEKDAYS = "월화수목금토일"
 
 
 @register.simple_tag
@@ -37,3 +41,14 @@ def importmap() -> SafeString | str:
 @register.filter
 def elided_pages(page: Page[object]) -> list[int | str]:
     return list(page.paginator.get_elided_page_range(page.number))
+
+
+@register.filter
+def korean_date(value: dt.date) -> str:
+    return f"{value.year}년 {value.month}월 {value.day}일({WEEKDAYS[value.weekday()]})"
+
+
+@register.filter
+def korean_datetime(value: dt.datetime) -> str:
+    local = timezone.localtime(value)
+    return f"{korean_date(local)} {local:%H:%M}"

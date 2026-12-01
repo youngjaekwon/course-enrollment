@@ -27,6 +27,7 @@ x-django: &django
     GOOGLE_SHEETS_SPREADSHEET_ID: ${GOOGLE_SHEETS_SPREADSHEET_ID:-}
     EMAIL_HOST: mailpit
     EMAIL_PORT: "1025"
+    SITE_URL: http://localhost:${HTTP_PORT:-80}
     OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
     OTEL_LOGS_EXPORTER: none

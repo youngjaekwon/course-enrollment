@@ -1,3 +1,4 @@
+import datetime as dt
 import re
 from typing import TYPE_CHECKING
 
@@ -30,3 +31,13 @@ def test_importmap_points_shared_modules_to_hashed_files(
     assert re.search(r'"/static/js/api\.js":"/static/js/api\.[0-9a-f]{12}\.js"', rendered)
     assert "catalog/" not in rendered
     assert "admin/" not in rendered
+
+
+def test_korean_datetime_shows_seoul_date_with_weekday() -> None:
+    utc_late_night = dt.datetime(2026, 11, 30, 23, 5, tzinfo=dt.UTC)
+
+    rendered = Template("{% load frontend %}{{ value|korean_datetime }}").render(
+        Context({"value": utc_late_night})
+    )
+
+    assert rendered == "2026년 12월 1일(화) 08:05"
