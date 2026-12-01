@@ -47,7 +47,7 @@ class NewestFirstTiebreakOrderingFilter(OrderingFilter):
 class AdminApplicationQueryView(AdminAPIView[Application]):
     serializer_class = AdminApplicationSerializer
     filter_backends = (SearchFilter, NewestFirstTiebreakOrderingFilter)
-    search_fields = ("name", "email")
+    search_fields = ("name", "email", "phone")
     ordering_fields = ("created_at", "contact_date", "name")
     filter_serializer_class = AdminApplicationFilterSerializer
 

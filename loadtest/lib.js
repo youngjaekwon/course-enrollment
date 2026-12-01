@@ -16,6 +16,7 @@ export function postApplication(slug, email) {
   const payload = {
     course: slug,
     name: '부하테스트',
+    phone: '010-1234-5678',
     email,
     postal_code: '06236',
     address: '서울특별시 강남구 테헤란로 152',

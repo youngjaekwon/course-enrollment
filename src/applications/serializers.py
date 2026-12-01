@@ -1,3 +1,4 @@
+import re
 from typing import TYPE_CHECKING, override
 
 from django.db import IntegrityError, transaction
@@ -12,6 +13,8 @@ if TYPE_CHECKING:
     import datetime as dt
 
 DUPLICATE_APPLICATION_MESSAGE = "이 교육에 이미 신청한 이메일입니다."
+INVALID_PHONE_MESSAGE = "전화번호는 010-1234-5678 형식이어야 합니다."
+PHONE_PATTERN = re.compile(r"(01[016789]|02|0[3-6][1-5]|070)-?([0-9]{3,4})-?([0-9]{4})")
 
 applications_created = metrics.get_meter(__name__).create_counter(
     "applications.created", unit="{application}"
@@ -23,6 +26,9 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
         slug_field="slug",
         queryset=Course.objects.active(),
         error_messages={"does_not_exist": "신청할 수 없는 교육입니다."},
+    )
+    phone = serializers.CharField(
+        help_text="하이픈은 넣지 않아도 됩니다. 010-1234-5678처럼 하이픈을 넣어 저장합니다."
     )
     postal_code = serializers.RegexField(
         r"^[0-9]{5}$", error_messages={"invalid": "우편번호는 숫자 5자리여야 합니다."}
@@ -40,6 +46,7 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
             "public_id",
             "course",
             "name",
+            "phone",
             "email",
             "postal_code",
             "address",
@@ -53,6 +60,12 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
 
     def validate_email(self, email: str) -> str:
         return email.lower()
+
+    def validate_phone(self, phone: str) -> str:
+        match = PHONE_PATTERN.fullmatch(phone)
+        if match is None:
+            raise serializers.ValidationError(INVALID_PHONE_MESSAGE)
+        return "-".join(match.groups())
 
     def validate_contact_date(self, contact_date: dt.date) -> dt.date:
         if contact_date < timezone.localdate():
@@ -92,6 +105,7 @@ class AdminApplicationSerializer(serializers.ModelSerializer[Application]):
             "course",
             "course_title",
             "name",
+            "phone",
             "email",
             "postal_code",
             "address",
@@ -103,6 +117,7 @@ class AdminApplicationSerializer(serializers.ModelSerializer[Application]):
         )
         read_only_fields = (
             "name",
+            "phone",
             "email",
             "postal_code",
             "address",

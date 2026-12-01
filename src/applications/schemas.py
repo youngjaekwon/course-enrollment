@@ -32,7 +32,7 @@ admin_application_list_schema = extend_schema(
     summary="신청 목록(관리자)",
     description=(
         "staff만 씁니다. 상태·교육·접수일·연락 가능 날짜로 거르고, "
-        "`search`로 이름·이메일을 찾습니다. 기본 정렬은 최근 접수 순이고 "
+        "`search`로 이름·이메일·전화번호를 찾습니다. 기본 정렬은 최근 접수 순이고 "
         "`ordering`으로 바꿉니다. 한 페이지에 20개씩 반환합니다."
     ),
     parameters=[AdminApplicationFilterSerializer],

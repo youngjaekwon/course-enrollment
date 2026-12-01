@@ -54,6 +54,7 @@ def filterable_applications(
         course,
         "chulsoo@example.com",
         name="김철수",
+        phone="010-2222-3333",
         status="RECEIVED",
         contact_date=dt.date(2026, 12, 1),
     )
@@ -138,6 +139,74 @@ def test_postal_code_must_be_five_digits(
     assert response.status_code == 400
     assert response.json() == {"postal_code": ["우편번호는 숫자 5자리여야 합니다."]}
     assert not Application.objects.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("phone", "saved"),
+    [
+        ("01012345678", "010-1234-5678"),
+        ("010-1234-5678", "010-1234-5678"),
+        ("0111234567", "011-123-4567"),
+        ("021234567", "02-123-4567"),
+        ("02-1234-5678", "02-1234-5678"),
+        ("0311234567", "031-123-4567"),
+        ("07012345678", "070-1234-5678"),
+    ],
+)
+def test_phone_is_saved_with_hyphens(
+    client: Client, course: Course, application_payload: PayloadFactory, phone: str, saved: str
+) -> None:
+    response = client.post(CREATE_URL, application_payload(course, phone=phone), content_type=JSON)
+
+    assert response.status_code == 201
+    assert response.json()["phone"] == saved
+    assert Application.objects.get().phone == saved
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "phone",
+    [
+        "",
+        "1012345678",
+        "010-1234-567",
+        "010-12-345678",
+        "010 1234 5678",
+        "+82-10-1234-5678",
+        "0101234567890",
+        "\uff10\uff11\uff10\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18",
+    ],
+    ids=[
+        "blank",
+        "no-leading-zero",
+        "short-last-part",
+        "hyphen-in-wrong-place",
+        "spaces",
+        "country-code",
+        "too-long",
+        "fullwidth-digits",
+    ],
+)
+def test_phone_must_be_korean_number(
+    client: Client, course: Course, application_payload: PayloadFactory, phone: str
+) -> None:
+    response = client.post(CREATE_URL, application_payload(course, phone=phone), content_type=JSON)
+
+    assert response.status_code == 400
+    assert response.json() == {"phone": [ANY]}
+    assert not Application.objects.exists()
+
+
+@pytest.mark.django_db
+def test_invalid_phone_message_shows_format(
+    client: Client, course: Course, application_payload: PayloadFactory
+) -> None:
+    payload = application_payload(course, phone="010-1234")
+
+    response = client.post(CREATE_URL, payload, content_type=JSON)
+
+    assert response.json() == {"phone": ["전화번호는 010-1234-5678 형식이어야 합니다."]}
 
 
 @pytest.mark.django_db
@@ -250,6 +319,7 @@ def test_staff_sees_application_with_course_and_memo(
             "course": "파이썬-입문",
             "course_title": "파이썬 입문",
             "name": "홍길동",
+            "phone": "010-1234-5678",
             "email": "hong@example.com",
             "postal_code": "06236",
             "address": "서울특별시 강남구 테헤란로 152",
@@ -274,6 +344,7 @@ def test_staff_sees_application_with_course_and_memo(
         ({"contact_date_to": "2026-12-01"}, {"김철수", "김지민"}),
         ({"search": "김"}, {"김철수", "김지민"}),
         ({"search": "KIM"}, {"박민수"}),
+        ({"search": "2222-3333"}, {"김철수"}),
         ({"status": "REVIEWING", "course": "파이썬-입문"}, {"이영희"}),
         (
             {

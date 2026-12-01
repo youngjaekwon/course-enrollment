@@ -40,6 +40,7 @@ class ApplicationAdmin(admin.ModelAdmin[Application]):
         "public_id",
         "course",
         "name",
+        "phone",
         "email",
         "postal_code",
         "address",

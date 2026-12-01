@@ -6,7 +6,7 @@ from exports.serializers import ExportFilterSerializer, SheetsExportSerializer
 
 EXPORT_PARAMETERS: list[OpenApiParameter | type[ExportFilterSerializer]] = [
     ExportFilterSerializer,
-    OpenApiParameter("search", str, description="이름·이메일 검색어입니다."),
+    OpenApiParameter("search", str, description="이름·이메일·전화번호 검색어입니다."),
     OpenApiParameter(
         "ordering", str, description="`created_at`, `contact_date`, `name`. `-`는 역순입니다."
     ),

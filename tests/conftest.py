@@ -72,6 +72,7 @@ def make_application() -> Callable[..., Application]:
     def make(course: Course, email: str, **fields: object) -> Application:
         defaults: dict[str, object] = {
             "name": "홍길동",
+            "phone": "010-1234-5678",
             "postal_code": "06236",
             "address": "서울특별시 강남구 테헤란로 152",
             "contact_date": dt.date(2026, 12, 15),
@@ -93,6 +94,7 @@ def application_payload() -> Callable[..., dict[str, object]]:
         return {
             "course": course.slug,
             "name": "홍길동",
+            "phone": "010-1234-5678",
             "email": "hong@example.com",
             "postal_code": "06236",
             "address": "서울특별시 강남구 테헤란로 152",
