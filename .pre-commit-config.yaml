@@ -19,6 +19,19 @@ repos:
     hooks:
       - id: gitleaks
 
+  - repo: https://github.com/biomejs/pre-commit
+    rev: v0.6.1
+    hooks:
+      - id: biome-check
+        additional_dependencies: ["@biomejs/biome@2.6.9"]
+        files: \.(js|css)$
+
+  - repo: https://github.com/djlint/djLint
+    rev: v1.54.2
+    hooks:
+      - id: djlint-reformat-django
+      - id: djlint-django
+
   - repo: local
     hooks:
       - id: ruff-check
