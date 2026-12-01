@@ -1,0 +1,4 @@
+<nav class="tabs tabs--category container{% if class %} {{ class }}{% endif %}" aria-label="분야">
+<a class="tabs__item" href="/"{% if all_current %} aria-current="page"{% endif %}>전체</a>
+{% for category in categories %}<a class="tabs__item" href="/?category={{ category.slug|urlencode }}"{% if current and category.slug == current %} aria-current="{{ current_kind|default:'page' }}"{% endif %}>{{ category.name }}</a>
+{% endfor %}</nav>

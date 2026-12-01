@@ -44,8 +44,13 @@ def elided_pages(page: Page[object]) -> list[int | str]:
 
 
 @register.filter
+def korean_month_day(value: dt.date) -> str:
+    return f"{value.month}월 {value.day}일({WEEKDAYS[value.weekday()]})"
+
+
+@register.filter
 def korean_date(value: dt.date) -> str:
-    return f"{value.year}년 {value.month}월 {value.day}일({WEEKDAYS[value.weekday()]})"
+    return f"{value.year}년 {korean_month_day(value)}"
 
 
 @register.filter

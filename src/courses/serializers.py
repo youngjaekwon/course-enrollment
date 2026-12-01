@@ -16,6 +16,7 @@ from courses.models import (
 )
 
 SEARCH_MAX_LENGTH = 100
+COURSE_PAGE_SIZES = (20, 40)
 COURSE_ORDERINGS = (
     ("recruitment_deadline", "마감 임박순"),
     ("-created_at", "최신순"),
@@ -40,6 +41,15 @@ class CourseSummarySerializer(serializers.ModelSerializer[Course]):
     level_label = serializers.CharField(source="get_level_display", read_only=True)
     delivery_mode_label = serializers.CharField(source="get_delivery_mode_display", read_only=True)
     curriculum_count = serializers.IntegerField(read_only=True)
+    duration_label = serializers.CharField(
+        read_only=True, help_text="교육 기간입니다. 7일 이상이면 주, 그보다 짧으면 일로 셉니다."
+    )
+    days_until_deadline = serializers.IntegerField(
+        read_only=True, help_text="오늘부터 모집 마감일까지 남은 날수입니다. 마감 당일은 0입니다."
+    )
+    is_closing_soon = serializers.BooleanField(
+        read_only=True, help_text=f"모집 마감까지 {CLOSING_SOON_DAYS}일 이하로 남았는지입니다."
+    )
 
     class Meta:
         model = Course
@@ -57,6 +67,9 @@ class CourseSummarySerializer(serializers.ModelSerializer[Course]):
             "end_date",
             "recruitment_deadline",
             "curriculum_count",
+            "duration_label",
+            "days_until_deadline",
+            "is_closing_soon",
         )
 
 
@@ -133,6 +146,10 @@ class CourseListFilterSerializer(CourseFilterSerializer):
         required=False,
         help_text="없으면 등록 순서입니다. 값이 같은 교육은 등록 순서로 놓습니다.",
     )
+
+
+class CourseListPageSerializer(CourseListFilterSerializer):
+    page_size = serializers.ChoiceField(choices=COURSE_PAGE_SIZES, required=False)
 
 
 class CourseFacetsSerializer(serializers.Serializer[dict[str, Any]]):

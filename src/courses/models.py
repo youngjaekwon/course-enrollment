@@ -1,4 +1,5 @@
 import datetime as dt
+import math
 from typing import TYPE_CHECKING, Self
 
 from django.core.exceptions import ValidationError
@@ -14,6 +15,7 @@ if TYPE_CHECKING:
 
 SLUG_MAX_LENGTH = 100
 CLOSING_SOON_DAYS = 7
+DAYS_PER_WEEK = 7
 RELATED_COURSE_LIMIT = 4
 
 
@@ -73,6 +75,9 @@ class CourseQuerySet(models.QuerySet["Course"]):
 
     def with_category(self) -> Self:
         return self.select_related("category")
+
+    def listed(self) -> Self:
+        return self.active().recruiting().with_category().with_curriculum_count()
 
     def with_curriculum(self) -> Self:
         return self.prefetch_related("curriculum_items")
@@ -177,8 +182,23 @@ class Course(models.Model):
             transaction.on_commit(lambda: storage.delete(image_before_save), robust=True)
 
     @property
+    def duration_label(self) -> str:
+        days = (self.end_date - self.start_date).days + 1
+        if days < DAYS_PER_WEEK:
+            return f"{days}일"
+        return f"{math.ceil(days / DAYS_PER_WEEK)}주"
+
+    @property
+    def days_until_deadline(self) -> int:
+        return (self.recruitment_deadline - timezone.localdate()).days
+
+    @property
     def is_recruiting(self) -> bool:
-        return self.recruitment_deadline >= timezone.localdate()
+        return self.days_until_deadline >= 0
+
+    @property
+    def is_closing_soon(self) -> bool:
+        return 0 <= self.days_until_deadline <= CLOSING_SOON_DAYS
 
     def _stored_image_name(self) -> str:
         return Course.objects.filter(pk=self.pk).values_list("image", flat=True).first() or ""

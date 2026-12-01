@@ -1,0 +1,110 @@
+{% extends "layouts/public.html" %}
+{% load static frontend %}
+{% block title %}신청서 작성: {{ course.title }}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'applications/apply.css' %}">{% endblock %}
+{% block scripts %}<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" defer></script>
+<script type="module" src="{% static 'applications/apply.js' %}"></script>{% endblock %}
+{% block header_start %}<a class="icon-button site-header__back" href="{% url 'courses:detail' course.slug %}" aria-label="뒤로 가기">{% include "components/icon.html" with name="chevron-left" size=24 only %}</a>{% endblock %}
+{% block header_title %}<h1 class="site-header__title">신청서 작성</h1>{% endblock %}
+{% block header_end %}{% endblock %}
+{% block content %}
+{% url 'courses:detail' course.slug as course_url %}
+<div class="apply">
+<div class="apply__heading"><h1 class="apply__title">신청서 작성</h1></div>
+<div class="apply__layout">
+<aside class="apply-course" aria-labelledby="apply-course-label">
+<h2 class="apply-course__label" id="apply-course-label" data-course-label>신청할 교육</h2>
+<div class="apply-course__image">{% include "components/thumbnail.html" with image=course.image only %}</div>
+<strong class="apply-course__title">{{ course.title }}</strong>
+<p class="apply-course__meta">{% if course.category %}{{ course.category.name }} | {% endif %}{% if course.level %}{{ course.get_level_display }} | {% endif %}{{ course.get_delivery_mode_display }}</p>
+<dl class="info-list apply-course__facts">
+<dt>교육 기간</dt><dd>{{ course.start_date|korean_month_day }} ~ {{ course.end_date|korean_month_day }}</dd>
+<dt>모집 마감</dt><dd>{{ course.recruitment_deadline|korean_month_day }} <strong class="apply-course__d-day">{% if not course.is_recruiting %}모집 마감{% elif course.days_until_deadline %}D-{{ course.days_until_deadline }}{% else %}D-day{% endif %}</strong></dd>
+</dl>
+<a class="apply-course__link" href="{{ course_url }}">교육 소개 다시 보기</a>
+</aside>
+
+<div class="apply__main" data-apply-main>
+{% if course.is_recruiting %}
+<form class="apply-form" novalidate data-apply-form data-course="{{ course.slug }}">
+<fieldset class="apply-form__fieldset" data-apply-fieldset>
+<div class="apply-form__section-head">
+<h2 class="apply-form__section-title">신청자 정보</h2>
+<p class="apply-form__required-note"><span class="field__required" aria-hidden="true">*</span> 표시는 필수 입력 항목입니다.</p>
+</div>
+<div class="apply-form__fields">
+{% include "components/field.html" with id="name" label="이름" required=True autocomplete="name" only %}
+{% include "components/field.html" with id="phone" type="tel" label="전화번호" required=True autocomplete="tel" inputmode="tel" placeholder="010-1234-5678" help="연락 가능 날짜에 담당자가 이 번호로 전화드립니다. 하이픈(-) 없이 숫자만 입력해도 됩니다." only %}
+{% include "components/field.html" with id="email" type="email" label="이메일" required=True autocomplete="email" placeholder="name@example.com" help="확인 메일을 이 주소로 보내 드립니다." only %}
+<div class="field apply-form__address" role="group" aria-labelledby="address-label">
+<span class="field__label" id="address-label">주소<span class="field__required" aria-hidden="true">*</span></span>
+<div class="apply-form__postcode">
+<input class="input" id="postal_code" name="postal_code" readonly required aria-label="우편번호" placeholder="우편번호" inputmode="numeric" aria-describedby="postal_code-error" data-address-input>
+<button class="button button--small" type="button" data-postcode>우편번호 찾기</button>
+</div>
+<p class="field__error" id="postal_code-error" hidden>{% include "components/icon.html" with name="alert" size=14 only %}<span data-slot="error"></span></p>
+<input class="input" id="address" name="address" readonly required aria-label="주소" placeholder="우편번호 찾기로 주소를 선택해 주세요" aria-describedby="address-error" data-address-input>
+<p class="field__error" id="address-error" hidden>{% include "components/icon.html" with name="alert" size=14 only %}<span data-slot="error"></span></p>
+<input class="input" id="address_detail" name="address_detail" aria-label="상세주소" placeholder="동, 호수 등 (선택)" autocomplete="address-line2" aria-describedby="address_detail-error">
+<p class="field__error" id="address_detail-error" hidden>{% include "components/icon.html" with name="alert" size=14 only %}<span data-slot="error"></span></p>
+</div>
+{% include "components/field.html" with id="contact_date" type="date" label="연락 가능 날짜" required=True min=today.isoformat help="선택한 날짜에 담당자가 전화로 연락드립니다. 오늘부터 선택할 수 있습니다." only %}
+</div>
+<div class="visually-hidden" aria-hidden="true"><label for="website">웹사이트</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+<h2 class="apply-form__section-title apply-form__section-title--privacy">개인정보 수집 및 이용 동의</h2>
+<div class="apply-form__privacy" tabindex="0" aria-label="개인정보 수집 및 이용 안내">
+<dl class="apply-form__privacy-terms">
+<dt>수집 항목</dt><dd>이름, 전화번호, 이메일, 주소(우편번호, 주소, 상세주소), 연락 가능 날짜</dd>
+<dt>이용 목적</dt><dd>교육 신청 확인과 연락, 접수 확인 메일과 연락일 안내 메일 발송, 지역별 교육 안내, 신청 이력 확인과 통계</dd>
+<dt>보관 기간</dt><dd>삭제를 요청하실 때까지</dd>
+<dt>동의 거부 권리</dt><dd>동의를 거부할 수 있으며, 거부하면 교육을 신청할 수 없습니다.</dd>
+</dl>
+</div>
+<label class="check apply-form__agree"><input id="privacy_agreed" name="privacy_agreed" type="checkbox" required aria-describedby="privacy_agreed-error"><span><strong class="apply-form__agree-mark">[필수]</strong> 개인정보 수집 및 이용에 동의합니다.</span></label>
+<p class="field__error" id="privacy_agreed-error" hidden>{% include "components/icon.html" with name="alert" size=14 only %}<span data-slot="error"></span></p>
+</fieldset>
+
+<div class="apply-form__actions">
+<a class="button apply-form__cancel" href="{{ course_url }}" data-apply-cancel>취소<span class="apply-form__cancel-suffix">하고 돌아가기</span></a>
+<button class="button button--primary apply-form__submit" type="submit" aria-describedby="apply-wait" data-apply-submit>{% include "components/icon.html" with name="spinner" spin=True class="button__spinner" only %}<span data-submit-label>신청서 제출</span></button>
+</div>
+<p class="button-note apply-form__note" role="status" data-sending-note></p>
+<p class="button-note apply-form__note" id="apply-wait" hidden data-wait-note></p>
+</form>
+{% else %}
+<section class="apply-closed" aria-labelledby="apply-closed-title">
+<h2 class="apply-closed__title" id="apply-closed-title">모집이 마감된 교육입니다.</h2>
+<p class="apply-closed__text">모집 중인 다른 교육을 확인해 주세요.</p>
+<div class="apply-closed__actions"><a class="button" href="{{ course_url }}">교육 소개로</a><a class="button button--primary" href="{% url 'courses:list' %}">다른 교육 보기</a></div>
+</section>
+{% endif %}
+</div>
+</div>
+</div>
+
+<template id="apply-done">
+<section class="apply-done" aria-labelledby="apply-done-title">
+{% include "components/icon.html" with name="check-circle" size=48 class="apply-done__icon" only %}
+<h2 class="apply-done__title" id="apply-done-title" tabindex="-1">신청이 접수되었습니다</h2>
+<p class="apply-done__lead"><span data-slot="name"></span>님의 ‘{{ course.title }}’ 교육 신청을 접수했습니다.<br>확인 메일을 <strong data-slot="email"></strong>으로 보내 드립니다.</p>
+<dl class="info-list info-list--table apply-done__summary">
+<dt>교육</dt><dd>{{ course.title }}, {{ course.start_date|korean_date }} ~ {% if course.start_date.year == course.end_date.year %}{{ course.end_date|korean_month_day }}{% else %}{{ course.end_date|korean_date }}{% endif %}</dd>
+<dt>이름</dt><dd data-slot="name"></dd>
+<dt>전화번호</dt><dd data-slot="phone"></dd>
+<dt>이메일</dt><dd data-slot="email"></dd>
+<dt>주소</dt><dd data-slot="address"></dd>
+<dt>연락 가능 날짜</dt><dd><strong data-slot="contact_date"></strong></dd>
+<dt>접수 일시</dt><dd data-slot="created_at"></dd>
+</dl>
+<ul class="apply-done__notes">
+<li>연락 가능 날짜 당일에 안내 메일을 한 번 더 보내 드립니다.</li>
+<li>신청 내용은 직접 수정하거나 취소할 수 없습니다. 변경이 필요하면 아래 문의처로 연락해 주세요.</li>
+<li>메일이 오지 않으면 스팸 메일함을 확인해 주세요.</li>
+</ul>
+<p class="apply-done__contact">문의 이메일 <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> | 전화 <a href="tel:{{ contact_phone }}">{{ contact_phone }}</a></p>
+<div class="apply-done__actions"><a class="button" href="{{ course_url }}">교육 소개로</a><a class="button button--primary" href="{% url 'courses:list' %}">다른 교육 보기</a></div>
+</section>
+</template>
+{% endblock %}

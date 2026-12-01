@@ -1,0 +1,114 @@
+{% extends "layouts/public.html" %}
+{% load static frontend %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block meta %}
+<meta name="description" content="{{ course.summary }}">
+<link rel="canonical" href="{{ page_url }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="아카데미">
+<meta property="og:title" content="{{ course.title }}">
+<meta property="og:description" content="{{ course.summary }}">
+<meta property="og:url" content="{{ page_url }}">
+{% if image_url %}<meta property="og:image" content="{{ image_url }}">{% endif %}
+{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'courses/detail.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'courses/detail.js' %}"></script>{% endblock %}
+{% block header_start %}<a class="icon-button site-header__back" href="/" aria-label="뒤로 가기">{% include "components/icon.html" with name="chevron-left" size=24 only %}</a>{% endblock %}
+{% block search_scope %}{% include "courses/_search_scope.html" with categories=categories class="course-detail__scope" only %}{% endblock %}
+{% block header_nav %}{% include "courses/_category_tabs.html" with categories=categories current=course.category.slug current_kind="true" class="course-detail__category-tabs" only %}{% endblock %}
+{% block content %}
+<article class="course-detail">
+<div class="course-detail__top">
+<nav class="course-detail__breadcrumb" aria-label="현재 위치">
+<a href="/">교육 목록</a>{% include "components/icon.html" with name="chevron-right" size=12 only %}
+{% if course.category %}<a href="/?category={{ course.category.slug|urlencode }}">{{ course.category.name }}</a>{% include "components/icon.html" with name="chevron-right" size=12 only %}{% endif %}
+<span aria-current="page">{{ course.title }}</span>
+</nav>
+<div class="course-detail__head">
+<div class="tags">{% if course.category %}<span class="tag">{{ course.category.name }}</span>{% endif %}{% if course.delivery_mode %}<span class="tag">{{ course.get_delivery_mode_display }}</span>{% endif %}{% if course.is_closing_soon %}<span class="tag tag--urgent">마감 임박</span>{% endif %}</div>
+<div class="course-detail__heading">
+<h1 class="course-detail__title">{{ course.title }}</h1>
+<p class="course-detail__summary">{{ course.summary }}</p>
+</div>
+<button class="icon-button icon-button--outline course-detail__share" type="button" aria-label="공유하기" data-share>{% include "components/icon.html" with name="share" only %}</button>
+</div>
+<div class="course-detail__image">{% include "components/thumbnail.html" with image=course.image only %}</div>
+<div class="card course-detail__info">
+<dl class="info-list course-detail__facts">
+<dt>분야</dt><dd>{{ course.category.name|default:"미정" }}</dd>
+<dt>난이도</dt><dd>{{ course.get_level_display|default:"미정" }}</dd>
+<dt>진행 방식</dt><dd>{{ course.get_delivery_mode_display|default:"미정" }}</dd>
+<dt>교육 기간</dt><dd>{{ course.duration_label }}, {{ course.start_date|korean_date }} ~ {% if course.start_date.year == course.end_date.year %}{{ course.end_date|korean_month_day }}{% else %}{{ course.end_date|korean_date }}{% endif %}</dd>
+<dt>모집 마감</dt><dd>{{ course.recruitment_deadline|korean_date }} <strong class="course-detail__d-day">{% if not course.is_recruiting %}모집 마감{% elif course.days_until_deadline %}D-{{ course.days_until_deadline }}{% else %}D-day{% endif %}</strong></dd>
+<dt>구성</dt><dd>{{ curriculum|length }}개 과정</dd>
+</dl>
+<dl class="info-list course-detail__how">
+<dt>신청 방법</dt><dd>신청서를 제출하면 입력한 이메일로 확인 메일을 보내 드립니다.</dd>
+<dt>연락 방법</dt><dd>선택한 날짜에 담당자가 전화로 연락드립니다.</dd>
+</dl>
+</div>
+<div class="course-detail__actions">
+{% if course.is_recruiting %}<a class="button button--primary" href="{% url 'applications:apply' course.slug %}">신청하기</a>{% else %}<span class="button button--primary" aria-disabled="true">모집 마감</span>{% endif %}
+<a class="button button--outline" href="#curriculum">커리큘럼 보기</a>
+</div>
+<p class="course-detail__note">{% if course.is_recruiting %}같은 이메일로는 교육마다 한 번만 신청할 수 있습니다.{% else %}모집이 마감된 교육입니다.{% endif %}</p>
+</div>
+
+<nav class="tabs tabs--section course-detail__toc" aria-label="교육 소개 목차" data-toc>
+<a class="tabs__item" href="#intro" aria-current="true">교육 소개</a>
+<a class="tabs__item" href="#curriculum">커리큘럼</a>
+<a class="tabs__item" href="#guide">신청 안내</a>
+{% if related_courses %}<a class="tabs__item course-detail__toc-related" href="#related">함께 보면 좋은 교육</a>{% endif %}
+</nav>
+
+<section class="course-detail__section" id="intro" aria-labelledby="intro-title">
+<h2 class="course-detail__section-title" id="intro-title">교육 소개</h2>
+<div class="course-detail__section-body">
+<p class="course-detail__description" id="course-description">{{ course.description }}</p>
+<button class="button course-detail__more" type="button" aria-expanded="false" aria-controls="course-description" hidden data-more><span data-more-label>더 보기</span>{% include "components/icon.html" with name="chevron-down" only %}</button>
+</div>
+</section>
+
+<section class="course-detail__section" id="curriculum" aria-labelledby="curriculum-title">
+<h2 class="course-detail__section-title" id="curriculum-title">커리큘럼 <span class="course-detail__count">{{ curriculum|length }}개 과정</span></h2>
+<div class="course-detail__section-body">
+{% if curriculum %}<ol class="course-detail__curriculum">
+{% for item in curriculum %}<li class="course-detail__lesson"><strong class="course-detail__lesson-title"><span class="course-detail__lesson-number">{{ forloop.counter|stringformat:"02d" }}</span>{{ item.title }}</strong>{% if item.description %}<span class="course-detail__lesson-description">{{ item.description }}</span>{% endif %}</li>
+{% endfor %}</ol>{% else %}<p class="course-detail__empty">커리큘럼을 준비하고 있습니다.</p>{% endif %}
+</div>
+</section>
+
+<section class="course-detail__section course-detail__section--stacked" id="guide" aria-labelledby="guide-title">
+<h2 class="course-detail__section-title" id="guide-title">신청 안내</h2>
+<div class="course-detail__section-body">
+<ol class="course-detail__steps">
+<li class="course-detail__step"><span class="course-detail__step-number" aria-hidden="true">1</span><strong class="course-detail__step-title">신청서 제출</strong><span class="course-detail__step-description">이름, 전화번호, 이메일, 주소, 연락 가능 날짜를 입력합니다.</span></li>
+<li class="course-detail__step"><span class="course-detail__step-number" aria-hidden="true">2</span><strong class="course-detail__step-title">확인 메일</strong><span class="course-detail__step-description">접수 즉시 확인 메일을 보내 드립니다.</span></li>
+<li class="course-detail__step"><span class="course-detail__step-number" aria-hidden="true">3</span><strong class="course-detail__step-title">안내 메일</strong><span class="course-detail__step-description">연락 가능 날짜 당일에 안내 메일을 한 번 더 보내 드립니다.</span></li>
+<li class="course-detail__step"><span class="course-detail__step-number" aria-hidden="true">4</span><strong class="course-detail__step-title">담당자 연락</strong><span class="course-detail__step-description">연락 가능 날짜에 담당자가 전화를 드립니다.</span></li>
+</ol>
+<ul class="course-detail__rules">
+<li>연락 가능 날짜는 오늘부터 선택할 수 있습니다.</li>
+<li>같은 이메일로 같은 교육에 다시 신청할 수 없습니다.</li>
+<li>개인정보는 신청 접수와 연락에만 사용합니다.</li>
+</ul>
+</div>
+</section>
+
+{% if related_courses %}
+<section class="course-detail__section course-detail__section--stacked" id="related" aria-labelledby="related-title">
+<h2 class="course-detail__section-title" id="related-title">함께 보면 좋은 교육</h2>
+<div class="course-detail__section-body">
+<ul class="course-detail__related">
+{% for related in related_courses %}<li><a class="course-detail__related-link" href="{% url 'courses:detail' related.slug %}">{% include "components/thumbnail.html" with image=related.image lazy=True only %}<span class="course-detail__related-title">{{ related.title }}</span><span class="course-detail__related-meta">{{ related.category.name }}{% if related.level %} | {{ related.get_level_display }}{% endif %}</span></a></li>
+{% endfor %}</ul>
+</div>
+</section>
+{% endif %}
+
+<div class="bottom-bar bottom-bar--fixed">
+<button class="button course-detail__bar-share" type="button" aria-label="공유하기" data-share>{% include "components/icon.html" with name="share" size=22 only %}</button>
+{% if course.is_recruiting %}<a class="button button--primary" href="{% url 'applications:apply' course.slug %}">신청하기</a>{% else %}<span class="button button--primary" aria-disabled="true">모집 마감</span>{% endif %}
+</div>
+</article>
+{% endblock %}

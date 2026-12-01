@@ -75,7 +75,7 @@
   {% include "components/icon.html" with name="search" size=22 only %}
   ```
 
-- 신청자에게 보이는 날짜는 `{% load frontend %}` 뒤 `{{ value|korean_date }}`(`2026년 12월 9일(수)`), `{{ value|korean_datetime }}`(`2026년 12월 1일(화) 14:05`)로 씁니다.
+- 신청자에게 보이는 날짜는 `{% load frontend %}` 뒤 `{{ value|korean_date }}`(`2026년 12월 9일(수)`), `{{ value|korean_datetime }}`(`2026년 12월 1일(화) 14:05`)로 씁니다. 같은 해임이 분명한 자리는 `{{ value|korean_month_day }}`(`12월 9일(수)`)입니다.
 - 상태는 클래스가 아니라 속성으로 나타냅니다. CSS가 속성을 보고 모양을 바꾸므로, JS는 속성만 바꿉니다.
 
 | 상태 | 속성 |
@@ -121,6 +121,7 @@
 | `query.js` | `readQuery()`, `formToQuery(form)`, `fillForm(form, query)`, `writeQuery(query, {replace})`, `onQueryChange(callback)` |
 | `template.js` | `cloneTemplate(id, slots)` |
 | `pagination.js` | `renderPagination(nav, {page, pageCount, hrefFor})` |
+| `date.js` | `koreanDate(isoDate, {omitCurrentYear})`, `koreanDateTime(seoulIsoDateTime)`. 템플릿의 `korean_date`, `korean_month_day`, `korean_datetime`과 같은 모양입니다 |
 | `dialog.js` | 모든 페이지에서 자동으로 불러옵니다. `data-dialog-open`을 처리합니다 |
 
 **토스트**

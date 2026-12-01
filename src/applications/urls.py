@@ -8,11 +8,12 @@ from applications.api import (
     AdminApplicationStatusCountsView,
     ApplicationCreateView,
 )
-from applications.views import ApplicationListPageView
+from applications.views import ApplicationListPageView, apply_page
 
 app_name = "applications"
 
 urlpatterns = [
+    path("courses/<str:slug>/apply/", apply_page, name="apply"),
     path("manage/applications/", ApplicationListPageView.as_view(), name="manage-list"),
     path("api/applications/", ApplicationCreateView.as_view(), name="api-create"),
     path("api/admin/applications/", AdminApplicationListView.as_view(), name="api-admin-list"),

@@ -1,0 +1,4 @@
+<select class="search-field__scope{% if class %} {{ class }}{% endif %}" name="category" aria-label="검색할 분야">
+<option value="">전체 분야</option>
+{% for category in categories %}<option value="{{ category.slug }}"{% if category.slug == current %} selected{% endif %}>{{ category.name }}</option>
+{% endfor %}</select>
