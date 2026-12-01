@@ -73,6 +73,7 @@
   {% include "components/icon.html" with name="search" size=22 only %}
   ```
 
+- 신청자에게 보이는 날짜는 `{% load frontend %}` 뒤 `{{ value|korean_date }}`(`2026년 12월 9일(수)`), `{{ value|korean_datetime }}`(`2026년 12월 1일(화) 14:05`)로 씁니다.
 - 상태는 클래스가 아니라 속성으로 나타냅니다. CSS가 속성을 보고 모양을 바꾸므로, JS는 속성만 바꿉니다.
 
 | 상태 | 속성 |

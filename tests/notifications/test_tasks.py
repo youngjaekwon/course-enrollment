@@ -2,7 +2,9 @@ import datetime as dt
 from typing import TYPE_CHECKING
 
 import pytest
+from django.core.mail import EmailMultiAlternatives
 from django.utils import timezone
+from django.utils.encoding import iri_to_uri
 from django_celery_beat.models import PeriodicTask
 from structlog.contextvars import merge_contextvars
 from structlog.testing import capture_logs
@@ -19,11 +21,20 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from django.core.mail import EmailMessage
+    from pytest_django.fixtures import Settings
 
     from courses.models import Course
 
 SEOUL_8AM_IN_UTC = dt.datetime(2026, 11, 30, 23, 0, tzinfo=dt.UTC)
 CONTACT_DAY_IN_SEOUL = dt.date(2026, 12, 1)
+SUBMITTED_AT = dt.datetime(2026, 12, 1, 5, 5, tzinfo=dt.UTC)
+
+
+def html_body(mail: EmailMessage) -> str:
+    assert isinstance(mail, EmailMultiAlternatives)
+    [(html, mimetype)] = mail.alternatives
+    assert mimetype == "text/html"
+    return str(html)
 
 
 @pytest.fixture
@@ -42,6 +53,48 @@ def test_confirmation_mail_logs_claim_and_send_with_application_id(
         ("mail_claimed", application.pk, "confirmation"),
         ("mail_sent", application.pk, "confirmation"),
     ]
+
+
+@pytest.mark.django_db
+def test_confirmation_mail_summarizes_application_and_how_to_change_it(
+    course: Course,
+    make_application: Callable[..., Application],
+    mailoutbox: list[EmailMessage],
+    settings: Settings,
+) -> None:
+    settings.SITE_URL = "https://academy.example"
+    application = make_application(course, "hong@example.com", address_detail="3층")
+    Application.objects.filter(pk=application.pk).update(created_at=SUBMITTED_AT)
+    course_url = f"https://academy.example/courses/{course.slug}/"
+
+    send_confirmation_mail.delay(application.pk)
+
+    [mail] = mailoutbox
+    html = html_body(mail)
+    assert mail.subject == "[파이썬 입문] 신청이 접수되었습니다"
+    assert mail.from_email.startswith("아카데미 <")
+    for body in (mail.body, html):
+        assert "010-1234-5678" in body
+        assert "(06236) 서울특별시 강남구 테헤란로 152, 3층" in body
+        assert "2026년 12월 15일(화)" in body
+        assert "2026년 12월 1일(화) 14:05" in body
+        assert settings.CONTACT_EMAIL in body
+        assert settings.CONTACT_PHONE in body
+    assert course_url in mail.body
+    assert f'href="{iri_to_uri(course_url)}"' in html
+
+
+@pytest.mark.django_db
+def test_confirmation_mail_html_escapes_applicant_input(
+    course: Course, make_application: Callable[..., Application], mailoutbox: list[EmailMessage]
+) -> None:
+    application = make_application(course, "hong@example.com", name="<b>홍길동</b>")
+
+    send_confirmation_mail.delay(application.pk)
+
+    html = html_body(mailoutbox[0])
+    assert "&lt;b&gt;홍길동&lt;/b&gt;" in html
+    assert "<b>홍길동" not in html
 
 
 @pytest.mark.django_db
@@ -138,6 +191,20 @@ def test_reminder_scan_running_twice_sends_one_mail(
     send_due_reminder_mails.delay()
 
     assert len(mailoutbox) == 1
+
+
+@pytest.mark.django_db
+def test_reminder_mail_shows_contact_date_and_how_to_change_it(
+    application: Application, mailoutbox: list[EmailMessage], settings: Settings
+) -> None:
+    send_reminder_mail.delay(application.pk)
+
+    [mail] = mailoutbox
+    assert mail.subject == "[파이썬 입문] 오늘 담당자가 연락드립니다"
+    for body in (mail.body, html_body(mail)):
+        assert "2026년 12월 15일(화)" in body
+        assert settings.CONTACT_EMAIL in body
+        assert settings.CONTACT_PHONE in body
 
 
 @pytest.mark.django_db

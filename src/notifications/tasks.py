@@ -22,7 +22,7 @@ def send_confirmation_mail(application_id: int) -> None:
             Application.objects.confirmation_recipients().filter(pk=application_id),
             sent_at_field="confirmation_sent_at",
             subject_template="[{course}] 신청이 접수되었습니다",
-            body_template="notifications/confirmation_mail.txt",
+            template_name="notifications/confirmation_mail",
         )
 
 
@@ -32,8 +32,8 @@ def send_reminder_mail(application_id: int) -> None:
         send_mail_once(
             Application.objects.reminder_recipients().filter(pk=application_id),
             sent_at_field="reminder_sent_at",
-            subject_template="[{course}] 오늘은 연락 가능 날짜입니다",
-            body_template="notifications/reminder_mail.txt",
+            subject_template="[{course}] 오늘 담당자가 연락드립니다",
+            template_name="notifications/reminder_mail",
         )
 
 
