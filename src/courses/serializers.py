@@ -3,6 +3,7 @@ from typing import Any
 from django.db.models import Q
 from rest_framework import serializers
 
+from common.serializers import QueryFilterSerializer
 from courses.models import (
     CLOSING_SOON_DAYS,
     Category,
@@ -81,10 +82,9 @@ class CourseDetailSerializer(CourseSummarySerializer):
         )
 
 
-class CourseFilterSerializer(serializers.Serializer[None]):
+class CourseFilterSerializer(QueryFilterSerializer):
     search = serializers.CharField(
         required=False,
-        allow_blank=True,
         help_text="교육명과 한 줄 소개에서 찾습니다. 띄어 쓴 낱말이 모두 들어 있는 교육입니다.",
     )
     category = serializers.SlugRelatedField(

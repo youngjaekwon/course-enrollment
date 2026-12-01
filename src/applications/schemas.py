@@ -70,7 +70,7 @@ admin_application_status_counts_schema = extend_schema(
     summary="상태별 신청 건수(관리자)",
     description=(
         "staff만 씁니다. 목록 API와 같은 조건(교육·접수일·연락 가능 날짜·`search`)을 적용한 "
-        "상태별 건수와 전체 건수입니다. `status`는 보내도 무시합니다."
+        "상태별 건수와 전체 건수입니다. `status`와 `ordering`은 보내도 무시합니다."
     ),
     parameters=[AdminApplicationCountFilterSerializer],
     responses={200: STATUS_COUNTS, 400: INVALID_FILTER, 403: FORBIDDEN_WITHOUT_PERMISSION},

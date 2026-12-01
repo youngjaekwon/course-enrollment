@@ -311,6 +311,26 @@ def test_invalid_filter_values_are_reported_per_parameter(client: Client) -> Non
 
 
 @pytest.mark.django_db
+def test_blank_filter_values_mean_no_condition(
+    listed_course_titles: Callable[..., list[str]], make_course: Callable[..., Course]
+) -> None:
+    make_course("파이썬 기초")
+    make_course("Django 입문")
+    blank = {
+        "search": " ",
+        "category": "",
+        "level": "",
+        "delivery_mode": "",
+        "closing_soon": "",
+        "ordering": "",
+    }
+
+    titles = listed_course_titles(blank)
+
+    assert titles == ["파이썬 기초", "Django 입문"]
+
+
+@pytest.mark.django_db
 def test_facets_count_each_group_without_its_own_condition(
     client: Client,
     make_course: Callable[..., Course],

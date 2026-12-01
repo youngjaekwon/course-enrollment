@@ -1,7 +1,6 @@
-from typing import TYPE_CHECKING, Any, ClassVar, override
+from typing import TYPE_CHECKING, ClassVar, override
 
 from rest_framework import generics, mixins, status
-from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
@@ -26,11 +25,8 @@ from common.api import AdminAPIView
 from common.pagination import PageSizeChoicesPagination
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-
     from django.db.models import QuerySet
     from rest_framework.request import Request
-    from rest_framework.views import APIView
 
     from common.api import PermissionsByMethod
 
@@ -42,26 +38,12 @@ class ApplicationCreateView(generics.CreateAPIView[Application]):
     throttle_scope = "application_create"
 
 
-class NewestFirstTiebreakOrderingFilter(OrderingFilter):
-    @override
-    def get_ordering(
-        self, request: Request, queryset: QuerySet[Any], view: APIView
-    ) -> Sequence[str] | None:
-        ordering = super().get_ordering(request, queryset, view)
-        if ordering is None:
-            return None
-        return [*ordering, "-id"]
-
-
 class AdminApplicationPagination(PageSizeChoicesPagination):
     page_size_choices = (20, 50)
 
 
 class AdminApplicationQueryView(AdminAPIView[Application]):
     serializer_class = AdminApplicationSerializer
-    filter_backends = (SearchFilter, NewestFirstTiebreakOrderingFilter)
-    search_fields = ("name", "email", "phone")
-    ordering_fields = ("created_at", "contact_date", "name")
     required_permissions: ClassVar[PermissionsByMethod] = {
         "GET": ("applications.view_application",)
     }
@@ -73,7 +55,7 @@ class AdminApplicationQueryView(AdminAPIView[Application]):
     def get_queryset(self) -> QuerySet[Application]:
         filters = self.filter_serializer_class(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
-        return Application.objects.with_course().filter(**filters.validated_data)
+        return filters.applications()
 
 
 @admin_application_list_schema
@@ -89,7 +71,7 @@ class AdminApplicationStatusCountsView(AdminApplicationQueryView):
     filter_serializer_class = AdminApplicationCountFilterSerializer
 
     def get(self, _request: Request) -> Response:
-        by_status = count_by_status(self.filter_queryset(self.get_queryset()))
+        by_status = count_by_status(self.get_queryset())
         return Response({"total": sum(by_status.values()), **by_status})
 
 

@@ -1,16 +1,9 @@
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 
 from common.schemas import FORBIDDEN_WITHOUT_PERMISSION, PAGE_OUT_OF_RANGE
 from exports.serializers import ExportFilterSerializer, SheetsExportSerializer
 
-EXPORT_PARAMETERS: list[OpenApiParameter | type[ExportFilterSerializer]] = [
-    ExportFilterSerializer,
-    OpenApiParameter("search", str, description="이름·이메일·전화번호 검색어입니다."),
-    OpenApiParameter(
-        "ordering", str, description="`created_at`, `contact_date`, `name`. `-`는 역순입니다."
-    ),
-]
 PERIOD_REQUIRED = (
     "접수일(`created_from`, `created_to`) 또는 연락 가능 날짜"
     "(`contact_date_from`, `contact_date_to`) 중 한 기간의 "
@@ -33,7 +26,7 @@ sheets_export_schema = extend_schema(
         "결과는 `Location` 헤더의 주소나 Django admin에서 확인합니다. "
         "Google의 일시 오류(429, 5xx, 시간 초과)는 작업이 자동으로 다시 시도합니다."
     ),
-    parameters=EXPORT_PARAMETERS,
+    parameters=[ExportFilterSerializer],
     request=None,
     responses={
         202: SheetsExportSerializer,
@@ -80,7 +73,7 @@ csv_export_schema = extend_schema(
         "엑셀이 수식으로 실행하지 않도록 앞에 `'`를 붙입니다. "
         "오류 응답은 `Accept` 헤더와 상관없이 JSON입니다."
     ),
-    parameters=EXPORT_PARAMETERS,
+    parameters=[ExportFilterSerializer],
     responses={
         (200, "text/csv"): OpenApiTypes.STR,
         400: INVALID_EXPORT_FILTER,

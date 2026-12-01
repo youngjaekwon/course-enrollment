@@ -459,7 +459,10 @@ def test_staff_sees_application_with_course_and_memo(
         ),
         ({"search": "김", "course": "자바-입문"}, {"김지민"}),
         ({"search": "김", "status": "REVIEWING"}, set()),
-        ({"status": "", "course": "", "contact_date_from": "", "search": ""}, ALL_FILTERABLE_NAMES),
+        (
+            {"status": "", "course": "", "contact_date_from": "", "search": " ", "ordering": ""},
+            ALL_FILTERABLE_NAMES,
+        ),
     ],
 )
 def test_staff_can_combine_filters_and_search(
@@ -556,12 +559,19 @@ def test_invalid_filter_values_are_reported_per_parameter(staff_client: Client) 
         "course": "없는-교육",
         "created_to": "어제",
         "contact_date_from": "12월 1일",
+        "ordering": "status",
     }
 
     response = staff_client.get(ADMIN_LIST_URL, query)
 
     assert response.status_code == 400
-    assert set(response.json()) == {"status", "course", "created_to", "contact_date_from"}
+    assert set(response.json()) == {
+        "status",
+        "course",
+        "created_to",
+        "contact_date_from",
+        "ordering",
+    }
 
 
 @pytest.mark.django_db

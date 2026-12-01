@@ -54,7 +54,7 @@ class SheetsExportView(AdminApplicationQueryView):
     def post(self, _request: Request) -> Response:
         if not sheets_export_enabled():
             raise NotFound(SHEETS_EXPORT_DISABLED_MESSAGE)
-        filtered = self.filter_queryset(self.get_queryset())
+        filtered = self.get_queryset()
         application_ids = list(filtered.values_list("pk", flat=True))
         export = SheetsExport.objects.create(application_count=len(application_ids))
         try:
@@ -102,5 +102,5 @@ class CsvExportView(AdminApplicationQueryView):
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
         response.write(EXCEL_UTF8_BOM)
-        write_csv(self.filter_queryset(self.get_queryset()), response)
+        write_csv(self.get_queryset(), response)
         return response
