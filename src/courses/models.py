@@ -29,6 +29,12 @@ def validate_sluggable_title(title: str) -> None:
         raise ValidationError(message)
 
 
+def validate_unchanged_by_slugify(slug: str) -> None:
+    if slugify_title(slug) != slug:
+        message = "소문자, 숫자, 한글을 하이픈 하나로 이어 적어야 합니다."
+        raise ValidationError(message)
+
+
 def closing_soon_condition() -> models.Q:
     today = timezone.localdate()
     last_day = today + dt.timedelta(days=CLOSING_SOON_DAYS)
@@ -110,7 +116,12 @@ class CourseQuerySet(models.QuerySet["Course"]):
 class Course(models.Model):
     title = models.CharField(max_length=100, validators=[validate_sluggable_title])
     slug = models.SlugField(
-        max_length=SLUG_MAX_LENGTH, unique=True, allow_unicode=True, editable=False
+        max_length=SLUG_MAX_LENGTH,
+        unique=True,
+        allow_unicode=True,
+        blank=True,
+        validators=[validate_unchanged_by_slugify],
+        help_text="비워 두면 제목으로 만듭니다. 저장한 뒤에는 바꿀 수 없습니다.",
     )
     summary = models.CharField(max_length=200)
     description = models.TextField()
