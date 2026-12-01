@@ -76,3 +76,10 @@ def test_admin_application_search_and_ordering_are_documented_alike(client: Clie
         "name",
         "-name",
     ]
+
+
+def test_course_search_documents_its_max_length(client: Client) -> None:
+    for name in ("courses:api-list", "courses:api-facets"):
+        search = documented_parameters(client, reverse(name), "get")["search"]
+
+        assert search["schema"]["maxLength"] == 100

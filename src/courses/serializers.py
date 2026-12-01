@@ -15,6 +15,7 @@ from courses.models import (
     search_condition,
 )
 
+SEARCH_MAX_LENGTH = 100
 COURSE_ORDERINGS = (
     ("recruitment_deadline", "마감 임박순"),
     ("-created_at", "최신순"),
@@ -85,6 +86,7 @@ class CourseDetailSerializer(CourseSummarySerializer):
 class CourseFilterSerializer(QueryFilterSerializer):
     search = serializers.CharField(
         required=False,
+        max_length=SEARCH_MAX_LENGTH,
         help_text="교육명과 한 줄 소개에서 찾습니다. 띄어 쓴 낱말이 모두 들어 있는 교육입니다.",
     )
     category = serializers.SlugRelatedField(
