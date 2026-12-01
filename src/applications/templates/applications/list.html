@@ -129,12 +129,11 @@
             </form>
         </div>
         <div class="application-list__results">
-            <p class="application-list__summary">
+            <p class="application-list__summary" role="status">
                 <span class="loading-status"
-                      role="status"
                       data-loading>{% include "components/icon.html" with name="spinner" size=16 spin=True only %}불러오는 중</span>
-                <span aria-live="polite" data-loaded hidden>총 <strong data-slot="total"></strong>건 <span class="application-list__range"
-                                                                                                         data-slot="range"></span></span>
+                <span data-loaded hidden>총 <strong data-slot="total"></strong>건 <span class="application-list__range"
+                                                                                      data-slot="range"></span></span>
             </p>
             <div class="application-list__tools">
                 <select class="application-list__tool"
@@ -229,6 +228,7 @@
         <div class="application-list__empty" data-empty hidden>
             <p data-slot="empty">조건에 맞는 신청이 없습니다.</p>
             <button class="button button--compact" type="button" data-filter-reset>조건 초기화</button>
+            <button class="button button--compact" type="button" data-retry hidden>다시 불러오기</button>
         </div>
         {% include "components/pagination.html" with page=page compact=True only %}
         <dialog class="sheet application-list__sheet"

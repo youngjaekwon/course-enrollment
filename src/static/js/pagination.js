@@ -38,7 +38,6 @@ function pageItem(number, page, hrefFor) {
   }
   const link = cloneTemplate("pagination-page", { number });
   link.href = hrefFor(number);
-  link.setAttribute("aria-label", `${number}페이지`);
   return link;
 }
 

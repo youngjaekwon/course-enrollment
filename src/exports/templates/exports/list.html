@@ -13,11 +13,10 @@
             <h1 class="export-list__title">내보내기 기록</h1>
             <p class="export-list__lead">Google Sheets로 내보낸 기록입니다. 실패한 기록에는 사유가 남습니다.</p>
         </div>
-        <p class="export-list__summary">
+        <p class="export-list__summary" role="status">
             <span class="loading-status"
-                  role="status"
                   data-loading>{% include "components/icon.html" with name="spinner" size=16 spin=True only %}불러오는 중</span>
-            <span aria-live="polite" data-loaded hidden>총 <strong data-slot="total"></strong>건</span>
+            <span data-loaded hidden>총 <strong data-slot="total"></strong>건</span>
         </p>
         <div class="table-scroll export-list__table-scroll">
             <table class="table export-list__table"
@@ -44,6 +43,7 @@
             <p data-slot="empty">아직 내보낸 기록이 없습니다.</p>
             <a class="button button--compact"
                href="{% url 'applications:manage-list' %}">신청 목록으로</a>
+            <button class="button button--compact" type="button" data-retry hidden>다시 불러오기</button>
         </div>
         {% include "components/pagination.html" with page=page compact=True only %}
         {{ status_labels|json_script:"export-status-labels" }}

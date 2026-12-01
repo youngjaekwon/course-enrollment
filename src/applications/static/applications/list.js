@@ -47,6 +47,7 @@ const selectPage = table.querySelector("[data-select-page]");
 const selection = document.querySelector("[data-selection]");
 
 let loadedQuery = null;
+let retryLoad = null;
 let searchTimer = 0;
 
 function slots(name) {
@@ -166,17 +167,17 @@ function showLoading() {
   emptyState.hidden = true;
   document.querySelector("[data-loading]").hidden = false;
   document.querySelector("[data-loaded]").hidden = true;
-  for (const control of document.querySelectorAll("[data-export]")) {
-    setState(control, "aria-disabled", true);
-  }
+  setExportable(false);
 }
 
 function showLoaded() {
   table.removeAttribute("aria-busy");
   document.querySelector("[data-loading]").hidden = true;
-  document.querySelector("[data-loaded]").hidden = false;
+}
+
+function setExportable(exportable) {
   for (const control of document.querySelectorAll("[data-export]")) {
-    setState(control, "aria-disabled", false);
+    setState(control, "aria-disabled", !exportable);
   }
 }
 
@@ -243,19 +244,27 @@ function resultCount(counts, query) {
   return counts[query.get("status") || "total"];
 }
 
+function pageSizeOf(query) {
+  return Number(query.get("page_size")) || DEFAULT_PAGE_SIZE;
+}
+
+function pageCountOf(count, query) {
+  return Math.max(Math.ceil(count / pageSizeOf(query)), 1);
+}
+
 function renderSummary(count, page, query) {
   setSlots("total", count);
-  const pageSize = Number(query.get("page_size")) || DEFAULT_PAGE_SIZE;
+  const pageSize = pageSizeOf(query);
   const first = (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, count);
   setSlots("range", count ? `(${first}–${last})` : "");
+  document.querySelector("[data-loaded]").hidden = false;
 }
 
 function renderPages(count, page, query) {
-  const pageSize = Number(query.get("page_size")) || DEFAULT_PAGE_SIZE;
   renderPagination(pagination, {
     page,
-    pageCount: Math.max(Math.ceil(count / pageSize), 1),
+    pageCount: pageCountOf(count, query),
     hrefFor: (number) => `?${withPage(query, number)}`,
   });
 }
@@ -270,42 +279,56 @@ function withPage(query, number) {
   return next;
 }
 
-function showEmpty(message) {
+function showEmpty(message, retry = null) {
   setSlots("empty", message);
+  retryLoad = retry;
+  emptyState.querySelector("[data-retry]").hidden = !retry;
   emptyState.hidden = false;
 }
 
-async function load(query) {
-  loadedQuery = query.toString();
-  showLoading();
+async function fetchList(query, counting) {
   try {
-    const [list, counts] = await Promise.all([
-      request(`${LIST_URL}?${query}`, { key: "applications" }),
-      request(`${COUNTS_URL}?${query}`, { key: "application-counts" }),
-    ]);
-    const page = Number(query.get("page")) || 1;
+    return [query, await request(`${LIST_URL}?${query}`, { key: "applications", handlesNotFound: true })];
+  } catch (error) {
+    if (error.status !== 404 || !query.has("page")) {
+      throw error;
+    }
+    const lastPage = withPage(query, pageCountOf(resultCount(await counting, query), query));
+    return [lastPage, await request(`${LIST_URL}?${lastPage}`, { key: "applications" })];
+  }
+}
+
+async function load(query, { replace = true } = {}) {
+  loadedQuery = null;
+  showLoading();
+  const counting = request(`${COUNTS_URL}?${query}`, { key: "application-counts" });
+  try {
+    const [[shown, list], counts] = await Promise.all([fetchList(query, counting), counting]);
+    if (shown.toString() !== readQuery().toString()) {
+      writeQuery(shown, { replace });
+    }
+    const page = Number(shown.get("page")) || 1;
     replaceRows(list.results.map(rowFor));
     renderCounts(counts);
-    renderSummary(list.count, page, query);
-    renderPages(list.count, page, query);
+    renderSummary(list.count, page, shown);
+    renderPages(list.count, page, shown);
     if (!list.count) {
       showEmpty("조건에 맞는 신청이 없습니다.");
     }
+    loadedQuery = shown.toString();
     showLoaded();
+    setExportable(true);
   } catch (error) {
     if (isAborted(error)) {
       return;
     }
-    handleLoadError(error, query);
+    showLoadError(error, () => load(query, { replace }));
   }
 }
 
-function handleLoadError(error, query) {
-  if (error.status === 404 && query.has("page")) {
-    go(withPage(query, 1), { replace: true });
-    return;
-  }
+function showLoadError(error, retry) {
   replaceRows([]);
+  pagination.hidden = true;
   showLoaded();
   if (error.kind === "invalid") {
     const messages = Object.values(error.fields).flat().join(" ");
@@ -313,29 +336,30 @@ function handleLoadError(error, query) {
     showEmpty("조건을 확인해 주세요.");
     return;
   }
-  showEmpty("목록을 불러오지 못했습니다.");
+  showEmpty("목록을 불러오지 못했습니다.", retry);
 }
 
 function go(query, { replace = false } = {}) {
   if (query.toString() === loadedQuery) {
     return;
   }
-  writeQuery(query, { replace });
   syncControls(query);
-  load(query);
+  load(query, { replace });
 }
 
-function applyFilters() {
+function applyFilters({ replace = false } = {}) {
   clearTimeout(searchTimer);
-  go(formToQuery(form));
+  go(formToQuery(form), { replace });
 }
 
 async function refreshCounts() {
   const query = readQuery();
   try {
-    const counts = await request(`${COUNTS_URL}?${query}`, { key: "application-counts" });
-    renderCounts(counts);
-    setSlots("total", resultCount(counts, query));
+    const counts = await request(`${COUNTS_URL}?${query}`, { key: "application-count-refresh" });
+    if (query.toString() === loadedQuery) {
+      renderCounts(counts);
+      setSlots("total", resultCount(counts, query));
+    }
   } catch {
     return;
   }
@@ -400,22 +424,30 @@ async function deleteApplication(item) {
   setBusy(button, true);
   try {
     await request(detailUrl(item), { method: "DELETE" });
+    const rows = rowItems();
+    const neighbour = rows[rows.indexOf(item) + 1] ?? rows[rows.indexOf(item) - 1];
     item.remove();
     showToast(`${item.dataset.name}님의 신청을 삭제했습니다.`);
-    afterRowsRemoved();
+    if (neighbour) {
+      focusRow(neighbour);
+      updateSelection();
+      refreshCounts();
+    } else {
+      reloadRows();
+    }
   } catch {
     setBusy(button, false);
   }
 }
 
-function afterRowsRemoved() {
-  if (rowItems().length) {
-    updateSelection();
-    refreshCounts();
-    return;
-  }
-  loadedQuery = null;
-  load(readQuery());
+function focusRow(item) {
+  const target = item?.querySelector("[data-row-toggle]") ?? emptyState.querySelector("button:not([hidden])");
+  target?.focus();
+}
+
+async function reloadRows() {
+  await load(readQuery());
+  focusRow(rowItems()[0]);
 }
 
 function selectedItems() {
@@ -443,8 +475,7 @@ async function bulkChangeStatus(button) {
       body: { public_ids: items.map((item) => item.dataset.publicId), status: target.value },
     });
     showToast(`${items.length}건을 ${target.selectedOptions[0].textContent} 바꿨습니다.`);
-    loadedQuery = null;
-    load(readQuery());
+    reloadRows();
   } catch (error) {
     if (error.kind === "invalid") {
       showToast("상태를 바꾸지 못했습니다. 목록을 새로 고친 뒤 다시 시도해 주세요.", { kind: "error" });
@@ -463,8 +494,7 @@ async function bulkDelete(button) {
       body: { public_ids: items.map((item) => item.dataset.publicId) },
     });
     showToast(`${items.length}건을 삭제했습니다.`);
-    loadedQuery = null;
-    load(readQuery());
+    reloadRows();
   } catch (error) {
     if (error.kind === "invalid") {
       showToast("삭제하지 못했습니다. 목록을 새로 고친 뒤 다시 시도해 주세요.", { kind: "error" });
@@ -543,7 +573,7 @@ document.addEventListener("change", (event) => {
 form.addEventListener("input", (event) => {
   if (event.target.name === "search") {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(applyFilters, SEARCH_DELAY_MS);
+    searchTimer = setTimeout(() => applyFilters({ replace: true }), SEARCH_DELAY_MS);
   }
 });
 
@@ -569,6 +599,10 @@ document.addEventListener("click", (event) => {
   }
   if (target.closest("[data-filter-reset]")) {
     resetFilters();
+    return;
+  }
+  if (target.closest("[data-retry]")) {
+    retryLoad();
     return;
   }
   const exportControl = target.closest("[data-export]");

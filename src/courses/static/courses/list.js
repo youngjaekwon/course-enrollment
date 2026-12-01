@@ -178,21 +178,15 @@ function updateEmptyState() {
 function setLoading(loading) {
   results.setAttribute("aria-busy", String(loading));
   document.querySelector("[data-loading]").hidden = !loading;
-  for (const link of orderingLinks) {
-    if (loading) {
-      link.setAttribute("aria-disabled", "true");
-    } else {
-      link.removeAttribute("aria-disabled");
-    }
+  if (!loading) {
+    more.removeAttribute("aria-disabled");
+    return;
   }
-  orderingSelect.disabled = loading;
-  pageSizeSelect.disabled = loading;
-  if (loading) {
-    for (const empty of document.querySelectorAll("[data-empty]")) {
-      empty.hidden = true;
-    }
-    list.replaceChildren(...Array.from({ length: SKELETON_ROWS }, () => cloneTemplate("course-skeleton")));
+  more.setAttribute("aria-disabled", "true");
+  for (const empty of document.querySelectorAll("[data-empty]")) {
+    empty.hidden = true;
   }
+  list.replaceChildren(...Array.from({ length: SKELETON_ROWS }, () => cloneTemplate("course-skeleton")));
 }
 
 function render(page, facets) {
@@ -245,16 +239,15 @@ async function apply(next, { replace = false, syncInputs = false } = {}) {
   }
   const previous = query;
   query = next;
-  writeQuery(query, { replace });
   syncControls({ syncInputs });
   try {
     await load();
+    writeQuery(next, { replace });
   } catch (error) {
     if (isAborted(error)) {
       return;
     }
     query = previous;
-    writeQuery(query, { replace: true });
     syncControls({ syncInputs: true });
   }
   updateEmptyState();
@@ -272,6 +265,9 @@ function searchNow(event) {
 }
 
 async function loadMore() {
+  if (more.hasAttribute("aria-disabled")) {
+    return;
+  }
   const requested = query;
   more.disabled = true;
   more.setAttribute("aria-busy", "true");
@@ -320,9 +316,7 @@ headerSearchInput.addEventListener("input", scheduleSearch);
 for (const link of orderingLinks) {
   link.addEventListener("click", (event) => {
     event.preventDefault();
-    if (!link.hasAttribute("aria-disabled")) {
-      apply(withParams(query, { ordering: link.dataset.ordering, page: null }));
-    }
+    apply(withParams(query, { ordering: link.dataset.ordering, page: null }));
   });
 }
 orderingSelect.addEventListener("change", () => {

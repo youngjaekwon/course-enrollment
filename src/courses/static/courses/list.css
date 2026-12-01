@@ -478,10 +478,6 @@
     font-weight: 700;
   }
 
-  .course-list__sort-link[aria-disabled="true"] {
-    pointer-events: none;
-  }
-
   .course-list__range {
     font-variant-numeric: tabular-nums;
   }

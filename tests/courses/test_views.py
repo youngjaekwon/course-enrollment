@@ -194,6 +194,22 @@ def test_list_row_links_to_course_and_apply_pages(
     assertInHTML('<p class="course-row__meta" data-slot="meta">입문 | 5주 | 2개 과정</p>', page)
 
 
+def test_list_row_detail_link_names_its_course(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    course = make_course("파이썬 기초")
+    course_url = reverse("courses:detail", kwargs={"slug": course.slug})
+
+    page = list_page(client)
+
+    assertInHTML(
+        f'<a class="button button--outline button--small" href="{course_url}" data-detail-link>'
+        '자세히 보기<span class="visually-hidden">: '
+        '<span data-slot="title">파이썬 기초</span></span></a>',
+        page,
+    )
+
+
 def test_list_page_renders_conditions_from_query(
     client: Client, make_course: Callable[..., Course]
 ) -> None:

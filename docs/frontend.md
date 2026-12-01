@@ -116,7 +116,7 @@
 
 | 모듈 | 내보내는 것 |
 |---|---|
-| `api.js` | `request(url, {method, body, key})`, `ApiError`, `isAborted(error)` |
+| `api.js` | `request(url, {method, body, key, handlesNotFound})`, `ApiError`, `isAborted(error)` |
 | `toast.js` | `showToast(message, {kind, action})`, `hideToast()` |
 | `form.js` | `showFieldErrors(form, fields)`, `setFieldError(control, message)`, `clearFieldErrors(form)` |
 | `query.js` | `readQuery()`, `formToQuery(form)`, `fillForm(form, query)`, `writeQuery(query, {replace})`, `onQueryChange(callback)` |
@@ -146,7 +146,7 @@
 | `unauthenticated` | 401 | 오류 토스트. 관리 화면은 로그인이 만료됐다고 알리고 다시 로그인 링크를 붙입니다 | 바꿔 둔 화면을 되돌립니다 |
 | `forbidden` | 403 | 오류 토스트. 관리 화면은 그 작업을 할 권한이 없다고 알립니다 | 바꿔 둔 화면을 되돌립니다 |
 | `network` | 연결 실패 | 오류 토스트 | 바꿔 둔 화면을 되돌립니다 |
-| `failed` | 그 밖의 응답 | 오류 토스트 | 바꿔 둔 화면을 되돌립니다 |
+| `failed` | 그 밖의 응답 | 오류 토스트. `handlesNotFound: true`면 404에는 띄우지 않습니다 | 바꿔 둔 화면을 되돌립니다. 범위를 넘은 페이지처럼 404를 화면이 처리하면 `handlesNotFound: true`로 부르고 토스트 없이 다른 페이지로 보냅니다 |
 
 같은 `key`로 새 요청을 보내면 이전 요청은 취소되고 `AbortError`로 끝납니다. 취소된 요청은 무시합니다.
 
@@ -182,7 +182,7 @@ row.querySelector("a").href = course.url;
 
 - 주소 쿼리 이름은 API 쿼리 이름과 같게 둡니다. 서버는 첫 화면을 같은 쿼리로 렌더링하고, JS는 같은 쿼리를 API에 그대로 붙입니다.
   - 관리 화면 목록은 서버가 조건 입력칸만 채우고, 표는 처음부터 JS가 그립니다([ADR 0041](adr/0041-admin-application-list-screen.md)).
-- 조건을 바꾸면 `formToQuery(form)`로 쿼리를 만들어 `writeQuery(query)`로 주소를 바꾸고 API를 다시 부릅니다. 검색어처럼 입력할 때마다 바뀌는 값은 입력을 멈춘 뒤 보내고, 그동안은 `{replace: true}`로 기록을 쌓지 않습니다.
+- 조건을 바꾸면 `formToQuery(form)`로 쿼리를 만들어 API를 다시 부르고, 불러오기에 성공하면 `writeQuery(query)`로 주소를 바꿉니다. 실패하면 주소와 기록을 그대로 둡니다. 검색어처럼 입력할 때마다 바뀌는 값은 입력을 멈춘 뒤 보내고, `{replace: true}`로 기록을 쌓지 않습니다.
 - 뒤로 가기는 `onQueryChange()`에서 `fillForm()`으로 조건을 되돌리고 다시 불러옵니다.
 - 조건이 바뀌면 `page`를 지웁니다.
 
