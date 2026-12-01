@@ -8,7 +8,7 @@
 |---|---|---|
 | [0001](0001-record-decisions-as-adr.md) | 결정 기록 방식: ADR | 승인 |
 | [0002](0002-ssr-templates-with-drf-api.md) | 화면은 SSR 템플릿, 데이터 교환은 DRF API | 승인, 일부 대체됨 (0013) |
-| [0003](0003-app-structure-and-data-model.md) | 앱 구성, 의존 방향, 데이터 모델 | 승인, 일부 대체됨 (0013), 의존 방향 확장 (0027) |
+| [0003](0003-app-structure-and-data-model.md) | 앱 구성, 의존 방향, 데이터 모델 | 승인, 일부 대체됨 (0013), 의존 방향 확장 (0027), 데이터 모델 확장 (0031) |
 | [0004](0004-runtime-environment.md) | 실행 환경: uv, Docker Compose, Nginx, Gunicorn | 승인, 일부 대체됨 (0026) |
 | [0005](0005-async-tasks-and-scheduling.md) | 비동기 작업과 스케줄: Celery, django-celery-beat | 승인, 일부 대체됨 (0022) |
 | [0006](0006-caching-strategy.md) | 공개 교육 데이터 캐싱 | 승인, 일부 대체됨 (0016) |
@@ -36,6 +36,7 @@
 | [0028](0028-personal-data-retention.md) | 개인정보 수집과 보관: 신청은 삭제를 요청할 때까지 보관 | 승인 |
 | [0029](0029-page-size-choices.md) | 페이지 크기: API마다 정한 값 중에서 고름 | 승인 |
 | [0030](0030-admin-bulk-actions-and-status-counts.md) | 관리자 신청 일괄 처리와 상태별 건수: 별도 API, 하나라도 없으면 전체 거부 | 승인 |
+| [0031](0031-course-classification-and-schedule.md) | 교육 분류와 일정: 분야는 관리자가 관리하는 모델, 기존 교육의 분류는 비워 둠 | 승인 |
 
 ## 템플릿
 

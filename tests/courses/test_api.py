@@ -1,15 +1,18 @@
+import datetime as dt
 from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import reverse
 
-from courses.models import Course
+from courses.models import CourseLevel, DeliveryMode
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from django.test import Client
     from pytest_django import DjangoAssertNumQueries
+
+    from courses.models import Course
 
 LIST_URL = reverse("courses:api-list")
 PAGE_SIZE = 20
@@ -31,9 +34,19 @@ def test_list_returns_only_active_courses_in_creation_order(
 
 
 @pytest.mark.django_db
-def test_list_item_identifies_course_by_slug_with_absolute_image_url(client: Client) -> None:
-    Course.objects.create(
-        title="파이썬 기초", summary="요약", description="설명", image="courses/cover.png"
+def test_list_item_shows_classification_schedule_and_curriculum_count(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    make_course(
+        "파이썬 기초",
+        category="웹 개발",
+        level=CourseLevel.BEGINNER,
+        delivery_mode=DeliveryMode.BLENDED,
+        image="courses/cover.png",
+        recruitment_deadline=dt.date(2099, 12, 4),
+        start_date=dt.date(2100, 1, 5),
+        end_date=dt.date(2100, 1, 29),
+        curriculum=("변수", "함수"),
     )
 
     response = client.get(LIST_URL)
@@ -46,11 +59,31 @@ def test_list_item_identifies_course_by_slug_with_absolute_image_url(client: Cli
             {
                 "slug": "파이썬-기초",
                 "title": "파이썬 기초",
-                "summary": "요약",
+                "summary": "파이썬 기초 요약",
                 "image": "http://testserver/media/courses/cover.png",
+                "category": {"slug": "웹-개발", "name": "웹 개발"},
+                "level": "BEGINNER",
+                "level_label": "초급",
+                "delivery_mode": "BLENDED",
+                "delivery_mode_label": "온오프라인",
+                "start_date": "2100-01-05",
+                "end_date": "2100-01-29",
+                "recruitment_deadline": "2099-12-04",
+                "curriculum_count": 2,
             }
         ],
     }
+
+
+@pytest.mark.django_db
+def test_course_without_classification_is_still_listed(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    make_course("분류 전 교육", category=None, level="", delivery_mode="")
+
+    item = client.get(LIST_URL).json()["results"][0]
+
+    assert (item["category"], item["level"], item["level_label"]) == (None, "", "")
 
 
 @pytest.mark.django_db
@@ -127,6 +160,14 @@ def test_detail_returns_course_with_curriculum_in_order(
         "summary": "파이썬 기초 요약",
         "description": "파이썬 기초 설명",
         "image": None,
+        "category": {"slug": "프로그래밍", "name": "프로그래밍"},
+        "level": "INTRODUCTORY",
+        "level_label": "입문",
+        "delivery_mode": "ONLINE",
+        "delivery_mode_label": "온라인",
+        "start_date": course.start_date.isoformat(),
+        "end_date": course.end_date.isoformat(),
+        "recruitment_deadline": course.recruitment_deadline.isoformat(),
         "curriculum": [
             {"title": "변수", "description": "값에 이름 붙이기"},
             {"title": "함수", "description": ""},
