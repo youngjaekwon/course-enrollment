@@ -1,54 +1,87 @@
 <tbody class="application-list__item">
-<tr class="application-list__row">
-<td class="table__check application-list__check"><input type="checkbox" data-select-row></td>
-<td class="application-list__created"><span class="application-list__meta-label">접수 </span><span data-slot="created"></span></td>
-<td class="application-list__name"><strong data-slot="name"></strong>{% include "components/icon.html" with name="memo" size=13 label="메모 있음" class="application-list__memo-icon" only %}</td>
-<td class="application-list__phone"><a class="application-list__tel" data-slot="phone" data-tel></a></td>
-<td class="application-list__email table__truncate" data-slot="email"></td>
-<td class="application-list__course table__truncate" data-slot="course"></td>
-<td class="application-list__contact"><span class="application-list__meta-label">연락 </span><span data-slot="contact"></span></td>
-<td class="application-list__status">
-<span class="application-list__status-control">
-<select class="application-list__status-select" data-row-status>{% for value, label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
-{% include "components/icon.html" with name="spinner" size=16 spin=True label="저장 중" class="application-list__saving" only %}
-{% include "components/icon.html" with name="check" size=16 label="저장됨" class="application-list__saved" only %}
-</span>
-</td>
-<td class="application-list__toggle"><button class="button button--compact" type="button" aria-expanded="false" data-row-toggle>상세</button></td>
-</tr>
-<tr class="table__detail application-list__detail" hidden>
-<td colspan="9">
-<div class="application-list__detail-grid">
-<section class="application-list__info">
-<h2 class="application-list__detail-title">신청 정보</h2>
-<dl class="info-list">
-<dt>전화번호</dt><dd><a class="application-list__tel" data-slot="phone"></a></dd>
-<dt>주소</dt><dd data-slot="address"></dd>
-<dt>개인정보 동의 일시</dt><dd data-slot="agreed"></dd>
-<dt>확인 메일</dt><dd data-slot="confirmation"></dd>
-<dt>안내 메일</dt><dd data-slot="reminder"></dd>
-</dl>
-</section>
-<div class="application-list__memo">
-<label class="application-list__detail-title" data-memo-label>관리자 메모</label>
-<textarea class="input input--compact application-list__memo-input" rows="3" data-memo></textarea>
-<div class="application-list__memo-footer">
-<span class="application-list__memo-status" role="status" data-memo-status>{% include "components/icon.html" with name="check" size=14 class="application-list__memo-saved" only %}<span data-slot="memo-status"></span></span>
-<button class="button button--accent button--compact" type="button" data-memo-save>{% include "components/icon.html" with name="spinner" size=14 spin=True class="button__spinner" only %}메모 저장</button>
-</div>
-</div>
-<div class="application-list__delete">
-<button class="button button--danger-outline button--compact" type="button" data-delete-ask>삭제</button>
-<div class="application-list__delete-confirm" data-delete-confirm hidden>
-<p class="application-list__delete-title">이 신청을 삭제할까요?</p>
-<p>삭제하면 되돌릴 수 없습니다. 내보낸 시트에는 남아 있습니다.</p>
-<div class="application-list__delete-actions">
-<button class="button button--danger button--compact" type="button" data-delete>{% include "components/icon.html" with name="spinner" size=14 spin=True class="button__spinner" only %}삭제 확인</button>
-<button class="button button--compact" type="button" data-delete-cancel>취소</button>
-</div>
-</div>
-</div>
-</div>
-</td>
-</tr>
+    <tr class="application-list__row">
+        <td class="table__check application-list__check">
+            <input type="checkbox" data-select-row>
+        </td>
+        <td class="application-list__created"><span class="application-list__meta-label">접수 </span><span data-slot="created"></span></td>
+        <td class="application-list__name">
+            <strong data-slot="name"></strong>
+            {% include "components/icon.html" with name="memo" size=13 label="메모 있음" class="application-list__memo-icon" only %}
+        </td>
+        <td class="application-list__phone">
+            <a class="application-list__tel" data-slot="phone" data-tel></a>
+        </td>
+        <td class="application-list__email table__truncate" data-slot="email"></td>
+        <td class="application-list__course table__truncate" data-slot="course"></td>
+        <td class="application-list__contact"><span class="application-list__meta-label">연락 </span><span data-slot="contact"></span></td>
+        <td class="application-list__status">
+            <span class="application-list__status-control">
+                <select class="application-list__status-select" data-row-status>{% for value, label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+                {% include "components/icon.html" with name="spinner" size=16 spin=True label="저장 중" class="application-list__saving" only %}
+                {% include "components/icon.html" with name="check" size=16 label="저장됨" class="application-list__saved" only %}
+            </span>
+        </td>
+        <td class="application-list__toggle">
+            <button class="button button--compact"
+                    type="button"
+                    aria-expanded="false"
+                    data-row-toggle>상세</button>
+        </td>
+    </tr>
+    <tr class="table__detail application-list__detail" hidden>
+        <td colspan="9">
+            <div class="application-list__detail-grid">
+                <section class="application-list__info">
+                    <h2 class="application-list__detail-title">신청 정보</h2>
+                    <dl class="info-list">
+                        <dt>전화번호</dt>
+                        <dd>
+                            <a class="application-list__tel" data-slot="phone"></a>
+                        </dd>
+                        <dt>주소</dt>
+                        <dd data-slot="address">
+                        </dd>
+                        <dt>개인정보 동의 일시</dt>
+                        <dd data-slot="agreed">
+                        </dd>
+                        <dt>확인 메일</dt>
+                        <dd data-slot="confirmation">
+                        </dd>
+                        <dt>안내 메일</dt>
+                        <dd data-slot="reminder">
+                        </dd>
+                    </dl>
+                </section>
+                <div class="application-list__memo">
+                    <label class="application-list__detail-title" data-memo-label>관리자 메모</label>
+                    <textarea class="input input--compact application-list__memo-input"
+                              rows="3"
+                              data-memo></textarea>
+                    <div class="application-list__memo-footer">
+                        <span class="application-list__memo-status" role="status" data-memo-status>
+                            {% include "components/icon.html" with name="check" size=14 class="application-list__memo-saved" only %}
+                            <span data-slot="memo-status"></span></span>
+                        <button class="button button--accent button--compact"
+                                type="button"
+                                data-memo-save>{% include "components/icon.html" with name="spinner" size=14 spin=True class="button__spinner" only %}메모 저장</button>
+                    </div>
+                </div>
+                <div class="application-list__delete">
+                    <button class="button button--danger-outline button--compact"
+                            type="button"
+                            data-delete-ask>삭제</button>
+                    <div class="application-list__delete-confirm" data-delete-confirm hidden>
+                        <p class="application-list__delete-title">이 신청을 삭제할까요?</p>
+                        <p>삭제하면 되돌릴 수 없습니다. 내보낸 시트에는 남아 있습니다.</p>
+                        <div class="application-list__delete-actions">
+                            <button class="button button--danger button--compact"
+                                    type="button"
+                                    data-delete>{% include "components/icon.html" with name="spinner" size=14 spin=True class="button__spinner" only %}삭제 확인</button>
+                            <button class="button button--compact" type="button" data-delete-cancel>취소</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </td>
+    </tr>
 </tbody>

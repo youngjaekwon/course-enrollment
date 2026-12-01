@@ -83,9 +83,7 @@ function courseRow(course, number) {
   const row = cloneTemplate("course-row", {
     number: `${number}.`,
     title: course.title,
-    meta: [course.level_label, course.duration_label, `${course.curriculum_count}개 과정`]
-      .filter(Boolean)
-      .join(" | "),
+    meta: [course.level_label, course.duration_label, `${course.curriculum_count}개 과정`].filter(Boolean).join(" | "),
     summary: course.summary,
     deadline: koreanDate(course.recruitment_deadline, { omitCurrentYear: true }),
     d_day: course.days_until_deadline ? `D-${course.days_until_deadline}` : "D-day",
@@ -211,8 +209,7 @@ function render(page, facets) {
   updateCounts(filters, facets);
   const search = query.get("search");
   document.querySelector("[data-title]").textContent = search ? `‘${search}’ 검색 결과` : "모집 중인 교육";
-  document.querySelector("[data-range]").textContent =
-    `${start}–${start + page.results.length - 1} / ${page.count}`;
+  document.querySelector("[data-range]").textContent = `${start}–${start + page.results.length - 1} / ${page.count}`;
   renderPagination(pagination, {
     page: pageNumber,
     pageCount: Math.max(1, Math.ceil(page.count / pageSize)),

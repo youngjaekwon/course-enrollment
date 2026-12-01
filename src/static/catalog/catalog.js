@@ -10,7 +10,10 @@ const UNREACHABLE_URL = "http://127.0.0.1:9/";
 const THROTTLE_ATTEMPTS = 12;
 
 const toastDemos = {
-  success: () => showToast("Google Sheets로 49건을 내보냈습니다.", { action: { label: "시트 열기", href: "#c-toast", newTab: true } }),
+  success: () =>
+    showToast("Google Sheets로 49건을 내보냈습니다.", {
+      action: { label: "시트 열기", href: "#c-toast", newTab: true },
+    }),
   progress: () => showToast("내보내는 중입니다.", { kind: "progress" }),
   error: () => showToast("입력 내용을 확인해 주세요.", { kind: "error" }),
 };

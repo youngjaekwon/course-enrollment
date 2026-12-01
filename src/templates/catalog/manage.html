@@ -1,102 +1,161 @@
 {% extends "layouts/manage.html" %}
 {% load static %}
 {% block title %}관리 화면 컴포넌트 목록{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'catalog/catalog.css' %}">{% endblock %}
-{% block scripts %}<script type="module" src="{% static 'catalog/catalog.js' %}"></script>{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'catalog/catalog.css' %}">
+{% endblock %}
+{% block scripts %}
+    <script type="module" src="{% static 'catalog/catalog.js' %}"></script>
+{% endblock %}
 {% block content %}
-<div class="catalog">
-<h1 class="catalog__title">관리 화면 컴포넌트 목록</h1>
-<p class="catalog__lead">관리 화면 레이아웃(<code>layouts/manage.html</code>)과 관리 화면에서 쓰는 변형입니다. 왼쪽 메뉴와 사용자 정보는 staff로 로그인해야 보입니다. 공개 화면은 <a href="{% url 'component-catalog' %}">컴포넌트 목록</a>에 있습니다.</p>
-
-<section class="catalog__section" aria-labelledby="m-button">
-<h2 id="m-button">작은 버튼 <code>.button--compact</code></h2>
-<div class="catalog__row">
-<button class="button button--compact" type="button">{% include "components/icon.html" with name="sheet" size=14 only %}Google Sheets로 내보내기</button>
-<button class="button button--compact" type="button">{% include "components/icon.html" with name="download" size=14 only %}CSV 다운로드</button>
-<button class="button button--accent button--compact" type="button">변경</button>
-<button class="button button--accent button--compact" type="button" disabled aria-busy="true">{% include "components/icon.html" with name="spinner" size=14 spin=True class="button__spinner" only %}메모 저장</button>
-<button class="button button--danger button--compact" type="button">삭제 확인</button>
-<button class="button button--danger-outline button--compact" type="button">선택 삭제</button>
-<button class="button button--compact" type="button" disabled>정렬</button>
-</div>
-</section>
-
-<section class="catalog__section" aria-labelledby="m-field">
-<h2 id="m-field">조건 입력칸 <code>.input--compact</code></h2>
-<div class="catalog__grid">
-{% include "components/field.html" with id="m-category" type="select" label="분야" options=options compact=True only %}
-{% include "components/field.html" with id="m-category-selected" type="select" label="분야(고른 조건)" options=options value="data" compact=True only %}
-{% include "components/field.html" with id="m-created-from" type="date" label="접수일 시작" value="2026-11-01" compact=True only %}
-{% include "components/field.html" with id="m-search" type="search" label="검색어" placeholder="이름, 이메일 또는 전화번호" compact=True only %}
-</div>
-<div class="chips" role="radiogroup" aria-label="상태">
-<button class="chip chip--strong" type="button" role="radio" aria-checked="true">전체</button>
-<button class="chip chip--strong" type="button" role="radio" aria-checked="false">접수</button>
-</div>
-</section>
-
-<section class="catalog__section" aria-labelledby="m-table">
-<h2 id="m-table">표 <code>.table</code></h2>
-<div class="table-scroll">
-<table class="table">
-<thead>
-<tr>
-<th class="table__check" scope="col"><input type="checkbox" aria-label="이 페이지 전체 선택"></th>
-<th scope="col" aria-sort="descending">접수일시{% include "components/icon.html" with name="arrow-down" size=12 only %}</th>
-<th scope="col">이름</th>
-<th scope="col">이메일</th>
-<th scope="col">교육</th>
-<th scope="col">상태</th>
-<th scope="col">관리</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="table__check"><input type="checkbox" aria-label="김민준 선택" checked></td>
-<td>2026-12-01 14:05</td>
-<td><strong>김민준</strong></td>
-<td class="table__truncate">minjun.kim@example.com</td>
-<td class="table__truncate">파이썬 기초</td>
-<td>접수</td>
-<td><button class="button button--compact" type="button" aria-expanded="false" aria-label="김민준 상세 보기">상세</button></td>
-</tr>
-<tr>
-<td class="table__check"><input type="checkbox" aria-label="이서연 선택"></td>
-<td>2026-12-01 10:48</td>
-<td><strong>이서연</strong></td>
-<td class="table__truncate">seoyeon.lee@example.com</td>
-<td class="table__truncate">실무자를 위한 Git과 GitHub 협업 기초: 브랜치, 코드 리뷰, 충돌 해결까지</td>
-<td>확인중</td>
-<td><button class="button button--compact" type="button" aria-expanded="true" aria-controls="m-detail" aria-label="이서연 상세 접기">접기</button></td>
-</tr>
-<tr class="table__detail" id="m-detail">
-<td colspan="7"><dl class="info-list"><dt>주소</dt><dd>(06236) 서울특별시 강남구 테헤란로 152, 12층</dd><dt>확인 메일</dt><dd>2026-12-01 10:48 발송</dd></dl></td>
-</tr>
-<tr aria-hidden="true">
-<td class="table__check"><span class="skeleton catalog__skeleton-box"></span></td>
-<td><span class="skeleton"></span></td>
-<td><span class="skeleton"></span></td>
-<td><span class="skeleton skeleton--muted"></span></td>
-<td><span class="skeleton skeleton--muted"></span></td>
-<td><span class="skeleton"></span></td>
-<td><span class="skeleton skeleton--muted"></span></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-
-<section class="catalog__section" aria-labelledby="m-pagination">
-<h2 id="m-pagination">페이지 이동 <code>compact=True</code></h2>
-<p>모바일 폭에서 이전, 현재 쪽, 다음만 보입니다.</p>
-{% include "components/pagination.html" with page=page compact=True only %}
-</section>
-
-<section class="catalog__section" aria-labelledby="m-fetch">
-<h2 id="m-fetch">로그인 만료와 권한 없음</h2>
-<p>로그아웃한 상태에서 401을 누르면 "다시 로그인" 링크가 있는 오류 토스트가 뜹니다. 상태 변경 권한이 없는 staff로 403을 누르면 권한이 없다는 오류 토스트가 뜹니다.</p>
-<div class="catalog__row"><button class="button button--compact" type="button" data-fetch-demo="unauthenticated">401 로그인 만료</button><button class="button button--compact" type="button" data-fetch-demo="forbidden">403 권한 없음</button></div>
-<output class="catalog__log" data-fetch-log></output>
-</section>
-</div>
+    <div class="catalog">
+        <h1 class="catalog__title">관리 화면 컴포넌트 목록</h1>
+        <p class="catalog__lead">관리 화면 레이아웃(<code>layouts/manage.html</code>)과 관리 화면에서 쓰는 변형입니다. 왼쪽 메뉴와 사용자 정보는 staff로 로그인해야 보입니다. 공개 화면은 <a href="{% url 'component-catalog' %}">컴포넌트 목록</a>에 있습니다.</p>
+        <section class="catalog__section" aria-labelledby="m-button">
+            <h2 id="m-button">작은 버튼 <code>.button--compact</code></h2>
+            <div class="catalog__row">
+                <button class="button button--compact"
+                        type="button">{% include "components/icon.html" with name="sheet" size=14 only %}Google Sheets로 내보내기</button>
+                <button class="button button--compact"
+                        type="button">{% include "components/icon.html" with name="download" size=14 only %}CSV 다운로드</button>
+                <button class="button button--accent button--compact" type="button">변경</button>
+                <button class="button button--accent button--compact"
+                        type="button"
+                        disabled
+                        aria-busy="true">{% include "components/icon.html" with name="spinner" size=14 spin=True class="button__spinner" only %}메모 저장</button>
+                <button class="button button--danger button--compact" type="button">삭제 확인</button>
+                <button class="button button--danger-outline button--compact" type="button">선택 삭제</button>
+                <button class="button button--compact" type="button" disabled>정렬</button>
+            </div>
+        </section>
+        <section class="catalog__section" aria-labelledby="m-field">
+            <h2 id="m-field">조건 입력칸 <code>.input--compact</code></h2>
+            <div class="catalog__grid">
+                {% include "components/field.html" with id="m-category" type="select" label="분야" options=options compact=True only %}
+                {% include "components/field.html" with id="m-category-selected" type="select" label="분야(고른 조건)" options=options value="data" compact=True only %}
+                {% include "components/field.html" with id="m-created-from" type="date" label="접수일 시작" value="2026-11-01" compact=True only %}
+                {% include "components/field.html" with id="m-search" type="search" label="검색어" placeholder="이름, 이메일 또는 전화번호" compact=True only %}
+            </div>
+            <div class="chips" role="radiogroup" aria-label="상태">
+                <button class="chip chip--strong"
+                        type="button"
+                        role="radio"
+                        aria-checked="true">전체</button>
+                <button class="chip chip--strong"
+                        type="button"
+                        role="radio"
+                        aria-checked="false">접수</button>
+            </div>
+        </section>
+        <section class="catalog__section" aria-labelledby="m-table">
+            <h2 id="m-table">표 <code>.table</code></h2>
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="table__check" scope="col">
+                                <input type="checkbox" aria-label="이 페이지 전체 선택">
+                            </th>
+                            <th scope="col"
+                                aria-sort="descending">접수일시{% include "components/icon.html" with name="arrow-down" size=12 only %}</th>
+                            <th scope="col">이름</th>
+                            <th scope="col">이메일</th>
+                            <th scope="col">교육</th>
+                            <th scope="col">상태</th>
+                            <th scope="col">관리</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="table__check">
+                                <input type="checkbox" aria-label="김민준 선택" checked>
+                            </td>
+                            <td>2026-12-01 14:05</td>
+                            <td><strong>김민준</strong></td>
+                            <td class="table__truncate">minjun.kim@example.com</td>
+                            <td class="table__truncate">파이썬 기초</td>
+                            <td>접수</td>
+                            <td>
+                                <button class="button button--compact"
+                                        type="button"
+                                        aria-expanded="false"
+                                        aria-label="김민준 상세 보기">상세</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="table__check">
+                                <input type="checkbox" aria-label="이서연 선택">
+                            </td>
+                            <td>2026-12-01 10:48</td>
+                            <td><strong>이서연</strong></td>
+                            <td class="table__truncate">seoyeon.lee@example.com</td>
+                            <td class="table__truncate">실무자를 위한 Git과 GitHub 협업 기초: 브랜치, 코드 리뷰, 충돌 해결까지</td>
+                            <td>확인중</td>
+                            <td>
+                                <button class="button button--compact"
+                                        type="button"
+                                        aria-expanded="true"
+                                        aria-controls="m-detail"
+                                        aria-label="이서연 상세 접기">접기</button>
+                            </td>
+                        </tr>
+                        <tr class="table__detail" id="m-detail">
+                            <td colspan="7">
+                                <dl class="info-list">
+                                    <dt>주소</dt>
+                                    <dd>
+                                        (06236) 서울특별시 강남구 테헤란로 152, 12층
+                                    </dd>
+                                    <dt>확인 메일</dt>
+                                    <dd>
+                                        2026-12-01 10:48 발송
+                                    </dd>
+                                </dl>
+                            </td>
+                        </tr>
+                        <tr aria-hidden="true">
+                            <td class="table__check">
+                                <span class="skeleton catalog__skeleton-box"></span>
+                            </td>
+                            <td>
+                                <span class="skeleton"></span>
+                            </td>
+                            <td>
+                                <span class="skeleton"></span>
+                            </td>
+                            <td>
+                                <span class="skeleton skeleton--muted"></span>
+                            </td>
+                            <td>
+                                <span class="skeleton skeleton--muted"></span>
+                            </td>
+                            <td>
+                                <span class="skeleton"></span>
+                            </td>
+                            <td>
+                                <span class="skeleton skeleton--muted"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="catalog__section" aria-labelledby="m-pagination">
+            <h2 id="m-pagination">페이지 이동 <code>compact=True</code></h2>
+            <p>모바일 폭에서 이전, 현재 쪽, 다음만 보입니다.</p>
+            {% include "components/pagination.html" with page=page compact=True only %}
+        </section>
+        <section class="catalog__section" aria-labelledby="m-fetch">
+            <h2 id="m-fetch">로그인 만료와 권한 없음</h2>
+            <p>로그아웃한 상태에서 401을 누르면 "다시 로그인" 링크가 있는 오류 토스트가 뜹니다. 상태 변경 권한이 없는 staff로 403을 누르면 권한이 없다는 오류 토스트가 뜹니다.</p>
+            <div class="catalog__row">
+                <button class="button button--compact"
+                        type="button"
+                        data-fetch-demo="unauthenticated">401 로그인 만료</button><button class="button button--compact"
+                                                                                     type="button"
+                                                                                     data-fetch-demo="forbidden">403 권한 없음</button>
+            </div>
+            <output class="catalog__log" data-fetch-log></output>
+        </section>
+    </div>
 {% endblock %}

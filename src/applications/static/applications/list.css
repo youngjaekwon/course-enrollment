@@ -473,7 +473,9 @@
     grid-area: toggle;
   }
 
-  .application-list__item--skeleton .application-list__row > td:not(.application-list__name, .application-list__status) {
+  .application-list__item--skeleton
+    .application-list__row
+    > td:not(.application-list__name, .application-list__status) {
     min-width: 80px;
   }
 
