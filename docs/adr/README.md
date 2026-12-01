@@ -24,7 +24,7 @@
 | [0016](0016-course-cache-keys.md) | 교육 캐시: 목록은 키 하나, 상세는 slug별 키, 커밋 뒤 무효화 | 승인, 일부 대체됨 (0032) |
 | [0017](0017-parallel-worktrees.md) | 병렬 작업: worktree마다 compose 프로젝트와 포트를 나눔 | 승인 |
 | [0018](0018-application-abuse-prevention.md) | 신청 남용 방지: IP별 분당 10회 제한과 honeypot | 승인 |
-| [0019](0019-admin-application-api.md) | 관리자 신청 API: 세션 인증만 받고, 필터는 serializer로 검증 | 승인 |
+| [0019](0019-admin-application-api.md) | 관리자 신청 API: 세션 인증만 받고, 필터는 serializer로 검증 | 승인, 일부 대체됨 (0036) |
 | [0020](0020-google-sheets-export.md) | Google Sheets 내보내기: 선택 연동, 내보낼 때마다 새 탭, 지금은 동기 처리 | 승인, 일부 대체됨 (0023) |
 | [0021](0021-confirmation-mail-recovery.md) | 확인 메일 유실 대비: 미발송 재발송 스캔 | 승인 |
 | [0022](0022-reminder-mail-schedule.md) | 연락일 안내 메일: 당일 08~18시 매시 스캔 | 승인 |
@@ -32,7 +32,7 @@
 | [0024](0024-csv-export.md) | CSV 내보내기: 별도 경로, 연동과 상관없이 사용, 수식 차단 | 승인 |
 | [0025](0025-observability-pipeline.md) | 관측성 구성: OTLP는 Collector로, 로그는 컨테이너 stdout을 Alloy로 | 승인 |
 | [0026](0026-load-testing.md) | 부하 테스트: k6를 compose 네트워크 안에서 실행 | 승인 |
-| [0027](0027-shared-common-package.md) | 앱이 함께 쓰는 코드: 의존 방향 맨 아래의 `common` 패키지 | 승인 |
+| [0027](0027-shared-common-package.md) | 앱이 함께 쓰는 코드: 의존 방향 맨 아래의 `common` 패키지 | 승인, 일부 대체됨 (0036) |
 | [0028](0028-personal-data-retention.md) | 개인정보 수집과 보관: 신청은 삭제를 요청할 때까지 보관 | 승인 |
 | [0029](0029-page-size-choices.md) | 페이지 크기: API마다 정한 값 중에서 고름 | 승인 |
 | [0030](0030-admin-bulk-actions-and-status-counts.md) | 관리자 신청 일괄 처리와 상태별 건수: 별도 API, 하나라도 없으면 전체 거부 | 승인 |
@@ -41,6 +41,7 @@
 | [0033](0033-frontend-structure.md) | 화면 구현 구조: 클래스와 include 컴포넌트, 토큰 CSS, manifest로 만든 import map | 승인 |
 | [0034](0034-mail-content.md) | 메일 본문: HTML과 텍스트를 함께 보내고, 문의처와 사이트 주소는 settings에 둠 | 승인 |
 | [0035](0035-redact-search-in-logs-and-traces.md) | 접근 로그와 트레이스의 검색어 가리기: 남기는 곳마다 `search` 값만 가림 | 승인 |
+| [0036](0036-admin-api-model-permissions.md) | API 인증과 관리자 권한: 기본 인증은 세션 하나, 관리자 뷰마다 필요한 모델 권한을 확인 | 승인 |
 
 ## 템플릿
 

@@ -2,6 +2,7 @@ import datetime as dt
 from typing import TYPE_CHECKING
 
 import pytest
+from django.contrib.auth.models import Permission
 from django.core.cache import cache
 from django.utils import timezone
 from opentelemetry import metrics
@@ -135,7 +136,11 @@ def application_payload() -> Callable[..., dict[str, object]]:
 
 @pytest.fixture
 def staff_user(django_user_model: type[User]) -> User:
-    return django_user_model.objects.create_user("staff", is_staff=True)
+    user = django_user_model.objects.create_user("staff", is_staff=True)
+    user.user_permissions.set(
+        Permission.objects.filter(content_type__app_label__in=("applications", "exports"))
+    )
+    return user
 
 
 @pytest.fixture
