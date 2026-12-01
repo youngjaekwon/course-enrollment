@@ -1,6 +1,23 @@
+from typing import Any
+
+from django.db.models import Q
 from rest_framework import serializers
 
-from courses.models import Category, Course, CurriculumItem
+from courses.models import (
+    CLOSING_SOON_DAYS,
+    Category,
+    Course,
+    CourseLevel,
+    CurriculumItem,
+    DeliveryMode,
+    closing_soon_condition,
+)
+
+COURSE_ORDERINGS = (
+    ("recruitment_deadline", "마감 임박순"),
+    ("-created_at", "최신순"),
+    ("title", "이름순"),
+)
 
 
 class CategorySerializer(serializers.ModelSerializer[Category]):
@@ -61,3 +78,75 @@ class CourseDetailSerializer(CourseSummarySerializer):
             "recruitment_deadline",
             "curriculum",
         )
+
+
+class CourseFilterSerializer(serializers.Serializer[None]):
+    search = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        help_text="교육명과 한 줄 소개에서 찾습니다. 띄어 쓴 낱말이 모두 들어 있는 교육입니다.",
+    )
+    category = serializers.SlugRelatedField(
+        slug_field="slug",
+        queryset=Category.objects.all(),
+        many=True,
+        required=False,
+        help_text="분야 slug입니다. 여러 번 주면 그중 한 분야에 속한 교육입니다.",
+    )
+    level = serializers.MultipleChoiceField(
+        choices=CourseLevel.choices,
+        required=False,
+        help_text="여러 번 주면 그중 한 난이도인 교육입니다.",
+    )
+    delivery_mode = serializers.MultipleChoiceField(
+        choices=DeliveryMode.choices,
+        required=False,
+        help_text="여러 번 주면 그중 한 진행 방식인 교육입니다.",
+    )
+    closing_soon = serializers.BooleanField(
+        required=False,
+        help_text=f"모집 마감까지 {CLOSING_SOON_DAYS}일 이하로 남은 교육만 봅니다.",
+    )
+
+    def conditions(self) -> dict[str, Q]:
+        filters: dict[str, Any] = self.validated_data
+        conditions: dict[str, Q] = {}
+        if terms := filters.get("search", "").split():
+            matches = (Q(title__icontains=term) | Q(summary__icontains=term) for term in terms)
+            conditions["search"] = Q(*matches)
+        if categories := filters.get("category"):
+            conditions["category"] = Q(category__in=categories)
+        if levels := filters.get("level"):
+            conditions["level"] = Q(level__in=levels)
+        if modes := filters.get("delivery_mode"):
+            conditions["delivery_mode"] = Q(delivery_mode__in=modes)
+        if filters.get("closing_soon"):
+            conditions["closing_soon"] = closing_soon_condition()
+        return conditions
+
+
+class CourseListFilterSerializer(CourseFilterSerializer):
+    ordering = serializers.ChoiceField(
+        choices=COURSE_ORDERINGS,
+        required=False,
+        help_text="없으면 등록 순서입니다. 값이 같은 교육은 등록 순서로 놓습니다.",
+    )
+
+
+class CourseFacetsSerializer(serializers.Serializer[dict[str, Any]]):
+    count = serializers.IntegerField(help_text="모든 조건에 맞는 교육 수입니다.")
+    category = serializers.DictField(
+        child=serializers.IntegerField(),
+        help_text="분야 slug별 교육 수입니다. 분야 조건만 빼고 셉니다.",
+    )
+    level = serializers.DictField(
+        child=serializers.IntegerField(),
+        help_text="난이도별 교육 수입니다. 난이도 조건만 빼고 셉니다.",
+    )
+    delivery_mode = serializers.DictField(
+        child=serializers.IntegerField(),
+        help_text="진행 방식별 교육 수입니다. 진행 방식 조건만 빼고 셉니다.",
+    )
+    closing_soon = serializers.IntegerField(
+        help_text="마감 임박 교육 수입니다. 마감 임박 조건만 빼고 셉니다."
+    )

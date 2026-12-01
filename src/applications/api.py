@@ -2,9 +2,7 @@ from typing import TYPE_CHECKING, Any, override
 
 from django.db.models import Count
 from rest_framework import generics, mixins, status
-from rest_framework.exceptions import ValidationError
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
@@ -26,6 +24,7 @@ from applications.serializers import (
     ApplicationSerializer,
 )
 from common.api import AdminAPIView
+from common.pagination import PageSizeChoicesPagination
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -53,29 +52,8 @@ class NewestFirstTiebreakOrderingFilter(OrderingFilter):
         return [*ordering, "-id"]
 
 
-class AdminApplicationPagination(PageNumberPagination):
-    page_size_query_param = "page_size"
+class AdminApplicationPagination(PageSizeChoicesPagination):
     page_size_choices = (20, 50)
-
-    @override
-    def get_page_size(self, request: Request) -> int | None:
-        requested = request.query_params.get(self.page_size_query_param)
-        if not requested:
-            return self.page_size
-        choices = [str(choice) for choice in self.page_size_choices]
-        if requested not in choices:
-            message = f"페이지 크기는 {', '.join(choices)} 중 하나여야 합니다."
-            raise ValidationError({self.page_size_query_param: [message]})
-        return int(requested)
-
-    @override
-    def get_schema_operation_parameters(self, view: APIView) -> list[dict[str, Any]]:
-        parameters = super().get_schema_operation_parameters(view)
-        for parameter in parameters:
-            if parameter["name"] == self.page_size_query_param:
-                parameter["description"] = "한 페이지의 개수입니다. 기본은 20입니다."
-                parameter["schema"]["enum"] = list(self.page_size_choices)
-        return parameters
 
 
 class AdminApplicationQueryView(AdminAPIView[Application]):

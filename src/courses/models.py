@@ -1,8 +1,10 @@
+import datetime as dt
 from typing import TYPE_CHECKING, Self
 
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models.functions import Coalesce
+from django.utils import timezone
 from django.utils.text import slugify
 
 if TYPE_CHECKING:
@@ -11,6 +13,7 @@ if TYPE_CHECKING:
     from django.db.models.base import ModelBase
 
 SLUG_MAX_LENGTH = 100
+CLOSING_SOON_DAYS = 7
 
 
 def slugify_title(title: str) -> str:
@@ -21,6 +24,12 @@ def validate_sluggable_title(title: str) -> None:
     if not slugify_title(title):
         message = "제목에 글자나 숫자가 하나 이상 있어야 합니다."
         raise ValidationError(message)
+
+
+def closing_soon_condition() -> models.Q:
+    today = timezone.localdate()
+    last_day = today + dt.timedelta(days=CLOSING_SOON_DAYS)
+    return models.Q(recruitment_deadline__range=(today, last_day))
 
 
 class Category(models.Model):
@@ -109,6 +118,13 @@ class Course(models.Model):
                 condition=models.Q(recruitment_deadline__lte=models.F("start_date")),
                 name="course_deadline_not_after_start",
                 violation_error_message="모집 마감일은 시작일보다 늦을 수 없습니다.",
+            ),
+        )
+        indexes = (
+            models.Index(
+                fields=("recruitment_deadline", "id"),
+                condition=models.Q(is_active=True),
+                name="course_open_deadline_idx",
             ),
         )
 

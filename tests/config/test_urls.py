@@ -12,7 +12,11 @@ def test_api_schema_documents_course_endpoints(client: Client) -> None:
     response = client.get(reverse("schema"), {"format": "json"})
 
     assert response.status_code == 200
-    assert {"/api/courses/", "/api/courses/{slug}/"} <= set(response.json()["paths"])
+    assert {
+        "/api/courses/",
+        "/api/course-facets/",
+        "/api/courses/{slug}/",
+    } <= set(response.json()["paths"])
 
 
 def test_swagger_ui_loads_api_schema_with_self_hosted_assets(client: Client) -> None:

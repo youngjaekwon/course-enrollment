@@ -21,7 +21,7 @@
 | [0013](0013-model-queries-and-serializers.md) | 앱 내부 레이어: 조회 조건은 모델에 두고 serializers를 나눔 | 승인, 레이어 목록 확장 (0015) |
 | [0014](0014-api-pagination.md) | API 페이지네이션: 페이지 번호 방식을 기본값으로 | 승인, 일부 대체됨 (0016, 0029) |
 | [0015](0015-api-docs.md) | API 문서: 운영은 staff 전용, Swagger UI 정적 파일은 직접 서빙 | 승인 |
-| [0016](0016-course-cache-keys.md) | 교육 캐시: 목록은 키 하나, 상세는 slug별 키, 커밋 뒤 무효화 | 승인 |
+| [0016](0016-course-cache-keys.md) | 교육 캐시: 목록은 키 하나, 상세는 slug별 키, 커밋 뒤 무효화 | 승인, 목록 캐시는 대체됨 (0032) |
 | [0017](0017-parallel-worktrees.md) | 병렬 작업: worktree마다 compose 프로젝트와 포트를 나눔 | 승인 |
 | [0018](0018-application-abuse-prevention.md) | 신청 남용 방지: IP별 분당 10회 제한과 honeypot | 승인 |
 | [0019](0019-admin-application-api.md) | 관리자 신청 API: 세션 인증만 받고, 필터는 serializer로 검증 | 승인 |
@@ -37,6 +37,7 @@
 | [0029](0029-page-size-choices.md) | 페이지 크기: API마다 정한 값 중에서 고름 | 승인 |
 | [0030](0030-admin-bulk-actions-and-status-counts.md) | 관리자 신청 일괄 처리와 상태별 건수: 별도 API, 하나라도 없으면 전체 거부 | 승인 |
 | [0031](0031-course-classification-and-schedule.md) | 교육 분류와 일정: 분야는 관리자가 관리하는 모델, 기존 교육의 분류는 비워 둠 | 승인 |
+| [0032](0032-course-list-queries.md) | 교육 목록 조회: 조건은 DB에서 거르고, 조건 없는 첫 페이지만 캐시 | 승인 |
 
 ## 템플릿
 
