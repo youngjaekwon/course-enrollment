@@ -1,7 +1,10 @@
+import datetime as dt
 from typing import TYPE_CHECKING, Self
 
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
+from django.db.models.functions import Coalesce
+from django.utils import timezone
 from django.utils.text import slugify
 
 if TYPE_CHECKING:
@@ -10,6 +13,7 @@ if TYPE_CHECKING:
     from django.db.models.base import ModelBase
 
 SLUG_MAX_LENGTH = 100
+CLOSING_SOON_DAYS = 7
 
 
 def slugify_title(title: str) -> str:
@@ -22,12 +26,58 @@ def validate_sluggable_title(title: str) -> None:
         raise ValidationError(message)
 
 
+def closing_soon_condition() -> models.Q:
+    today = timezone.localdate()
+    last_day = today + dt.timedelta(days=CLOSING_SOON_DAYS)
+    return models.Q(recruitment_deadline__range=(today, last_day))
+
+
+class Category(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    slug = models.SlugField(max_length=50, unique=True, allow_unicode=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ("order", "id")
+        verbose_name_plural = "categories"
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class CourseLevel(models.TextChoices):
+    INTRODUCTORY = "INTRODUCTORY", "입문"
+    BEGINNER = "BEGINNER", "초급"
+    INTERMEDIATE = "INTERMEDIATE", "중급"
+
+
+class DeliveryMode(models.TextChoices):
+    ONLINE = "ONLINE", "온라인"
+    OFFLINE = "OFFLINE", "오프라인"
+    BLENDED = "BLENDED", "온오프라인"
+
+
 class CourseQuerySet(models.QuerySet["Course"]):
     def active(self) -> Self:
         return self.filter(is_active=True)
 
+    def recruiting(self) -> Self:
+        return self.filter(recruitment_deadline__gte=timezone.localdate())
+
+    def with_category(self) -> Self:
+        return self.select_related("category")
+
     def with_curriculum(self) -> Self:
         return self.prefetch_related("curriculum_items")
+
+    def with_curriculum_count(self) -> Self:
+        counts = (
+            CurriculumItem.objects.filter(course=models.OuterRef("pk"))
+            .values("course")
+            .annotate(count=models.Count("pk"))
+            .values("count")
+        )
+        return self.annotate(curriculum_count=Coalesce(models.Subquery(counts), 0))
 
 
 class Course(models.Model):
@@ -39,11 +89,47 @@ class Course(models.Model):
     description = models.TextField()
     image = models.ImageField(upload_to="courses/", blank=True)
     is_active = models.BooleanField(default=True)
+    category = models.ForeignKey(
+        Category, on_delete=models.PROTECT, null=True, related_name="courses"
+    )
+    level = models.CharField(max_length=20, choices=CourseLevel)
+    delivery_mode = models.CharField(max_length=20, choices=DeliveryMode)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    recruitment_deadline = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
 
     objects = CourseQuerySet.as_manager()
 
     class Meta:
-        ordering = ("id",)
+        ordering = ("created_at", "id")
+        constraints = (
+            models.CheckConstraint(
+                condition=models.Q(level__in=["", *CourseLevel.values]),
+                name="course_valid_level",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(delivery_mode__in=["", *DeliveryMode.values]),
+                name="course_valid_delivery_mode",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(start_date__lte=models.F("end_date")),
+                name="course_start_not_after_end",
+                violation_error_message="시작일은 종료일보다 늦을 수 없습니다.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(recruitment_deadline__lte=models.F("start_date")),
+                name="course_deadline_not_after_start",
+                violation_error_message="모집 마감일은 시작일보다 늦을 수 없습니다.",
+            ),
+        )
+        indexes = (
+            models.Index(
+                fields=("recruitment_deadline", "id"),
+                condition=models.Q(is_active=True),
+                name="course_open_deadline_idx",
+            ),
+        )
 
     def __str__(self) -> str:
         return self.title
@@ -68,6 +154,10 @@ class Course(models.Model):
         if image_before_save and image_before_save != self._stored_image_name():
             storage = self.image.storage
             transaction.on_commit(lambda: storage.delete(image_before_save), robust=True)
+
+    @property
+    def is_recruiting(self) -> bool:
+        return self.recruitment_deadline >= timezone.localdate()
 
     def _stored_image_name(self) -> str:
         return Course.objects.filter(pk=self.pk).values_list("image", flat=True).first() or ""

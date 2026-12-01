@@ -60,6 +60,12 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
         )
         validators = ()
 
+    def validate_course(self, course: Course) -> Course:
+        if not course.is_recruiting:
+            message = "모집이 마감된 교육입니다."
+            raise serializers.ValidationError(message)
+        return course
+
     def validate_email(self, email: str) -> str:
         return email.lower()
 

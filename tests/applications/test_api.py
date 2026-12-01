@@ -57,6 +57,13 @@ def selection(*applications: Application, status: str = "COMPLETED") -> dict[str
 
 
 @pytest.fixture
+def seoul_today_just_after_midnight(monkeypatch: pytest.MonkeyPatch) -> dt.date:
+    just_after_midnight = dt.datetime(2026, 12, 2, 0, 10, tzinfo=SEOUL)
+    monkeypatch.setattr(timezone, "now", lambda: just_after_midnight)
+    return just_after_midnight.date()
+
+
+@pytest.fixture
 def filterable_applications(
     course: Course,
     make_course: Callable[..., Course],
@@ -134,6 +141,42 @@ def test_invalid_fields_are_reported_per_field(
         "privacy_agreed": ["개인정보 수집 및 이용에 동의해야 신청할 수 있습니다."],
     }
     assert not Application.objects.exists()
+
+
+@pytest.mark.django_db
+def test_course_past_its_deadline_in_seoul_time_is_closed(
+    client: Client,
+    make_course: Callable[..., Course],
+    application_payload: PayloadFactory,
+    seoul_today_just_after_midnight: dt.date,
+) -> None:
+    yesterday = seoul_today_just_after_midnight - dt.timedelta(days=1)
+    course = make_course("\ud30c\uc774\uc36c \uc785\ubb38", recruitment_deadline=yesterday)
+
+    response = client.post(CREATE_URL, application_payload(course), content_type=JSON)
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "course": ["\ubaa8\uc9d1\uc774 \ub9c8\uac10\ub41c \uad50\uc721\uc785\ub2c8\ub2e4."]
+    }
+    assert not Application.objects.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("days_left", [0, 1])
+def test_course_is_open_until_the_end_of_its_deadline(
+    client: Client,
+    make_course: Callable[..., Course],
+    application_payload: PayloadFactory,
+    seoul_today_just_after_midnight: dt.date,
+    days_left: int,
+) -> None:
+    deadline = seoul_today_just_after_midnight + dt.timedelta(days=days_left)
+    course = make_course("\ud30c\uc774\uc36c \uc785\ubb38", recruitment_deadline=deadline)
+
+    response = client.post(CREATE_URL, application_payload(course), content_type=JSON)
+
+    assert response.status_code == 201
 
 
 @pytest.mark.django_db

@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 import pytest
 from django.core.cache import cache
 from django.db import transaction
+from django.urls import reverse
 from redis.exceptions import ConnectionError as RedisConnectionError
 
 if TYPE_CHECKING:
@@ -12,7 +13,7 @@ if TYPE_CHECKING:
     from django.test import Client
     from pytest_django import DjangoCaptureOnCommitCallbacks
 
-    from courses.models import Course
+    from courses.models import Category, Course
 
 
 def curriculum_titles(client: Client, detail_url: str) -> list[str]:
@@ -46,6 +47,42 @@ def test_edited_course_is_shown_in_list_and_detail(
 
     assert listed_course_titles() == ["파이썬 중급"]
     assert client.get(course_detail_url(cached_course.slug)).json()["title"] == "파이썬 중급"
+
+
+@pytest.mark.django_db
+def test_changed_classification_is_shown_in_list_and_detail(
+    client: Client,
+    cached_course: Course,
+    make_category: Callable[[str], Category],
+    course_detail_url: Callable[[str], str],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    with django_capture_on_commit_callbacks(execute=True):
+        cached_course.category = make_category("데이터")
+        cached_course.save()
+
+    listed = client.get(reverse("courses:api-list")).json()["results"]
+    detail = client.get(course_detail_url(cached_course.slug)).json()
+    assert listed[0]["category"]["name"] == detail["category"]["name"] == "데이터"
+
+
+@pytest.mark.django_db
+def test_renamed_category_is_shown_in_list_and_detail(
+    client: Client,
+    cached_course: Course,
+    course_detail_url: Callable[[str], str],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    category = cached_course.category
+    assert category is not None
+
+    with django_capture_on_commit_callbacks(execute=True):
+        category.name = "개발"
+        category.save()
+
+    listed = client.get(reverse("courses:api-list")).json()["results"]
+    detail = client.get(course_detail_url(cached_course.slug)).json()
+    assert listed[0]["category"]["name"] == detail["category"]["name"] == "개발"
 
 
 @pytest.mark.django_db

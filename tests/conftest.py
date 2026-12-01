@@ -9,7 +9,7 @@ from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import InMemoryMetricReader, Sum
 
 from applications.models import Application
-from courses.models import Course
+from courses.models import Category, Course, CourseLevel, DeliveryMode, slugify_title
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -50,11 +50,37 @@ def counter_total(metric_reader: InMemoryMetricReader) -> Callable[..., int]:
 
 
 @pytest.fixture
-def make_course() -> Callable[..., Course]:
-    def make(title: str, *, is_active: bool = True, curriculum: tuple[str, ...] = ()) -> Course:
-        course = Course.objects.create(
-            title=title, summary=f"{title} 요약", description=f"{title} 설명", is_active=is_active
+def make_category() -> Callable[[str], Category]:
+    def make(name: str) -> Category:
+        category, _ = Category.objects.get_or_create(
+            name=name, defaults={"slug": slugify_title(name)}
         )
+        return category
+
+    return make
+
+
+@pytest.fixture
+def make_course(make_category: Callable[[str], Category]) -> Callable[..., Course]:
+    def make(
+        title: str,
+        *,
+        category: str | None = "프로그래밍",
+        curriculum: tuple[str, ...] = (),
+        **fields: object,
+    ) -> Course:
+        today = timezone.localdate()
+        defaults: dict[str, object] = {
+            "summary": f"{title} 요약",
+            "description": f"{title} 설명",
+            "category": make_category(category) if category else None,
+            "level": CourseLevel.INTRODUCTORY,
+            "delivery_mode": DeliveryMode.ONLINE,
+            "recruitment_deadline": today + dt.timedelta(days=30),
+            "start_date": today + dt.timedelta(days=31),
+            "end_date": today + dt.timedelta(days=60),
+        }
+        course = Course.objects.create(title=title, **(defaults | fields))
         for order, item_title in enumerate(curriculum, start=1):
             course.curriculum_items.create(order=order, title=item_title)
         return course

@@ -16,11 +16,8 @@ from applications.serializers import (
     AdminApplicationSerializer,
     ApplicationSerializer,
 )
-from common.schemas import FORBIDDEN_FOR_NON_STAFF, PAGE_OUT_OF_RANGE
+from common.schemas import FORBIDDEN_FOR_NON_STAFF, INVALID_FILTER, PAGE_OUT_OF_RANGE
 
-INVALID_ADMIN_FILTER = OpenApiResponse(
-    description="필터 값이 잘못됐습니다. 키는 파라미터 이름입니다."
-)
 APPLICATION_NOT_FOUND = OpenApiResponse(description="없는 신청입니다.")
 INVALID_SELECTION = OpenApiResponse(
     description=(
@@ -63,7 +60,7 @@ admin_application_list_schema = extend_schema(
     parameters=[AdminApplicationFilterSerializer],
     responses={
         200: AdminApplicationSerializer,
-        400: INVALID_ADMIN_FILTER,
+        400: INVALID_FILTER,
         403: FORBIDDEN_FOR_NON_STAFF,
         404: PAGE_OUT_OF_RANGE,
     },
@@ -76,7 +73,7 @@ admin_application_status_counts_schema = extend_schema(
         "상태별 건수와 전체 건수입니다. `status`는 보내도 무시합니다."
     ),
     parameters=[AdminApplicationCountFilterSerializer],
-    responses={200: STATUS_COUNTS, 400: INVALID_ADMIN_FILTER, 403: FORBIDDEN_FOR_NON_STAFF},
+    responses={200: STATUS_COUNTS, 400: INVALID_FILTER, 403: FORBIDDEN_FOR_NON_STAFF},
 )
 
 admin_application_bulk_status_schema = extend_schema(
