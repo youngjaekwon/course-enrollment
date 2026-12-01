@@ -1,5 +1,41 @@
 {% extends "layouts/manage.html" %}
+{% load static %}
 {% block title %}내보내기 기록{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'exports/list.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'exports/list.js' %}"></script>{% endblock %}
 {% block content %}
-<h1>내보내기 기록</h1>
+<div class="export-list">
+<div class="export-list__heading">
+<h1 class="export-list__title">내보내기 기록</h1>
+<p class="export-list__lead">Google Sheets로 내보낸 기록입니다. 실패한 기록에는 사유가 남습니다.</p>
+</div>
+<p class="export-list__summary">
+<span class="loading-status" role="status" data-loading>{% include "components/icon.html" with name="spinner" size=16 spin=True only %}불러오는 중</span>
+<span aria-live="polite" data-loaded hidden>총 <strong data-slot="total"></strong>건</span>
+</p>
+<div class="table-scroll export-list__table-scroll">
+<table class="table export-list__table" aria-label="내보내기 기록" aria-busy="true" data-table>
+<thead>
+<tr>
+<th class="export-list__created" scope="col">내보낸 시각</th>
+<th class="export-list__status" scope="col">상태</th>
+<th class="export-list__count" scope="col">건수</th>
+<th class="export-list__sheet" scope="col">시트</th>
+<th class="export-list__error" scope="col">실패 사유</th>
+</tr>
+</thead>
+<tbody data-rows>
+{% for _ in skeleton_rows %}{% include "exports/_skeleton_row.html" only %}{% endfor %}
+</tbody>
+</table>
+</div>
+<div class="export-list__empty" data-empty hidden>
+<p data-slot="empty">아직 내보낸 기록이 없습니다.</p>
+<a class="button button--compact" href="{% url 'applications:manage-list' %}">신청 목록으로</a>
+</div>
+{% include "components/pagination.html" with page=page compact=True only %}
+{{ status_labels|json_script:"export-status-labels" }}
+<template id="export-row">{% include "exports/_export_row.html" only %}</template>
+<template id="export-skeleton">{% include "exports/_skeleton_row.html" only %}</template>
+</div>
 {% endblock %}

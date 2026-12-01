@@ -1,0 +1,167 @@
+.export-list__title {
+  font: var(--text-headline-md);
+}
+
+.export-list__lead {
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+  font: var(--text-body-sm);
+}
+
+.export-list__summary {
+  margin-top: var(--space-4);
+  padding-bottom: 10px;
+  font: var(--text-body-sm);
+}
+
+.export-list__summary strong {
+  color: var(--color-primary);
+}
+
+.export-list__table {
+  table-layout: fixed;
+}
+
+.export-list__table th.export-list__created {
+  width: 140px;
+}
+
+.export-list__table th:is(.export-list__status, .export-list__count) {
+  width: 72px;
+}
+
+.export-list__table th.export-list__sheet {
+  width: 30%;
+}
+
+.export-list__table td:is(.export-list__created, .export-list__count) {
+  white-space: nowrap;
+}
+
+.export-list__table td.export-list__error {
+  padding-block: var(--space-2);
+  color: var(--color-muted);
+}
+
+.export-list__state {
+  font-weight: 700;
+}
+
+.export-list__state[data-status="QUEUED"] {
+  color: var(--color-subtle);
+}
+
+.export-list__state[data-status="FAILED"] {
+  color: var(--color-error);
+}
+
+.export-list__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+}
+
+.export-list__link > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.export-list__empty {
+  padding-block: var(--space-12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+}
+
+.export-list .pagination {
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 767px) {
+  .export-list__table-scroll {
+    margin-inline: calc(-1 * var(--page-margin));
+    overflow: visible;
+  }
+
+  .export-list__table,
+  .export-list__table tbody {
+    display: block;
+  }
+
+  .export-list__table thead {
+    display: none;
+  }
+
+  .export-list__row {
+    padding: 14px var(--page-margin);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "status created"
+      "count sheet"
+      "error error";
+    gap: var(--space-1) var(--space-3);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .export-list__table .export-list__row > td {
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .export-list__row > .export-list__status {
+    grid-area: status;
+  }
+
+  .export-list__row > .export-list__created {
+    grid-area: created;
+    justify-self: end;
+    color: var(--color-muted);
+    font: var(--text-caption);
+  }
+
+  .export-list__row > .export-list__count {
+    grid-area: count;
+  }
+
+  .export-list__row > .export-list__sheet {
+    grid-area: sheet;
+    min-width: 0;
+  }
+
+  .export-list__row > .export-list__error {
+    grid-area: error;
+    font: var(--text-caption);
+  }
+
+  .export-list__row > .export-list__error:empty {
+    display: none;
+  }
+
+  .export-list__row--skeleton > td {
+    min-width: 64px;
+  }
+}
+
+@media (min-width: 768px) {
+  .export-list__heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .export-list__lead {
+    margin-top: 0;
+    font: var(--text-body-md);
+  }
+
+  .export-list__summary {
+    margin-top: var(--space-6);
+  }
+}
