@@ -161,7 +161,7 @@ def test_export_is_not_found_when_sheets_is_not_configured(
 
 
 @pytest.mark.django_db
-def test_anonymous_and_non_staff_users_cannot_export_or_see_results(
+def test_anonymous_user_must_log_in_and_non_staff_user_is_forbidden_from_exports(
     client: Client, django_user_model: type[User], google_sheet: FakeSpreadsheet
 ) -> None:
     export = SheetsExport.objects.create(application_count=0)
@@ -181,7 +181,8 @@ def test_anonymous_and_non_staff_users_cannot_export_or_see_results(
     client.force_login(django_user_model.objects.create_user("member"))
     member = statuses()
 
-    assert anonymous == member == [403, 403, 403, 403]
+    assert anonymous == [401, 401, 401, 401]
+    assert member == [403, 403, 403, 403]
     assert google_sheet.worksheets == []
 
 

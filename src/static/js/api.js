@@ -74,6 +74,10 @@ async function errorFrom(response) {
     const retryAfter = Number.parseInt(response.headers.get("Retry-After"), 10) || 0;
     return new ApiError("throttled", { status, retryAfter });
   }
+  if (status === 401) {
+    notifyLoggedOut();
+    return new ApiError("unauthenticated", { status });
+  }
   if (status === 403) {
     notifyForbidden();
     return new ApiError("forbidden", { status });
@@ -82,18 +86,32 @@ async function errorFrom(response) {
   return new ApiError("failed", { status });
 }
 
-function notifyForbidden() {
+function notifyLoggedOut() {
   const loginUrl = metaContent("login-url");
   if (!loginUrl) {
-    showToast("요청을 처리하지 못했습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.", {
-      kind: "error",
-    });
+    showRefreshToast();
     return;
   }
   const next = encodeURIComponent(location.pathname + location.search);
   showToast("로그인이 만료되었습니다. 다시 로그인해 주세요.", {
     kind: "error",
     action: { label: "다시 로그인", href: `${loginUrl}?next=${next}` },
+  });
+}
+
+function notifyForbidden() {
+  if (!metaContent("login-url")) {
+    showRefreshToast();
+    return;
+  }
+  showToast("이 작업을 할 권한이 없습니다. 권한이 필요하면 담당자에게 요청해 주세요.", {
+    kind: "error",
+  });
+}
+
+function showRefreshToast() {
+  showToast("요청을 처리하지 못했습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.", {
+    kind: "error",
   });
 }
 

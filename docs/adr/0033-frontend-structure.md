@@ -1,6 +1,6 @@
 # 0033. 화면 구현 구조: 클래스와 include 컴포넌트, 토큰 CSS, manifest로 만든 import map
 
-- 상태: 승인
+- 상태: 승인, `fetch`의 403 안내는 대체됨 ([0040](0040-manage-access-401-and-page-permissions.md))
 - 날짜: 2026-12-01
 
 ## 맥락

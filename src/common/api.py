@@ -13,6 +13,8 @@ if TYPE_CHECKING:
 
 type PermissionsByMethod = Mapping[str, tuple[str, ...]]
 
+SESSION_AUTH_SCHEME = "Session"
+
 
 class HasRequiredPermissions(BasePermission):
     @override
@@ -25,3 +27,7 @@ class HasRequiredPermissions(BasePermission):
 class AdminAPIView[ModelT: Model](generics.GenericAPIView[ModelT]):
     permission_classes = (IsAdminUser, HasRequiredPermissions)
     required_permissions: ClassVar[PermissionsByMethod]
+
+    @override
+    def get_authenticate_header(self, request: Request) -> str:
+        return SESSION_AUTH_SCHEME

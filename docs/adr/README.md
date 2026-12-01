@@ -24,7 +24,7 @@
 | [0016](0016-course-cache-keys.md) | 교육 캐시: 목록은 키 하나, 상세는 slug별 키, 커밋 뒤 무효화 | 승인, 일부 대체됨 (0032) |
 | [0017](0017-parallel-worktrees.md) | 병렬 작업: worktree마다 compose 프로젝트와 포트를 나눔 | 승인 |
 | [0018](0018-application-abuse-prevention.md) | 신청 남용 방지: IP별 분당 10회 제한과 honeypot | 승인 |
-| [0019](0019-admin-application-api.md) | 관리자 신청 API: 세션 인증만 받고, 필터는 serializer로 검증 | 승인, 일부 대체됨 (0036, 0037) |
+| [0019](0019-admin-application-api.md) | 관리자 신청 API: 세션 인증만 받고, 필터는 serializer로 검증 | 승인, 일부 대체됨 (0036, 0037, 0040) |
 | [0020](0020-google-sheets-export.md) | Google Sheets 내보내기: 선택 연동, 내보낼 때마다 새 탭, 지금은 동기 처리 | 승인, 일부 대체됨 (0023) |
 | [0021](0021-confirmation-mail-recovery.md) | 확인 메일 유실 대비: 미발송 재발송 스캔 | 승인, 일부 대체됨 (0039) |
 | [0022](0022-reminder-mail-schedule.md) | 연락일 안내 메일: 당일 08~18시 매시 스캔 | 승인 |
@@ -38,13 +38,15 @@
 | [0030](0030-admin-bulk-actions-and-status-counts.md) | 관리자 신청 일괄 처리와 상태별 건수: 별도 API, 하나라도 없으면 전체 거부 | 승인 |
 | [0031](0031-course-classification-and-schedule.md) | 교육 분류와 일정: 분야는 관리자가 관리하는 모델, 기존 교육의 분류는 비워 둠 | 승인 |
 | [0032](0032-course-list-queries.md) | 교육 목록 조회: 모집 중인 교육을 DB에서 거르고, 조건 없는 첫 페이지만 캐시 | 승인 |
-| [0033](0033-frontend-structure.md) | 화면 구현 구조: 클래스와 include 컴포넌트, 토큰 CSS, manifest로 만든 import map | 승인 |
+| [0033](0033-frontend-structure.md) | 화면 구현 구조: 클래스와 include 컴포넌트, 토큰 CSS, manifest로 만든 import map | 승인, 일부 대체됨 (0040) |
 | [0034](0034-mail-content.md) | 메일 본문: HTML과 텍스트를 함께 보내고, 문의처와 사이트 주소는 settings에 둠 | 승인 |
 | [0035](0035-redact-search-in-logs-and-traces.md) | 접근 로그와 트레이스의 검색어 가리기: 남기는 곳마다 `search` 값만 가림 | 승인, 일부 대체됨 (0037) |
 | [0036](0036-admin-api-model-permissions.md) | API 인증과 관리자 권한: 기본 인증은 세션 하나, 관리자 뷰마다 필요한 모델 권한을 확인 | 승인 |
 | [0037](0037-list-filter-input.md) | 목록 필터 입력: 빈 값과 중복 값은 빼고, 정렬과 검색도 필터 serializer로 검증 | 승인 |
 | [0038](0038-application-admin-log-repr.md) | admin 기록의 신청 표시: `public_id`만 남기고, 쌓인 기록은 정리하지 않음 | 승인 |
 | [0039](0039-permanent-mail-rejection.md) | 메일 서버 오류: 받는 주소 거절은 다시 보내지 않고, 예외에는 종류와 응답 코드만 남김 | 승인 |
+| [0040](0040-manage-access-401-and-page-permissions.md) | 관리 화면 접근: 로그인하지 않은 API 요청은 401, 화면은 API와 같은 권한으로 막음 | 승인 |
+| [0041](0041-admin-application-list-screen.md) | 관리자 신청 목록 화면: 표는 처음부터 JS가 그리고, 모바일은 같은 표를 카드로 바꿈 | 승인 |
 
 ## 템플릿
 

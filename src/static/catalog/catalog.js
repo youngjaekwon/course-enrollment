@@ -5,6 +5,7 @@ import { showToast } from "../js/toast.js";
 
 const APPLICATIONS_URL = "/api/applications/";
 const ADMIN_APPLICATIONS_URL = "/api/admin/applications/";
+const BULK_STATUS_URL = "/api/admin/applications/bulk-status/";
 const UNREACHABLE_URL = "http://127.0.0.1:9/";
 const THROTTLE_ATTEMPTS = 12;
 
@@ -46,9 +47,13 @@ const fetchDemos = {
     }
     return `${THROTTLE_ATTEMPTS}번 보냈지만 429가 오지 않았습니다.`;
   },
-  async forbidden() {
+  async unauthenticated() {
     await request(ADMIN_APPLICATIONS_URL);
-    return "403이 오지 않았습니다. 로그아웃한 상태에서 확인해 주세요.";
+    return "401이 오지 않았습니다. 로그아웃한 상태에서 확인해 주세요.";
+  },
+  async forbidden() {
+    await request(BULK_STATUS_URL, { method: "POST", body: {} });
+    return "403이 오지 않았습니다. 상태 변경 권한이 없는 staff로 로그인해 확인해 주세요.";
   },
   async network() {
     await request(UNREACHABLE_URL);

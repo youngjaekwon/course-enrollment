@@ -14,6 +14,7 @@ from applications.schemas import (
     application_create_schema,
 )
 from applications.serializers import (
+    ADMIN_APPLICATION_PAGE_SIZES,
     AdminApplicationBulkStatusSerializer,
     AdminApplicationCountFilterSerializer,
     AdminApplicationFilterSerializer,
@@ -39,7 +40,7 @@ class ApplicationCreateView(generics.CreateAPIView[Application]):
 
 
 class AdminApplicationPagination(PageSizeChoicesPagination):
-    page_size_choices = (20, 50)
+    page_size_choices = ADMIN_APPLICATION_PAGE_SIZES
 
 
 class AdminApplicationQueryView(AdminAPIView[Application]):
