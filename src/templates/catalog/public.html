@@ -213,7 +213,7 @@
 
 <section class="catalog__section" aria-labelledby="c-fetch">
 <h2 id="c-fetch">fetch 공통 처리 <code>request()</code>, <code>showFieldErrors()</code></h2>
-<p>실제 API를 부릅니다. 403은 로그아웃한 상태에서 확인합니다. 429는 신청 API의 분당 제한을 넘을 때까지 보냅니다.</p>
+<p>실제 API를 부릅니다. 401은 로그아웃한 상태에서 확인합니다. 429는 신청 API의 분당 제한을 넘을 때까지 보냅니다.</p>
 <form class="catalog__grid" id="c-apply" novalidate>
 {% include "components/field.html" with id="name" label="이름" required=True only %}
 {% include "components/field.html" with id="email" type="email" label="이메일" required=True only %}
@@ -223,7 +223,7 @@
 <div class="catalog__row">
 <button class="button button--small" type="button" data-fetch-demo="invalid">400 필드 오류</button>
 <button class="button button--small" type="button" data-fetch-demo="throttled">429 요청 제한</button>
-<button class="button button--small" type="button" data-fetch-demo="forbidden">403 권한 없음</button>
+<button class="button button--small" type="button" data-fetch-demo="unauthenticated">401 로그인 안 됨</button>
 <button class="button button--small" type="button" data-fetch-demo="network">네트워크 오류</button>
 <button class="button button--small" type="button" data-fetch-demo="abort">이전 요청 취소</button>
 </div>

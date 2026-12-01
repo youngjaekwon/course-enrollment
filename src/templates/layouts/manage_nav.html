@@ -1,19 +1,24 @@
+{% url 'applications:manage-list' as applications_url %}{% url 'exports:manage-list' as exports_url %}
 <nav class="manage-nav" aria-label="관리 메뉴">
 <p class="manage-nav__title">신청 관리</p>
 <div class="manage-nav__body">
+{% if perms.applications.view_application or perms.exports.view_sheetsexport %}
 <div class="manage-nav__group">
 <p class="manage-nav__heading">신청</p>
 <ul class="manage-nav__list">
-<li><a class="manage-nav__link" href="/manage/applications/"{% if request.path == "/manage/applications/" %} aria-current="page"{% endif %}>신청 목록</a></li>
-<li><a class="manage-nav__link" href="/manage/exports/"{% if request.path == "/manage/exports/" %} aria-current="page"{% endif %}>내보내기 기록</a></li>
+{% if perms.applications.view_application %}<li><a class="manage-nav__link" href="{{ applications_url }}"{% if request.path == applications_url %} aria-current="page"{% endif %}>신청 목록</a></li>{% endif %}
+{% if perms.exports.view_sheetsexport %}<li><a class="manage-nav__link" href="{{ exports_url }}"{% if request.path == exports_url %} aria-current="page"{% endif %}>내보내기 기록</a></li>{% endif %}
 </ul>
 </div>
+{% endif %}
+{% if perms.courses.view_course or perms.courses.change_course %}
 <div class="manage-nav__group">
 <p class="manage-nav__heading">교육</p>
 <ul class="manage-nav__list">
 <li><a class="manage-nav__link" href="{% url 'admin:courses_course_changelist' %}" target="_blank" rel="noopener">교육 관리{% include "components/icon.html" with name="external" size=13 label="새 창에서 열림" only %}</a></li>
 </ul>
 </div>
+{% endif %}
 <div class="manage-nav__group">
 <p class="manage-nav__heading">도움말</p>
 <ul class="manage-nav__list">

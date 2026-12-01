@@ -16,7 +16,12 @@ from applications.serializers import (
     AdminApplicationSerializer,
     ApplicationSerializer,
 )
-from common.schemas import FORBIDDEN_WITHOUT_PERMISSION, INVALID_FILTER, PAGE_OUT_OF_RANGE
+from common.schemas import (
+    FORBIDDEN_WITHOUT_PERMISSION,
+    INVALID_FILTER,
+    NOT_LOGGED_IN,
+    PAGE_OUT_OF_RANGE,
+)
 
 APPLICATION_NOT_FOUND = OpenApiResponse(description="없는 신청입니다.")
 INVALID_SELECTION = OpenApiResponse(
@@ -61,6 +66,7 @@ admin_application_list_schema = extend_schema(
     responses={
         200: AdminApplicationSerializer,
         400: INVALID_FILTER,
+        401: NOT_LOGGED_IN,
         403: FORBIDDEN_WITHOUT_PERMISSION,
         404: PAGE_OUT_OF_RANGE,
     },
@@ -73,21 +79,36 @@ admin_application_status_counts_schema = extend_schema(
         "상태별 건수와 전체 건수입니다. `status`와 `ordering`은 보내도 무시합니다."
     ),
     parameters=[AdminApplicationCountFilterSerializer],
-    responses={200: STATUS_COUNTS, 400: INVALID_FILTER, 403: FORBIDDEN_WITHOUT_PERMISSION},
+    responses={
+        200: STATUS_COUNTS,
+        400: INVALID_FILTER,
+        401: NOT_LOGGED_IN,
+        403: FORBIDDEN_WITHOUT_PERMISSION,
+    },
 )
 
 admin_application_bulk_status_schema = extend_schema(
     summary="신청 상태 일괄 변경(관리자)",
     description="staff만 씁니다. 고른 신청을 한꺼번에 같은 상태로 바꿉니다.",
     request=AdminApplicationBulkStatusSerializer,
-    responses={204: None, 400: INVALID_SELECTION, 403: FORBIDDEN_WITHOUT_PERMISSION},
+    responses={
+        204: None,
+        400: INVALID_SELECTION,
+        401: NOT_LOGGED_IN,
+        403: FORBIDDEN_WITHOUT_PERMISSION,
+    },
 )
 
 admin_application_bulk_delete_schema = extend_schema(
     summary="신청 일괄 삭제(관리자)",
     description="staff만 씁니다. 고른 신청을 한꺼번에 지웁니다.",
     request=AdminApplicationSelectionSerializer,
-    responses={204: None, 400: INVALID_SELECTION, 403: FORBIDDEN_WITHOUT_PERMISSION},
+    responses={
+        204: None,
+        400: INVALID_SELECTION,
+        401: NOT_LOGGED_IN,
+        403: FORBIDDEN_WITHOUT_PERMISSION,
+    },
 )
 
 admin_application_detail_schema = extend_schema_view(
@@ -100,6 +121,7 @@ admin_application_detail_schema = extend_schema_view(
         responses={
             200: AdminApplicationSerializer,
             400: OpenApiResponse(description="상태 값이 잘못됐습니다."),
+            401: NOT_LOGGED_IN,
             403: FORBIDDEN_WITHOUT_PERMISSION,
             404: APPLICATION_NOT_FOUND,
         },
@@ -107,6 +129,11 @@ admin_application_detail_schema = extend_schema_view(
     delete=extend_schema(
         summary="신청 삭제(관리자)",
         description="staff만 씁니다.",
-        responses={204: None, 403: FORBIDDEN_WITHOUT_PERMISSION, 404: APPLICATION_NOT_FOUND},
+        responses={
+            204: None,
+            401: NOT_LOGGED_IN,
+            403: FORBIDDEN_WITHOUT_PERMISSION,
+            404: APPLICATION_NOT_FOUND,
+        },
     ),
 )

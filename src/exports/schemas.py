@@ -1,7 +1,7 @@
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 
-from common.schemas import FORBIDDEN_WITHOUT_PERMISSION, PAGE_OUT_OF_RANGE
+from common.schemas import FORBIDDEN_WITHOUT_PERMISSION, NOT_LOGGED_IN, PAGE_OUT_OF_RANGE
 from exports.serializers import ExportFilterSerializer, SheetsExportSerializer
 
 PERIOD_REQUIRED = (
@@ -31,6 +31,7 @@ sheets_export_schema = extend_schema(
     responses={
         202: SheetsExportSerializer,
         400: INVALID_EXPORT_FILTER,
+        401: NOT_LOGGED_IN,
         403: FORBIDDEN_WITHOUT_PERMISSION,
         404: OpenApiResponse(description="Google Sheets 연동이 설정되지 않았습니다."),
     },
@@ -44,6 +45,7 @@ sheets_export_list_schema = extend_schema(
     ),
     responses={
         200: SheetsExportSerializer,
+        401: NOT_LOGGED_IN,
         403: FORBIDDEN_WITHOUT_PERMISSION,
         404: PAGE_OUT_OF_RANGE,
     },
@@ -58,6 +60,7 @@ sheets_export_detail_schema = extend_schema(
     ),
     responses={
         200: SheetsExportSerializer,
+        401: NOT_LOGGED_IN,
         403: FORBIDDEN_WITHOUT_PERMISSION,
         404: OpenApiResponse(description="없는 내보내기입니다."),
     },
@@ -77,6 +80,7 @@ csv_export_schema = extend_schema(
     responses={
         (200, "text/csv"): OpenApiTypes.STR,
         400: INVALID_EXPORT_FILTER,
+        401: NOT_LOGGED_IN,
         403: FORBIDDEN_WITHOUT_PERMISSION,
     },
 )

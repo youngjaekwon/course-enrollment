@@ -1,11 +1,14 @@
 from io import StringIO
 from typing import TYPE_CHECKING, Any
 
+from django.contrib.auth.models import AnonymousUser
+from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
 from django.urls import reverse
+from django.views.defaults import permission_denied, server_error
 
 if TYPE_CHECKING:
-    from django.test import Client
+    from django.test import Client, RequestFactory
 
 ADMIN_APPLICATION_QUERIES = {
     reverse("applications:api-admin-list"): "get",
@@ -83,3 +86,38 @@ def test_course_search_documents_its_max_length(client: Client) -> None:
         search = documented_parameters(client, reverse(name), "get")["search"]
 
         assert search["schema"]["maxLength"] == 100
+
+
+def test_unknown_address_shows_not_found_page(client: Client) -> None:
+    response = client.get("/no-such-page/")
+
+    assert response.status_code == 404
+    page = response.content.decode()
+    assert "찾을 수 없습니다</h1>" in page
+    assert '<a class="button button--primary" href="/">교육 목록으로</a>' in page
+
+
+def test_forbidden_page_offers_login_to_anonymous_user(rf: RequestFactory) -> None:
+    request = rf.get("/manage/applications/", {"status": "RECEIVED"})
+    request.user = AnonymousUser()
+
+    response = permission_denied(request, PermissionDenied())
+
+    assert response.status_code == 403
+    page = response.content.decode()
+    assert "관리자만 볼 수 있는 페이지입니다" in page
+    assert (
+        'href="/admin/login/?next=/manage/applications/%3Fstatus%3DRECEIVED">관리자 로그인</a>'
+        in page
+    )
+
+
+def test_server_error_page_does_not_depend_on_other_templates_or_static_files(
+    rf: RequestFactory,
+) -> None:
+    response = server_error(rf.get("/"))
+
+    assert response.status_code == 500
+    page = response.content.decode()
+    assert "일시적인 오류가 발생했습니다" in page
+    assert "/static/" not in page

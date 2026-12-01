@@ -334,7 +334,7 @@ def test_requests_over_rate_limit_are_rejected(client: Client) -> None:
     ],
     ids=["list", "update", "delete", "status-counts", "bulk-status", "bulk-delete"],
 )
-def test_anonymous_and_non_staff_users_cannot_use_admin_api(
+def test_anonymous_user_must_log_in_and_non_staff_user_is_forbidden_from_admin_api(
     client: Client,
     django_user_model: type[User],
     application: Application,
@@ -348,7 +348,8 @@ def test_anonymous_and_non_staff_users_cannot_use_admin_api(
     client.force_login(django_user_model.objects.create_user("member"))
     member = client.generic(method, url, body, content_type=JSON)
 
-    assert (anonymous.status_code, member.status_code) == (403, 403)
+    assert (anonymous.status_code, anonymous.headers["WWW-Authenticate"]) == (401, "Session")
+    assert member.status_code == 403
     assert Application.objects.filter(pk=application.pk, status="RECEIVED").exists()
 
 

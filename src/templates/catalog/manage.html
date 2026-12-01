@@ -93,9 +93,9 @@
 </section>
 
 <section class="catalog__section" aria-labelledby="m-fetch">
-<h2 id="m-fetch">로그인 만료</h2>
-<p>로그아웃한 상태에서 누르면 "다시 로그인" 링크가 있는 오류 토스트가 뜹니다.</p>
-<div class="catalog__row"><button class="button button--compact" type="button" data-fetch-demo="forbidden">403 권한 없음</button></div>
+<h2 id="m-fetch">로그인 만료와 권한 없음</h2>
+<p>로그아웃한 상태에서 401을 누르면 "다시 로그인" 링크가 있는 오류 토스트가 뜹니다. 상태 변경 권한이 없는 staff로 403을 누르면 권한이 없다는 오류 토스트가 뜹니다.</p>
+<div class="catalog__row"><button class="button button--compact" type="button" data-fetch-demo="unauthenticated">401 로그인 만료</button><button class="button button--compact" type="button" data-fetch-demo="forbidden">403 권한 없음</button></div>
 <output class="catalog__log" data-fetch-log></output>
 </section>
 </div>
