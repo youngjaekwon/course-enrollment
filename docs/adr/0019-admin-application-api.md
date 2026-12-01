@@ -1,6 +1,6 @@
 # 0019. 관리자 신청 API: 세션 인증만 받고, 필터는 serializer로 검증
 
-- 상태: 승인, 인증과 권한은 대체됨 ([0036](0036-admin-api-model-permissions.md))
+- 상태: 승인, 인증과 권한은 대체됨 ([0036](0036-admin-api-model-permissions.md)), 검색과 정렬 방식은 대체됨 ([0037](0037-list-filter-input.md))
 - 날짜: 2026-11-30
 
 ## 맥락

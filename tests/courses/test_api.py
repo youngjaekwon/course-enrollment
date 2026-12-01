@@ -19,6 +19,7 @@ LIST_URL = reverse("courses:api-list")
 FACETS_URL = reverse("courses:api-facets")
 PAGE_SIZE = 20
 LARGE_PAGE_SIZE = 40
+SEARCH_MAX_LENGTH = 100
 INTRODUCTORY = CourseLevel.INTRODUCTORY
 
 
@@ -308,6 +309,53 @@ def test_invalid_filter_values_are_reported_per_parameter(client: Client) -> Non
 
     assert response.status_code == 400
     assert set(response.json()) == {"category", "level", "closing_soon", "ordering"}
+
+
+@pytest.mark.django_db
+def test_blank_filter_values_mean_no_condition(
+    listed_course_titles: Callable[..., list[str]], make_course: Callable[..., Course]
+) -> None:
+    make_course("파이썬 기초")
+    make_course("Django 입문")
+    blank = {
+        "search": " ",
+        "category": "",
+        "level": "",
+        "delivery_mode": "",
+        "closing_soon": "",
+        "ordering": "",
+    }
+
+    titles = listed_course_titles(blank)
+
+    assert titles == ["파이썬 기초", "Django 입문"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("url", [LIST_URL, FACETS_URL])
+@pytest.mark.parametrize(
+    ("length", "status_code"), [(SEARCH_MAX_LENGTH, 200), (SEARCH_MAX_LENGTH + 1, 400)]
+)
+def test_search_term_is_limited_in_length(
+    client: Client, url: str, length: int, status_code: int
+) -> None:
+    response = client.get(url, {"search": "가" * length})
+
+    assert response.status_code == status_code
+
+
+@pytest.mark.django_db
+def test_repeated_category_is_looked_up_once(
+    client: Client,
+    make_course: Callable[..., Course],
+    django_assert_num_queries: DjangoAssertNumQueries,
+) -> None:
+    make_course("파이썬 기초", category="프로그래밍")
+
+    with django_assert_num_queries(3):
+        response = client.get(LIST_URL, {"category": ["프로그래밍"] * 50})
+
+    assert response.json()["count"] == 1
 
 
 @pytest.mark.django_db

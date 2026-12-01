@@ -1,10 +1,16 @@
-from typing import Self
+import re
+from typing import TYPE_CHECKING, Self
 
 from django.db import models
 from django.utils import timezone
 
 from common.models import PublicIdModel
 from courses.models import Course
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+PHONE_PATTERN = re.compile(r"(01[016789]|02|0[3-6][1-5]|070)-?([0-9]{3,4})-?([0-9]{4})")
 
 
 class ApplicationStatus(models.TextChoices):
@@ -14,9 +20,28 @@ class ApplicationStatus(models.TextChoices):
     CANCELED = "CANCELED", "취소"
 
 
+def hyphenated_phone(value: str) -> str | None:
+    match = PHONE_PATTERN.fullmatch(value)
+    return "-".join(match.groups()) if match else None
+
+
+def search_condition(terms: Iterable[str]) -> models.Q:
+    return models.Q(
+        *(
+            models.Q(name__icontains=term)
+            | models.Q(email__icontains=term)
+            | models.Q(phone__icontains=hyphenated_phone(term) or term)
+            for term in terms
+        )
+    )
+
+
 class ApplicationQuerySet(models.QuerySet["Application"]):
     def with_course(self) -> Self:
         return self.select_related("course")
+
+    def sorted_by(self, ordering: str | None) -> Self:
+        return self.order_by(ordering, "-id") if ordering else self
 
     def confirmation_recipients(self) -> Self:
         return self.exclude(status=ApplicationStatus.CANCELED)

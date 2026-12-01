@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from django.http import HttpRequest
     from structlog.typing import EventDict, WrappedLogger
 
-SEARCH_VALUE = re.compile(r"(?<=[?&]search=)[^&#\s\"]*")
+SEARCH_VALUE = re.compile(r"(?:(?<=[?&]search=)|(?<=[?&]q=))[^&#\s\"]*")
 LOGGED_URL_KEYS = ("event", "request")
 
 

@@ -19,6 +19,9 @@ if TYPE_CHECKING:
 
 SEARCH_TERM = "9876-5432"
 SEARCH_URL = f"{reverse('applications:api-admin-list')}?status=RECEIVED&search={SEARCH_TERM}"
+ADMIN_SEARCH_URL = (
+    f"{reverse('admin:applications_application_changelist')}?q={SEARCH_TERM}&status__exact=RECEIVED"
+)
 
 
 @pytest.fixture
@@ -58,8 +61,9 @@ def test_request_logs_hide_search_term_but_keep_other_query(staff_client: Client
     assert all("status=RECEIVED&search=[FILTERED]" in request for request in logged_requests)
 
 
-def test_server_access_log_line_hides_search_term() -> None:
-    access_line = f'"GET {SEARCH_URL} HTTP/1.1" 200 52'
+@pytest.mark.parametrize("url", [SEARCH_URL, ADMIN_SEARCH_URL], ids=["api", "admin"])
+def test_server_access_log_line_hides_search_term(url: str) -> None:
+    access_line = f'"GET {url} HTTP/1.1" 200 52'
 
     with capture_logs(processors=[redact_logged_urls]) as logs:
         get_logger().info(access_line)

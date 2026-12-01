@@ -1,4 +1,3 @@
-import re
 from typing import TYPE_CHECKING, Any, override
 
 from django.db import IntegrityError, transaction
@@ -11,7 +10,10 @@ from applications.models import (
     ApplicationQuerySet,
     ApplicationStatus,
     change_status,
+    hyphenated_phone,
+    search_condition,
 )
+from common.serializers import QueryFilterSerializer
 from courses.models import Course
 
 if TYPE_CHECKING:
@@ -21,7 +23,14 @@ DUPLICATE_APPLICATION_MESSAGE = "이 교육에 이미 신청한 이메일입니�
 INVALID_PHONE_MESSAGE = "전화번호는 010-1234-5678 형식이어야 합니다."
 APPLICATION_NOT_FOUND_MESSAGE = "없는 신청입니다."
 BULK_APPLICATION_LIMIT = 100
-PHONE_PATTERN = re.compile(r"(01[016789]|02|0[3-6][1-5]|070)-?([0-9]{3,4})-?([0-9]{4})")
+APPLICATION_ORDERINGS = (
+    ("-created_at", "최근 접수순"),
+    ("created_at", "오래된 접수순"),
+    ("contact_date", "연락 가능 날짜 이른 순"),
+    ("-contact_date", "연락 가능 날짜 늦은 순"),
+    ("name", "이름순"),
+    ("-name", "이름 역순"),
+)
 
 applications_created = metrics.get_meter(__name__).create_counter(
     "applications.created", unit="{application}"
@@ -75,10 +84,10 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
         return email.lower()
 
     def validate_phone(self, phone: str) -> str:
-        match = PHONE_PATTERN.fullmatch(phone)
-        if match is None:
+        hyphenated = hyphenated_phone(phone)
+        if hyphenated is None:
             raise serializers.ValidationError(INVALID_PHONE_MESSAGE)
-        return "-".join(match.groups())
+        return hyphenated
 
     def validate_contact_date(self, contact_date: dt.date) -> dt.date:
         if contact_date < timezone.localdate():
@@ -187,9 +196,19 @@ class AdminApplicationBulkStatusSerializer(AdminApplicationSelectionSerializer):
             change_status(self.lock_selected(), self.validated_data["status"])
 
 
-class AdminApplicationCountFilterSerializer(serializers.Serializer[None]):
+class AdminApplicationCountFilterSerializer(QueryFilterSerializer):
+    search = serializers.CharField(
+        required=False,
+        help_text=(
+            "이름, 이메일, 전화번호에서 찾습니다. 띄어 쓴 낱말이 모두 들어 있는 신청입니다. "
+            "전화번호는 하이픈 없이 써도 됩니다."
+        ),
+    )
     course = serializers.SlugRelatedField(
-        slug_field="slug", queryset=Course.objects.all(), required=False
+        slug_field="slug",
+        queryset=Course.objects.all(),
+        required=False,
+        help_text="교육 slug입니다. 비공개이거나 모집이 끝난 교육도 고를 수 있습니다.",
     )
     created_from = serializers.DateField(
         source="created_at__date__gte",
@@ -212,6 +231,23 @@ class AdminApplicationCountFilterSerializer(serializers.Serializer[None]):
         help_text="연락 가능 날짜가 이 날짜 이전인 신청입니다. 이 날짜를 포함합니다.",
     )
 
+    def applications(self) -> ApplicationQuerySet:
+        lookups = dict(self.validated_data)
+        terms = lookups.pop("search", "").split()
+        ordering = lookups.pop("ordering", None)
+        return (
+            Application.objects.with_course()
+            .filter(search_condition(terms), **lookups)
+            .sorted_by(ordering)
+        )
+
 
 class AdminApplicationFilterSerializer(AdminApplicationCountFilterSerializer):
-    status = serializers.ChoiceField(choices=ApplicationStatus.choices, required=False)
+    status = serializers.ChoiceField(
+        choices=ApplicationStatus.choices, required=False, help_text="신청 상태입니다."
+    )
+    ordering = serializers.ChoiceField(
+        choices=APPLICATION_ORDERINGS,
+        required=False,
+        help_text="없으면 최근 접수순입니다. 값이 같은 신청은 최근에 접수한 신청을 먼저 놓습니다.",
+    )

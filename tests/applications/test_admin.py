@@ -148,6 +148,20 @@ def test_admin_search_finds_application_by_email(
 
 
 @pytest.mark.django_db
+def test_admin_search_finds_application_by_phone_without_hyphens(
+    admin_client: Client, course: Course, make_application: ApplicationFactory
+) -> None:
+    make_application(course, "hong@example.com", name="홍길동", phone="010-2222-3333")
+    make_application(course, "kim@example.com", name="김철수")
+
+    response = admin_client.get(CHANGELIST_URL, {"q": "01022223333"})
+
+    content = response.content.decode()
+    assert "홍길동" in content
+    assert "김철수" not in content
+
+
+@pytest.mark.django_db
 def test_changelist_query_count_does_not_grow_with_applications(
     admin_client: Client,
     course: Course,
