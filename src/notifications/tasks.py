@@ -6,9 +6,9 @@ from django.utils import timezone
 from structlog.contextvars import bound_contextvars
 
 from applications.models import Application
-from notifications.services import send_mail_once
+from notifications.services import MailServerError, send_mail_once
 
-MAIL_SERVER_ERRORS = (OSError,)
+MAIL_SERVER_ERRORS = (MailServerError,)
 RESEND_AFTER = dt.timedelta(minutes=30)
 GIVE_UP_AFTER = dt.timedelta(days=1)
 
