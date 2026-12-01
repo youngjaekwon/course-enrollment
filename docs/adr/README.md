@@ -55,6 +55,7 @@
 | [0047](0047-spacing-scale-half-steps.md) | 간격 눈금: 16px까지는 2px 단계를 두고, 체크박스 강조 크기를 토큰으로 둠 | 승인 |
 | [0048](0048-metric-labels-error-log-and-attempt-limits.md) | 메트릭 라벨과 error 로그의 주소 가리기, 로그인과 신청 시도 제한 | 승인 |
 | [0049](0049-celery-task-runtime-buckets.md) | Celery 작업 실행 시간 히스토그램: Celery를 직접 계측하고 초 단위 구간 경계를 씀 | 승인 |
+| [0050](0050-gunicorn-gthread-workers.md) | Gunicorn: gthread worker, worker 수는 `WEB_CONCURRENCY`, fork 뒤 앱 로드 | 승인 |
 
 ## 템플릿
 

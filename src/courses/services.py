@@ -10,7 +10,7 @@ from django.utils import timezone
 from courses.models import Category, Course, CourseLevel, DeliveryMode, closing_soon_condition
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Callable, Iterable, Mapping
 
     from django.db.models import QuerySet
 
@@ -28,10 +28,13 @@ def first_course_page_key() -> str:
     return f"courses:first-page:{timezone.localdate().isoformat()}"
 
 
-def first_course_page(courses: QuerySet[Course], size: int | None) -> tuple[list[Course], int]:
+def first_course_page(
+    build_courses: Callable[[], QuerySet[Course]], size: int | None
+) -> tuple[list[Course], int]:
     key = first_course_page_key()
     page: tuple[list[Course], int] | None = cache.get(key)
     if page is None:
+        courses = build_courses()
         page = (list(courses[:size]), courses.count())
         cache.set(key, page, COURSE_CACHE_TIMEOUT)
     return page
