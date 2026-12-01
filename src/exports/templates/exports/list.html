@@ -44,6 +44,7 @@
             <p data-slot="empty">아직 내보낸 기록이 없습니다.</p>
             <a class="button button--compact"
                href="{% url 'applications:manage-list' %}">신청 목록으로</a>
+            <button class="button button--compact" type="button" data-retry hidden>다시 불러오기</button>
         </div>
         {% include "components/pagination.html" with page=page compact=True only %}
         {{ status_labels|json_script:"export-status-labels" }}

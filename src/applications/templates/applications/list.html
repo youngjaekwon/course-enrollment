@@ -229,6 +229,7 @@
         <div class="application-list__empty" data-empty hidden>
             <p data-slot="empty">조건에 맞는 신청이 없습니다.</p>
             <button class="button button--compact" type="button" data-filter-reset>조건 초기화</button>
+            <button class="button button--compact" type="button" data-retry hidden>다시 불러오기</button>
         </div>
         {% include "components/pagination.html" with page=page compact=True only %}
         <dialog class="sheet application-list__sheet"

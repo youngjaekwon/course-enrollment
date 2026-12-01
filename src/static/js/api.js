@@ -14,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(url, { method = "GET", body, key } = {}) {
+export async function request(url, { method = "GET", body, key, handlesNotFound = false } = {}) {
   pending.get(key)?.abort();
   const controller = new AbortController();
   if (key) {
@@ -23,7 +23,7 @@ export async function request(url, { method = "GET", body, key } = {}) {
   try {
     const response = await send(url, method, body, controller.signal);
     if (!response.ok) {
-      throw await errorFrom(response);
+      throw await errorFrom(response, handlesNotFound);
     }
     return response.status === 204 ? null : await response.json();
   } finally {
@@ -64,7 +64,7 @@ async function send(url, method, body, signal) {
   }
 }
 
-async function errorFrom(response) {
+async function errorFrom(response, handlesNotFound) {
   const { status } = response;
   if (status === 400) {
     const fields = await response.json().catch(() => ({}));
@@ -81,6 +81,9 @@ async function errorFrom(response) {
   if (status === 403) {
     notifyForbidden();
     return new ApiError("forbidden", { status });
+  }
+  if (status === 404 && handlesNotFound) {
+    return new ApiError("failed", { status });
   }
   showToast("요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.", { kind: "error" });
   return new ApiError("failed", { status });

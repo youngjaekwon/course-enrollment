@@ -116,7 +116,7 @@
 
 | 모듈 | 내보내는 것 |
 |---|---|
-| `api.js` | `request(url, {method, body, key})`, `ApiError`, `isAborted(error)` |
+| `api.js` | `request(url, {method, body, key, handlesNotFound})`, `ApiError`, `isAborted(error)` |
 | `toast.js` | `showToast(message, {kind, action})`, `hideToast()` |
 | `form.js` | `showFieldErrors(form, fields)`, `setFieldError(control, message)`, `clearFieldErrors(form)` |
 | `query.js` | `readQuery()`, `formToQuery(form)`, `fillForm(form, query)`, `writeQuery(query, {replace})`, `onQueryChange(callback)` |
@@ -146,7 +146,7 @@
 | `unauthenticated` | 401 | 오류 토스트. 관리 화면은 로그인이 만료됐다고 알리고 다시 로그인 링크를 붙입니다 | 바꿔 둔 화면을 되돌립니다 |
 | `forbidden` | 403 | 오류 토스트. 관리 화면은 그 작업을 할 권한이 없다고 알립니다 | 바꿔 둔 화면을 되돌립니다 |
 | `network` | 연결 실패 | 오류 토스트 | 바꿔 둔 화면을 되돌립니다 |
-| `failed` | 그 밖의 응답 | 오류 토스트 | 바꿔 둔 화면을 되돌립니다 |
+| `failed` | 그 밖의 응답 | 오류 토스트. `handlesNotFound: true`면 404에는 띄우지 않습니다 | 바꿔 둔 화면을 되돌립니다. 범위를 넘은 페이지처럼 404를 화면이 처리하면 `handlesNotFound: true`로 부르고 토스트 없이 다른 페이지로 보냅니다 |
 
 같은 `key`로 새 요청을 보내면 이전 요청은 취소되고 `AbortError`로 끝납니다. 취소된 요청은 무시합니다.
 
