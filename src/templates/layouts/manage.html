@@ -10,9 +10,7 @@
                 <div class="manage-header__account">
                     <span><strong>{{ user.get_full_name|default:user.get_username }}</strong>님</span>
                     <a href="{% url 'admin:index' %}">Django 관리자</a>
-                    <form method="post"
-                          action="{% url 'admin:logout' %}">{% csrf_token %}<button class="link-button"
-                                                                                    type="submit">로그아웃</button></form>
+                    <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'courses:list' %}"><button class="link-button" type="submit">로그아웃</button></form>
                 </div>
                 <button class="icon-button manage-header__menu"
                         type="button"
@@ -46,9 +44,7 @@
             </div>
             <div class="sheet__body">
                 {% include "layouts/manage_nav.html" %}
-                <form method="post"
-                      action="{% url 'admin:logout' %}">{% csrf_token %}<button class="button button--block"
-                                                                                type="submit">로그아웃</button></form>
+                <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'courses:list' %}"><button class="button button--block" type="submit">로그아웃</button></form>
             </div>
         </dialog>
     {% endif %}

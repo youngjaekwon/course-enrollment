@@ -11,6 +11,9 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 PHONE_PATTERN = re.compile(r"(01[016789]|02|0[3-6][1-5]|070)-?([0-9]{3,4})-?([0-9]{4})")
+NAME_MAX_LENGTH = 50
+EMAIL_MAX_LENGTH = 254
+ADDRESS_MAX_LENGTH = 200
 
 
 class ApplicationStatus(models.TextChoices):
@@ -54,12 +57,12 @@ class Application(PublicIdModel):
     course = models.ForeignKey(
         Course, on_delete=models.PROTECT, related_name="applications", db_index=False
     )
-    name = models.CharField(max_length=50)
+    name = models.CharField(max_length=NAME_MAX_LENGTH)
     phone = models.CharField(max_length=13, blank=True)
-    email = models.EmailField()
+    email = models.EmailField(max_length=EMAIL_MAX_LENGTH)
     postal_code = models.CharField(max_length=5)
-    address = models.CharField(max_length=200)
-    address_detail = models.CharField(max_length=200, blank=True)
+    address = models.CharField(max_length=ADDRESS_MAX_LENGTH)
+    address_detail = models.CharField(max_length=ADDRESS_MAX_LENGTH, blank=True)
     contact_date = models.DateField()
     status = models.CharField(
         max_length=20, choices=ApplicationStatus, default=ApplicationStatus.RECEIVED

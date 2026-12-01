@@ -4,7 +4,12 @@ from django.conf import settings
 from django.shortcuts import render
 from django.utils import timezone
 
-from applications.models import ApplicationStatus
+from applications.models import (
+    ADDRESS_MAX_LENGTH,
+    EMAIL_MAX_LENGTH,
+    NAME_MAX_LENGTH,
+    ApplicationStatus,
+)
 from applications.serializers import ADMIN_APPLICATION_PAGE_SIZES, APPLICATION_ORDERINGS
 from common.views import ManagePageView
 from courses.models import Course
@@ -27,6 +32,11 @@ def apply_page(request: HttpRequest, slug: str) -> HttpResponse:
     context = {
         "course": get_active_course(slug),
         "today": timezone.localdate(),
+        "max_lengths": {
+            "name": NAME_MAX_LENGTH,
+            "email": EMAIL_MAX_LENGTH,
+            "address_detail": ADDRESS_MAX_LENGTH,
+        },
         "contact_email": settings.CONTACT_EMAIL,
         "contact_phone": settings.CONTACT_PHONE,
     }
