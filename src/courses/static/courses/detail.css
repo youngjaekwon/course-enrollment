@@ -59,6 +59,7 @@
 .course-detail__d-day {
   margin-left: var(--space-1);
   color: var(--color-primary);
+  white-space: nowrap;
 }
 
 .course-detail__toc,

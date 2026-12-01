@@ -779,6 +779,7 @@
   .application-filter__course {
     flex: none;
     min-width: 240px;
+    max-width: 100%;
   }
 
   .application-filter__status {

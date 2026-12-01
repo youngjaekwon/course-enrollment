@@ -141,6 +141,7 @@
 
 .course-row__d-day {
   color: var(--color-primary);
+  white-space: nowrap;
 }
 
 .course-row--skeleton .course-row__thumbnail {
