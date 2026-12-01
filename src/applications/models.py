@@ -25,7 +25,9 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
 
 
 class Application(PublicIdModel):
-    course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name="applications")
+    course = models.ForeignKey(
+        Course, on_delete=models.PROTECT, related_name="applications", db_index=False
+    )
     name = models.CharField(max_length=50)
     email = models.EmailField()
     postal_code = models.CharField(max_length=5)
