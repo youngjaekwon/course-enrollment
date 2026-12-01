@@ -44,13 +44,14 @@
 | [0036](0036-admin-api-model-permissions.md) | API 인증과 관리자 권한: 기본 인증은 세션 하나, 관리자 뷰마다 필요한 모델 권한을 확인 | 승인 |
 | [0037](0037-list-filter-input.md) | 목록 필터 입력: 빈 값과 중복 값은 빼고, 정렬과 검색도 필터 serializer로 검증 | 승인 |
 | [0038](0038-application-admin-log-repr.md) | admin 기록의 신청 표시: `public_id`만 남기고, 쌓인 기록은 정리하지 않음 | 승인 |
-| [0039](0039-permanent-mail-rejection.md) | 메일 서버 오류: 받는 주소 거절은 다시 보내지 않고, 예외에는 종류와 응답 코드만 남김 | 승인 |
+| [0039](0039-permanent-mail-rejection.md) | 메일 서버 오류: 받는 주소 거절은 다시 보내지 않고, 예외에는 종류와 응답 코드만 남김 | 승인, 일부 대체됨 (0046) |
 | [0040](0040-manage-access-401-and-page-permissions.md) | 관리 화면 접근: 로그인하지 않은 API 요청은 401, 화면은 API와 같은 권한으로 막음 | 승인 |
 | [0041](0041-admin-application-list-screen.md) | 관리자 신청 목록 화면: 표는 처음부터 JS가 그리고, 모바일은 같은 표를 카드로 바꿈 | 승인 |
 | [0042](0042-course-list-screen.md) | 교육 목록 화면: 서버가 첫 화면을 그리고, 화면에 보일 값은 목록 API가 계산함 | 승인 |
 | [0043](0043-frontend-lint-and-format.md) | 화면 코드 린트와 포맷: JS·CSS는 Biome, 템플릿은 djLint | 승인 |
 | [0044](0044-local-tls-for-production-form.md) | 운영 형태의 로컬 TLS: Caddy가 ALB 대신 TLS를 끝내고, 주소는 127.0.0.1 | 승인 |
 | [0045](0045-changed-columns-and-unfinished-exports.md) | 신청 저장은 바뀐 열만 쓰고, 내보내기는 탭 이름이 겹치면 재시도하고 30분 뒤 끝냄 | 승인 |
+| [0046](0046-mail-rejection-record.md) | 받는 주소 거절 기록: 메일마다 거절 시각을 두고, 발송 시각은 비움 | 승인 |
 
 ## 템플릿
 
