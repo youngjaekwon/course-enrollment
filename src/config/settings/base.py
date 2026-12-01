@@ -7,7 +7,7 @@ import structlog
 from redis.backoff import ExponentialBackoff
 from redis.retry import Retry
 
-from config.telemetry import add_trace_ids
+from config.telemetry import add_trace_ids, redact_logged_urls
 
 django_stubs_ext.monkeypatch()
 
@@ -158,6 +158,7 @@ GOOGLE_SHEETS_SPREADSHEET_ID = env.str("GOOGLE_SHEETS_SPREADSHEET_ID", default="
 shared_log_processors: list[structlog.typing.Processor] = [
     structlog.contextvars.merge_contextvars,
     add_trace_ids,
+    redact_logged_urls,
     structlog.stdlib.add_logger_name,
     structlog.stdlib.add_log_level,
     structlog.processors.TimeStamper(fmt="iso"),

@@ -40,6 +40,7 @@
 | [0032](0032-course-list-queries.md) | 교육 목록 조회: 모집 중인 교육을 DB에서 거르고, 조건 없는 첫 페이지만 캐시 | 승인 |
 | [0033](0033-frontend-structure.md) | 화면 구현 구조: 클래스와 include 컴포넌트, 토큰 CSS, manifest로 만든 import map | 승인 |
 | [0034](0034-mail-content.md) | 메일 본문: HTML과 텍스트를 함께 보내고, 문의처와 사이트 주소는 settings에 둠 | 승인 |
+| [0035](0035-redact-search-in-logs-and-traces.md) | 접근 로그와 트레이스의 검색어 가리기: 남기는 곳마다 `search` 값만 가림 | 승인 |
 
 ## 템플릿
 
