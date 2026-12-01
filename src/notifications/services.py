@@ -1,3 +1,4 @@
+import smtplib
 from typing import TYPE_CHECKING
 
 import structlog
@@ -15,6 +16,29 @@ if TYPE_CHECKING:
 logger = structlog.get_logger(__name__)
 tracer = trace.get_tracer(__name__)
 mail_deliveries = metrics.get_meter(__name__).create_counter("mail.deliveries", unit="{mail}")
+PERMANENT_FAILURE_CODES = range(500, 600)
+
+
+class MailServerError(Exception):
+    pass
+
+
+class MailRejectedError(Exception):
+    pass
+
+
+def deliver(*, subject: str, message: str, html_message: str, recipient: str) -> None:
+    with tracer.start_as_current_span("send_mail"):
+        try:
+            send_mail(subject, message, None, [recipient], html_message=html_message)
+        except smtplib.SMTPRecipientsRefused as error:
+            [(code, _)] = error.recipients.values()
+            failure = MailRejectedError if code in PERMANENT_FAILURE_CODES else MailServerError
+            raise failure(type(error).__name__, code) from None
+        except smtplib.SMTPResponseException as error:
+            raise MailServerError(type(error).__name__, error.smtp_code) from None
+        except OSError as error:
+            raise MailServerError(type(error).__name__) from None
 
 
 def send_mail_once(
@@ -38,16 +62,15 @@ def send_mail_once(
         "contact_phone": settings.CONTACT_PHONE,
     }
     try:
-        with tracer.start_as_current_span("send_mail"):
-            send_mail(
-                subject=subject_template.format(course=recipient.course.title),
-                message=render_to_string(f"{template_name}.txt", context),
-                html_message=render_to_string(f"{template_name}.html", context),
-                from_email=None,
-                recipient_list=[recipient.email],
-            )
-    except Exception:
-        applications.filter(**{sent_at_field: claimed_at}).update(**{sent_at_field: None})
+        deliver(
+            subject=subject_template.format(course=recipient.course.title),
+            message=render_to_string(f"{template_name}.txt", context),
+            html_message=render_to_string(f"{template_name}.html", context),
+            recipient=recipient.email,
+        )
+    except Exception as error:
+        if not isinstance(error, MailRejectedError):
+            applications.filter(**{sent_at_field: claimed_at}).update(**{sent_at_field: None})
         logger.exception("mail_send_failed")
         mail_deliveries.add(1, {"outcome": "failed"})
         raise

@@ -26,11 +26,11 @@
 | [0018](0018-application-abuse-prevention.md) | 신청 남용 방지: IP별 분당 10회 제한과 honeypot | 승인 |
 | [0019](0019-admin-application-api.md) | 관리자 신청 API: 세션 인증만 받고, 필터는 serializer로 검증 | 승인, 일부 대체됨 (0036, 0037) |
 | [0020](0020-google-sheets-export.md) | Google Sheets 내보내기: 선택 연동, 내보낼 때마다 새 탭, 지금은 동기 처리 | 승인, 일부 대체됨 (0023) |
-| [0021](0021-confirmation-mail-recovery.md) | 확인 메일 유실 대비: 미발송 재발송 스캔 | 승인 |
+| [0021](0021-confirmation-mail-recovery.md) | 확인 메일 유실 대비: 미발송 재발송 스캔 | 승인, 일부 대체됨 (0039) |
 | [0022](0022-reminder-mail-schedule.md) | 연락일 안내 메일: 당일 08~18시 매시 스캔 | 승인 |
 | [0023](0023-sheets-export-task.md) | Google Sheets 내보내기를 작업 큐로: 내보내기 기록과 일시 오류 재시도 | 승인 |
 | [0024](0024-csv-export.md) | CSV 내보내기: 별도 경로, 연동과 상관없이 사용, 수식 차단 | 승인 |
-| [0025](0025-observability-pipeline.md) | 관측성 구성: OTLP는 Collector로, 로그는 컨테이너 stdout을 Alloy로 | 승인 |
+| [0025](0025-observability-pipeline.md) | 관측성 구성: OTLP는 Collector로, 로그는 컨테이너 stdout을 Alloy로 | 승인, 일부 대체됨 (0039) |
 | [0026](0026-load-testing.md) | 부하 테스트: k6를 compose 네트워크 안에서 실행 | 승인 |
 | [0027](0027-shared-common-package.md) | 앱이 함께 쓰는 코드: 의존 방향 맨 아래의 `common` 패키지 | 승인, 일부 대체됨 (0036) |
 | [0028](0028-personal-data-retention.md) | 개인정보 수집과 보관: 신청은 삭제를 요청할 때까지 보관 | 승인 |
@@ -43,6 +43,8 @@
 | [0035](0035-redact-search-in-logs-and-traces.md) | 접근 로그와 트레이스의 검색어 가리기: 남기는 곳마다 `search` 값만 가림 | 승인, 일부 대체됨 (0037) |
 | [0036](0036-admin-api-model-permissions.md) | API 인증과 관리자 권한: 기본 인증은 세션 하나, 관리자 뷰마다 필요한 모델 권한을 확인 | 승인 |
 | [0037](0037-list-filter-input.md) | 목록 필터 입력: 빈 값과 중복 값은 빼고, 정렬과 검색도 필터 serializer로 검증 | 승인 |
+| [0038](0038-application-admin-log-repr.md) | admin 기록의 신청 표시: `public_id`만 남기고, 쌓인 기록은 정리하지 않음 | 승인 |
+| [0039](0039-permanent-mail-rejection.md) | 메일 서버 오류: 받는 주소 거절은 다시 보내지 않고, 예외에는 종류와 응답 코드만 남김 | 승인 |
 
 ## 템플릿
 

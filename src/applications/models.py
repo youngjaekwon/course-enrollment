@@ -91,7 +91,7 @@ class Application(PublicIdModel):
         )
 
     def __str__(self) -> str:
-        return f"{self.name} <{self.email}>"
+        return str(self.public_id)
 
 
 def change_status(applications: models.QuerySet[Application], status: str) -> int:

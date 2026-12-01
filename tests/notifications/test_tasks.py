@@ -134,6 +134,38 @@ def test_resend_scan_resends_unsent_mail_between_grace_period_and_give_up(
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("code", "attempts"), [(550, 1), (450, 11)], ids=["permanent", "temporary"]
+)
+def test_refused_recipient_is_retried_only_when_refusal_is_temporary(
+    application: Application,
+    start_refusing_mail_server: Callable[[int], list[str]],
+    code: int,
+    attempts: int,
+) -> None:
+    refused = start_refusing_mail_server(code)
+
+    send_confirmation_mail.delay(application.pk)
+
+    assert len(refused) == attempts
+
+
+@pytest.mark.django_db
+def test_resend_scan_does_not_requeue_permanently_refused_recipient(
+    application: Application, start_refusing_mail_server: Callable[[int], list[str]]
+) -> None:
+    refused = start_refusing_mail_server(550)
+    send_confirmation_mail.delay(application.pk)
+    Application.objects.filter(pk=application.pk).update(
+        created_at=timezone.now() - dt.timedelta(minutes=31)
+    )
+
+    resend_unsent_confirmation_mails.delay()
+
+    assert len(refused) == 1
+
+
+@pytest.mark.django_db
 def test_resend_scan_is_scheduled_every_10_minutes() -> None:
     scan = PeriodicTask.objects.select_related("interval").get(
         task=resend_unsent_confirmation_mails.name

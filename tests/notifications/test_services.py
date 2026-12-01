@@ -1,8 +1,11 @@
+import traceback
 from typing import TYPE_CHECKING
 
 import pytest
+from structlog.processors import format_exc_info
 from structlog.testing import capture_logs
 
+from notifications.services import MailRejectedError, MailServerError
 from notifications.tasks import send_confirmation_mail
 
 if TYPE_CHECKING:
@@ -34,7 +37,7 @@ def test_sending_twice_delivers_and_counts_one_mail(
 def test_failed_delivery_releases_claim_for_next_attempt(
     application: Application, mailoutbox: list[EmailMessage], settings: Settings
 ) -> None:
-    with pytest.raises(ConnectionRefusedError):
+    with pytest.raises(MailServerError):
         send_confirmation_mail(application.pk)
     application.refresh_from_db()
     unsent_while_down = application.confirmation_sent_at is None
@@ -53,7 +56,7 @@ def test_failed_delivery_is_logged_as_error_and_counted(
 ) -> None:
     failed_before = counter_total("mail.deliveries", outcome="failed")
 
-    with capture_logs() as logs, pytest.raises(ConnectionRefusedError):
+    with capture_logs() as logs, pytest.raises(MailServerError):
         send_confirmation_mail(application.pk)
 
     assert [(log["event"], log["log_level"]) for log in logs] == [
@@ -61,3 +64,27 @@ def test_failed_delivery_is_logged_as_error_and_counted(
         ("mail_send_failed", "error"),
     ]
     assert counter_total("mail.deliveries", outcome="failed") == failed_before + 1
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("code", "failure"),
+    [(550, MailRejectedError), (450, MailServerError)],
+    ids=["permanent", "temporary"],
+)
+def test_refused_recipient_is_logged_with_error_type_and_code_but_no_address(
+    application: Application,
+    start_refusing_mail_server: Callable[[int], list[str]],
+    code: int,
+    failure: type[Exception],
+) -> None:
+    start_refusing_mail_server(code)
+
+    with capture_logs(processors=[format_exc_info]) as logs, pytest.raises(failure) as raised:
+        send_confirmation_mail(application.pk)
+
+    [logged] = [log["exception"] for log in logs if log["event"] == "mail_send_failed"]
+    raised_traceback = "".join(traceback.format_exception(raised.value))
+    assert f"('SMTPRecipientsRefused', {code})" in logged
+    assert application.email not in logged
+    assert application.email not in raised_traceback

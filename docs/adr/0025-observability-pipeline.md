@@ -1,6 +1,6 @@
 # 0025. 관측성 구성: OTLP는 Collector로, 로그는 컨테이너 stdout을 Alloy로
 
-- 상태: 승인
+- 상태: 승인, 영구 오류의 `mail_send_failed` 설명은 대체됨 ([0039](0039-permanent-mail-rejection.md))
 - 날짜: 2026-11-30
 
 ## 맥락

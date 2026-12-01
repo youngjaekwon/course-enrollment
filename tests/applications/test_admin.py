@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from django.contrib.admin.models import DELETION, LogEntry
 from django.contrib.auth.models import Permission
 from django.urls import reverse
 
@@ -124,6 +125,21 @@ def test_change_form_without_memo_change_keeps_memo_time_empty(
 
     application.refresh_from_db()
     assert (application.status, application.admin_memo_updated_at) == ("COMPLETED", None)
+
+
+@pytest.mark.django_db
+def test_deleted_application_leaves_no_name_or_email_in_admin_log(
+    admin_client: Client, course: Course, make_application: ApplicationFactory
+) -> None:
+    application = make_application(course, "hong@example.com", name="홍길동")
+    delete_url = reverse("admin:applications_application_delete", args=[application.pk])
+
+    admin_client.post(delete_url, {"post": "yes"})
+
+    assert not Application.objects.exists()
+    assert list(LogEntry.objects.values_list("action_flag", "object_repr", "change_message")) == [
+        (DELETION, str(application.public_id), "")
+    ]
 
 
 @pytest.mark.django_db
