@@ -167,16 +167,17 @@ function showLoading() {
   emptyState.hidden = true;
   document.querySelector("[data-loading]").hidden = false;
   document.querySelector("[data-loaded]").hidden = true;
-  for (const control of document.querySelectorAll("[data-export]")) {
-    setState(control, "aria-disabled", true);
-  }
+  setExportable(false);
 }
 
 function showLoaded() {
   table.removeAttribute("aria-busy");
   document.querySelector("[data-loading]").hidden = true;
+}
+
+function setExportable(exportable) {
   for (const control of document.querySelectorAll("[data-export]")) {
-    setState(control, "aria-disabled", false);
+    setState(control, "aria-disabled", !exportable);
   }
 }
 
@@ -297,14 +298,14 @@ async function fetchList(query, counting) {
   }
 }
 
-async function load(query) {
+async function load(query, { replace = true } = {}) {
   loadedQuery = null;
   showLoading();
   const counting = request(`${COUNTS_URL}?${query}`, { key: "application-counts" });
   try {
     const [[shown, list], counts] = await Promise.all([fetchList(query, counting), counting]);
-    if (shown !== query) {
-      writeQuery(shown, { replace: true });
+    if (shown.toString() !== readQuery().toString()) {
+      writeQuery(shown, { replace });
     }
     const page = Number(shown.get("page")) || 1;
     replaceRows(list.results.map(rowFor));
@@ -316,15 +317,16 @@ async function load(query) {
     }
     loadedQuery = shown.toString();
     showLoaded();
+    setExportable(true);
   } catch (error) {
     if (isAborted(error)) {
       return;
     }
-    showLoadError(error, query);
+    showLoadError(error, () => load(query, { replace }));
   }
 }
 
-function showLoadError(error, query) {
+function showLoadError(error, retry) {
   replaceRows([]);
   pagination.hidden = true;
   showLoaded();
@@ -334,21 +336,20 @@ function showLoadError(error, query) {
     showEmpty("조건을 확인해 주세요.");
     return;
   }
-  showEmpty("목록을 불러오지 못했습니다.", () => load(query));
+  showEmpty("목록을 불러오지 못했습니다.", retry);
 }
 
 function go(query, { replace = false } = {}) {
   if (query.toString() === loadedQuery) {
     return;
   }
-  writeQuery(query, { replace });
   syncControls(query);
-  load(query);
+  load(query, { replace });
 }
 
-function applyFilters() {
+function applyFilters({ replace = false } = {}) {
   clearTimeout(searchTimer);
-  go(formToQuery(form));
+  go(formToQuery(form), { replace });
 }
 
 async function refreshCounts() {
@@ -563,7 +564,7 @@ document.addEventListener("change", (event) => {
 form.addEventListener("input", (event) => {
   if (event.target.name === "search") {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(applyFilters, SEARCH_DELAY_MS);
+    searchTimer = setTimeout(() => applyFilters({ replace: true }), SEARCH_DELAY_MS);
   }
 });
 

@@ -68,7 +68,7 @@ function showEmpty(message, retryWith = null) {
   emptyState.hidden = false;
 }
 
-async function load(query) {
+async function load(query, { replace = true } = {}) {
   setLoading(true);
   emptyState.hidden = true;
   rows.replaceChildren(...Array.from({ length: SKELETON_ROWS }, () => cloneTemplate("export-skeleton")));
@@ -77,6 +77,9 @@ async function load(query) {
     rows.replaceChildren(...page.results.map(rowFor));
     loaded.querySelector('[data-slot="total"]').textContent = page.count;
     loaded.hidden = false;
+    if (query.toString() !== readQuery().toString()) {
+      writeQuery(query, { replace });
+    }
     renderPagination(pagination, {
       page: Number(query.get("page")) || 1,
       pageCount: Math.max(Math.ceil(page.count / PAGE_SIZE), 1),
@@ -91,15 +94,13 @@ async function load(query) {
       return;
     }
     if (error.status === 404 && query.has("page")) {
-      const firstPage = withPage(query, 1);
-      writeQuery(firstPage, { replace: true });
-      load(firstPage);
+      load(withPage(query, 1), { replace });
       return;
     }
     rows.replaceChildren();
     pagination.hidden = true;
     setLoading(false);
-    showEmpty("기록을 불러오지 못했습니다.", () => load(query));
+    showEmpty("기록을 불러오지 못했습니다.", () => load(query, { replace }));
   }
 }
 
@@ -109,9 +110,7 @@ pagination.addEventListener("click", (event) => {
     return;
   }
   event.preventDefault();
-  const query = new URLSearchParams(new URL(link.href).search);
-  writeQuery(query);
-  load(query);
+  load(new URLSearchParams(new URL(link.href).search), { replace: false });
   table.scrollIntoView({ block: "start" });
 });
 
