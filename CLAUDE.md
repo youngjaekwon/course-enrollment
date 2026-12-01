@@ -12,15 +12,14 @@
 | `uv run python src/manage.py <cmd>` | Django 관리 명령 |
 | `docker compose -f compose.yml up` | 운영 형태(Nginx → Gunicorn, production 설정)로 실행 |
 
-- 처음 실행할 때 `.env.example`을 `.env`로 복사하고 비밀값을 채운다. `.env`가 없으면 compose가 실행되지 않는다.
-- Python 버전은 `.python-version`과 `requires-python`(3.14)에 있다.
+- `.env`는 사용자가 `.env.example`을 복사해 채운다. 없으면 compose가 실행되지 않는다.
 - 의존성은 `uv add <pkg>` / `uv add --dev <pkg>`로 추가한다. `pyproject.toml`을 직접 고치지 않는다.
 
 ## 구조
 
 - `src/`: Django 코드. `config/`, 앱들, 앱이 함께 쓰는 `common/`, 공용 `templates/`·`static/`
 - 화면(템플릿, CSS, JS)은 [docs/frontend.md](docs/frontend.md)와 DEBUG에서 열리는 컴포넌트 목록 페이지(`/_components/`)를 따른다
-- `tests/`: pytest. 테스트 대상과 같은 경로에 `test_<파일 이름>.py`로 둔다
+- `tests/`: pytest
 - `nginx/`, compose 파일, `Dockerfile`: 실행 환경
 - `docs/adr/`: 결정 기록
 
@@ -61,7 +60,7 @@
 - 다른 이슈를 동시에 작업할 때는 사용자가 `/worktree <이슈번호>`로 worktree를 만든다. worktree마다 개발 스택, 포트, DB가 따로다([ADR 0017](docs/adr/0017-parallel-worktrees.md)).
 - 병렬 작업 중 ADR 번호는 PR을 만들기 직전에 main 기준으로 정한다. `uv.lock` 충돌은 rebase한 뒤 `uv lock`으로 다시 만든다.
 - 되돌리기 어렵거나 대안이 있었던 결정은 같은 PR에 ADR을 추가한다. 형식은 [docs/adr/README.md](docs/adr/README.md).
-- 사람이 읽는 문서(README, ADR, DESIGN.md)와 이슈·PR 본문은 존댓말(합니다체)로 쓴다.
+- 사람이 읽는 문서(README, DESIGN.md, `docs/`)와 이슈·PR 본문은 존댓말(합니다체)로 쓴다.
 
 ## 교정이 반복될 때
 

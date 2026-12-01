@@ -64,7 +64,7 @@
     padding: 0;
     border: 0;
     border-bottom: 2px solid transparent;
-    border-radius: 0;
+    border-radius: var(--radius-none);
   }
 
   .tabs--category .tabs__item:is([aria-current="page"], [aria-current="true"]) {

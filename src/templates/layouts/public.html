@@ -4,7 +4,7 @@
 <div class="site-header__bar container">
 {% block header_start %}{% endblock %}
 {% block header_title %}{% endblock %}
-{% include "components/logo.html" %}
+{% include "components/logo.html" only %}
 <form class="search-field site-header__search" role="search" action="/" method="get">
 {% block search_scope %}{% endblock %}
 <input class="search-field__input" type="search" name="search" value="{{ request.GET.search }}" aria-label="교육 검색어" placeholder="교육명이나 키워드를 입력하세요">

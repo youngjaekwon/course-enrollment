@@ -11,6 +11,7 @@ from courses.models import (
     CurriculumItem,
     DeliveryMode,
     closing_soon_condition,
+    search_condition,
 )
 
 COURSE_ORDERINGS = (
@@ -112,8 +113,7 @@ class CourseFilterSerializer(serializers.Serializer[None]):
         filters: dict[str, Any] = self.validated_data
         conditions: dict[str, Q] = {}
         if terms := filters.get("search", "").split():
-            matches = (Q(title__icontains=term) | Q(summary__icontains=term) for term in terms)
-            conditions["search"] = Q(*matches)
+            conditions["search"] = search_condition(terms)
         if categories := filters.get("category"):
             conditions["category"] = Q(category__in=categories)
         if levels := filters.get("level"):

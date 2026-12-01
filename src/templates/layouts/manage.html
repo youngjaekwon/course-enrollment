@@ -3,7 +3,7 @@
 {% block body %}
 <header class="manage-header">
 <div class="manage-header__bar container container--manage">
-<div class="manage-header__brand">{% include "components/logo.html" %}<span class="manage-header__badge">관리자</span></div>
+<div class="manage-header__brand">{% include "components/logo.html" only %}<span class="manage-header__badge">관리자</span></div>
 {% if user.is_staff %}
 <div class="manage-header__account">
 <span><strong>{{ user.get_full_name|default:user.get_username }}</strong>님</span>

@@ -48,10 +48,6 @@ def listed_names(body: dict[str, Any]) -> list[str]:
     return [each["name"] for each in body["results"]]
 
 
-def statuses() -> dict[str, str]:
-    return dict(Application.objects.values_list("name", "status"))
-
-
 def selection(*applications: Application, status: str = "COMPLETED") -> dict[str, object]:
     return {"public_ids": [str(each.public_id) for each in applications], "status": status}
 
@@ -151,14 +147,12 @@ def test_course_past_its_deadline_in_seoul_time_is_closed(
     seoul_today_just_after_midnight: dt.date,
 ) -> None:
     yesterday = seoul_today_just_after_midnight - dt.timedelta(days=1)
-    course = make_course("\ud30c\uc774\uc36c \uc785\ubb38", recruitment_deadline=yesterday)
+    course = make_course("파이썬 입문", recruitment_deadline=yesterday)
 
     response = client.post(CREATE_URL, application_payload(course), content_type=JSON)
 
     assert response.status_code == 400
-    assert response.json() == {
-        "course": ["\ubaa8\uc9d1\uc774 \ub9c8\uac10\ub41c \uad50\uc721\uc785\ub2c8\ub2e4."]
-    }
+    assert response.json() == {"course": ["모집이 마감된 교육입니다."]}
     assert not Application.objects.exists()
 
 
@@ -172,7 +166,7 @@ def test_course_is_open_until_the_end_of_its_deadline(
     days_left: int,
 ) -> None:
     deadline = seoul_today_just_after_midnight + dt.timedelta(days=days_left)
-    course = make_course("\ud30c\uc774\uc36c \uc785\ubb38", recruitment_deadline=deadline)
+    course = make_course("파이썬 입문", recruitment_deadline=deadline)
 
     response = client.post(CREATE_URL, application_payload(course), content_type=JSON)
 
@@ -327,20 +321,34 @@ def test_requests_over_rate_limit_are_rejected(client: Client) -> None:
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("method", ["GET", "PATCH", "DELETE"])
+@pytest.mark.parametrize(
+    ("method", "url"),
+    [
+        ("GET", ADMIN_LIST_URL),
+        ("PATCH", None),
+        ("DELETE", None),
+        ("GET", STATUS_COUNTS_URL),
+        ("POST", BULK_STATUS_URL),
+        ("POST", BULK_DELETE_URL),
+    ],
+    ids=["list", "update", "delete", "status-counts", "bulk-status", "bulk-delete"],
+)
 def test_anonymous_and_non_staff_users_cannot_use_admin_api(
-    client: Client, django_user_model: type[User], application: Application, method: str
+    client: Client,
+    django_user_model: type[User],
+    application: Application,
+    method: str,
+    url: str | None,
 ) -> None:
-    url = ADMIN_LIST_URL if method == "GET" else admin_detail_url(application)
-    body = '{"status": "COMPLETED"}'
+    url = url or admin_detail_url(application)
+    body = json.dumps(selection(application))
 
     anonymous = client.generic(method, url, body, content_type=JSON)
     client.force_login(django_user_model.objects.create_user("member"))
     member = client.generic(method, url, body, content_type=JSON)
 
     assert (anonymous.status_code, member.status_code) == (403, 403)
-    application.refresh_from_db()
-    assert application.status == "RECEIVED"
+    assert Application.objects.filter(pk=application.pk, status="RECEIVED").exists()
 
 
 @pytest.mark.django_db
@@ -620,7 +628,10 @@ def test_unknown_application_is_not_found(staff_client: Client, method: str) -> 
 
 @pytest.mark.django_db
 def test_bulk_status_change_changes_only_selected_applications(
-    staff_client: Client, course: Course, make_application: Callable[..., Application]
+    staff_client: Client,
+    course: Course,
+    make_application: Callable[..., Application],
+    application_statuses: Callable[[], dict[str, str]],
 ) -> None:
     first, second, _ = (
         make_application(course, f"{name}@example.com", name=name) for name in ("가", "나", "다")
@@ -629,12 +640,15 @@ def test_bulk_status_change_changes_only_selected_applications(
     response = staff_client.post(BULK_STATUS_URL, selection(first, second), content_type=JSON)
 
     assert response.status_code == 204
-    assert statuses() == {"가": "COMPLETED", "나": "COMPLETED", "다": "RECEIVED"}
+    assert application_statuses() == {"가": "COMPLETED", "나": "COMPLETED", "다": "RECEIVED"}
 
 
 @pytest.mark.django_db
 def test_bulk_delete_removes_only_selected_applications(
-    staff_client: Client, course: Course, make_application: Callable[..., Application]
+    staff_client: Client,
+    course: Course,
+    make_application: Callable[..., Application],
+    application_statuses: Callable[[], dict[str, str]],
 ) -> None:
     first, second, _ = (
         make_application(course, f"{name}@example.com", name=name) for name in ("가", "나", "다")
@@ -643,13 +657,16 @@ def test_bulk_delete_removes_only_selected_applications(
     response = staff_client.post(BULK_DELETE_URL, selection(first, second), content_type=JSON)
 
     assert response.status_code == 204
-    assert statuses() == {"다": "RECEIVED"}
+    assert application_statuses() == {"다": "RECEIVED"}
 
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("url", [BULK_STATUS_URL, BULK_DELETE_URL], ids=["status", "delete"])
 def test_bulk_request_with_missing_application_changes_nothing(
-    staff_client: Client, application: Application, url: str
+    staff_client: Client,
+    application: Application,
+    url: str,
+    application_statuses: Callable[[], dict[str, str]],
 ) -> None:
     payload = selection(application)
     payload["public_ids"] = [str(application.public_id), str(uuid.uuid7())]
@@ -658,7 +675,7 @@ def test_bulk_request_with_missing_application_changes_nothing(
 
     assert response.status_code == 400
     assert response.json() == {"public_ids": {"1": ["없는 신청입니다."]}}
-    assert statuses() == {"홍길동": "RECEIVED"}
+    assert application_statuses() == {"홍길동": "RECEIVED"}
 
 
 @pytest.mark.django_db
@@ -680,22 +697,3 @@ def test_bulk_request_with_none_or_too_many_changes_nothing(
     assert response.status_code == 400
     assert set(response.json()) == {"public_ids"}
     assert Application.objects.filter(status="RECEIVED").count() == count
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize(
-    ("method", "url"),
-    [("GET", STATUS_COUNTS_URL), ("POST", BULK_STATUS_URL), ("POST", BULK_DELETE_URL)],
-    ids=["status-counts", "bulk-status", "bulk-delete"],
-)
-def test_anonymous_and_non_staff_users_cannot_count_or_change_in_bulk(
-    client: Client, django_user_model: type[User], application: Application, method: str, url: str
-) -> None:
-    body = json.dumps(selection(application))
-
-    anonymous = client.generic(method, url, body, content_type=JSON)
-    client.force_login(django_user_model.objects.create_user("member"))
-    member = client.generic(method, url, body, content_type=JSON)
-
-    assert (anonymous.status_code, member.status_code) == (403, 403)
-    assert statuses() == {"홍길동": "RECEIVED"}

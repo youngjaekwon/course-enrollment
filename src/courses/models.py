@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 SLUG_MAX_LENGTH = 100
 CLOSING_SOON_DAYS = 7
+RELATED_COURSE_LIMIT = 4
 
 
 def slugify_title(title: str) -> str:
@@ -30,6 +31,12 @@ def closing_soon_condition() -> models.Q:
     today = timezone.localdate()
     last_day = today + dt.timedelta(days=CLOSING_SOON_DAYS)
     return models.Q(recruitment_deadline__range=(today, last_day))
+
+
+def search_condition(terms: Iterable[str]) -> models.Q:
+    return models.Q(
+        *(models.Q(title__icontains=term) | models.Q(summary__icontains=term) for term in terms)
+    )
 
 
 class Category(models.Model):
@@ -69,6 +76,20 @@ class CourseQuerySet(models.QuerySet["Course"]):
 
     def with_curriculum(self) -> Self:
         return self.prefetch_related("curriculum_items")
+
+    def sorted_by(self, ordering: str | None) -> Self:
+        return self.order_by(ordering, "id") if ordering else self
+
+    def related_to(self, course: Course) -> Self:
+        if course.category_id is None:
+            return self.none()
+        return (
+            self.active()
+            .recruiting()
+            .filter(category=course.category_id)
+            .exclude(pk=course.pk)
+            .order_by("recruitment_deadline", "id")
+        )
 
     def with_curriculum_count(self) -> Self:
         counts = (

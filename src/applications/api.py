@@ -1,12 +1,11 @@
 from typing import TYPE_CHECKING, Any, override
 
-from django.db.models import Count
 from rest_framework import generics, mixins, status
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
-from applications.models import Application, ApplicationStatus
+from applications.models import Application, count_by_status
 from applications.schemas import (
     admin_application_bulk_delete_schema,
     admin_application_bulk_status_schema,
@@ -85,9 +84,7 @@ class AdminApplicationStatusCountsView(AdminApplicationQueryView):
     filter_serializer_class = AdminApplicationCountFilterSerializer
 
     def get(self, _request: Request) -> Response:
-        applications = self.filter_queryset(self.get_queryset()).order_by()
-        counts = dict(applications.values_list("status").annotate(Count("id")))
-        by_status = {each: counts.get(each, 0) for each in ApplicationStatus.values}
+        by_status = count_by_status(self.filter_queryset(self.get_queryset()))
         return Response({"total": sum(by_status.values()), **by_status})
 
 

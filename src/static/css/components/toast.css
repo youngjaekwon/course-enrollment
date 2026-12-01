@@ -8,7 +8,7 @@
 }
 
 .toast {
-  padding: 14px 4px 14px 14px;
+  padding: 14px var(--space-1) 14px 14px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -72,7 +72,7 @@
   }
 
   .toast {
-    padding: 12px 8px 12px var(--space-4);
+    padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
   }
 
   .toast__close {

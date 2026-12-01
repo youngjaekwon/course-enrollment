@@ -45,6 +45,7 @@
 ```
 
 - 브라우저 탭 제목은 `title` 블록 뒤에 ` | 아카데미`가 붙습니다.
+- `header_start`에는 `<a class="icon-button site-header__back" href="..." aria-label="뒤로 가기">`와 `chevron-left` 아이콘을 둡니다. 태블릿 이상에서는 보이지 않습니다.
 - `header_title`에 `<h1 class="site-header__title">`을 두면 모바일에서는 로고 대신 화면 제목이 보입니다. 같은 제목을 본문에도 두면 한쪽을 폭에 따라 숨겨서 `<h1>`이 하나만 남게 합니다.
 - 관리 레이아웃은 staff에게만 메뉴와 사용자 정보를 보여 주고, 아니면 관리자 로그인 링크를 보여 줍니다. 현재 메뉴는 주소로 정합니다.
 
@@ -80,7 +81,7 @@
 |---|---|
 | 오류 | `aria-invalid="true"` |
 | 선택(칩, 버튼 묶음) | `aria-pressed="true"`, `aria-checked="true"` |
-| 현재 탭, 메뉴, 페이지 | `aria-current="page"` |
+| 현재 탭, 메뉴, 페이지 | `aria-current="page"`. 같은 페이지 안의 목차는 `aria-current="true"` |
 | 비활성 | `disabled`, 링크는 `aria-disabled="true"` |
 | 처리 중 | `aria-busy="true"`와 `disabled` |
 | 펼침 | `aria-expanded="true"` |
@@ -136,7 +137,7 @@
 
 | `error.kind` | 응답 | `request()`가 하는 일 | 화면이 할 일 |
 |---|---|---|---|
-| `invalid` | 400 | 없음 | `showFieldErrors(form, error.fields)`로 입력칸 아래에 서버 문구를 보여 주고, 요약 토스트를 띄웁니다 |
+| `invalid` | 400 | 없음 | `showFieldErrors(form, error.fields)`로 입력칸 아래에 서버 문구를 보여 주고, 요약 토스트를 띄웁니다. 맞는 입력칸이 없는 문구(`non_field_errors` 등)는 반환값으로 받아 토스트에 씁니다 |
 | `throttled` | 429 | 없음 | 토스트로 알리고 `error.retryAfter`초 동안 버튼을 잠그고 남은 시간을 버튼 아래에 보여 줍니다 |
 | `forbidden` | 403 | 오류 토스트. 관리 화면은 다시 로그인 링크를 붙입니다 | 바꿔 둔 화면을 되돌립니다 |
 | `network` | 연결 실패 | 오류 토스트 | 바꿔 둔 화면을 되돌립니다 |

@@ -6,7 +6,12 @@ from django.utils import timezone
 from opentelemetry import metrics
 from rest_framework import serializers
 
-from applications.models import Application, ApplicationQuerySet, ApplicationStatus
+from applications.models import (
+    Application,
+    ApplicationQuerySet,
+    ApplicationStatus,
+    change_status,
+)
 from courses.models import Course
 
 if TYPE_CHECKING:
@@ -179,9 +184,7 @@ class AdminApplicationBulkStatusSerializer(AdminApplicationSelectionSerializer):
 
     def change_status(self) -> None:
         with transaction.atomic():
-            self.lock_selected().update(
-                status=self.validated_data["status"], updated_at=timezone.now()
-            )
+            change_status(self.lock_selected(), self.validated_data["status"])
 
 
 class AdminApplicationCountFilterSerializer(serializers.Serializer[None]):
