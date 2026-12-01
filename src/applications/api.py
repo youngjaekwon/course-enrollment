@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, ClassVar, override
 
 from rest_framework import generics, mixins, status
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.throttling import SimpleRateThrottle
 
 from applications.models import Application, count_by_status
 from applications.schemas import (
@@ -28,15 +28,33 @@ from common.pagination import PageSizeChoicesPagination
 if TYPE_CHECKING:
     from django.db.models import QuerySet
     from rest_framework.request import Request
+    from rest_framework.views import APIView
 
     from common.api import PermissionsByMethod
+
+
+class ApplicationCreateThrottle(SimpleRateThrottle):
+    scope = "application_create"
+    num_requests: int
+    duration: int
+
+    @override
+    def allow_request(self, request: Request, view: APIView) -> bool:
+        self.now = self.timer()
+        window = int(self.now // self.duration)
+        key = f"throttle_{self.scope}_{self.get_ident(request)}_{window}"
+        self.cache.add(key, 0, self.duration)
+        return self.cache.incr(key) <= self.num_requests
+
+    @override
+    def wait(self) -> float:
+        return self.duration - self.now % self.duration
 
 
 @application_create_schema
 class ApplicationCreateView(generics.CreateAPIView[Application]):
     serializer_class = ApplicationSerializer
-    throttle_classes = (ScopedRateThrottle,)
-    throttle_scope = "application_create"
+    throttle_classes = (ApplicationCreateThrottle,)
 
 
 class AdminApplicationPagination(PageSizeChoicesPagination):

@@ -23,7 +23,7 @@
 | [0015](0015-api-docs.md) | API 문서: 운영은 staff 전용, Swagger UI 정적 파일은 직접 서빙 | 승인 |
 | [0016](0016-course-cache-keys.md) | 교육 캐시: 목록은 키 하나, 상세는 slug별 키, 커밋 뒤 무효화 | 승인, 일부 대체됨 (0032) |
 | [0017](0017-parallel-worktrees.md) | 병렬 작업: worktree마다 compose 프로젝트와 포트를 나눔 | 승인 |
-| [0018](0018-application-abuse-prevention.md) | 신청 남용 방지: IP별 분당 10회 제한과 honeypot | 승인 |
+| [0018](0018-application-abuse-prevention.md) | 신청 남용 방지: IP별 분당 10회 제한과 honeypot | 승인, 일부 대체됨 (0048) |
 | [0019](0019-admin-application-api.md) | 관리자 신청 API: 세션 인증만 받고, 필터는 serializer로 검증 | 승인, 일부 대체됨 (0036, 0037, 0040) |
 | [0020](0020-google-sheets-export.md) | Google Sheets 내보내기: 선택 연동, 내보낼 때마다 새 탭, 지금은 동기 처리 | 승인, 일부 대체됨 (0023) |
 | [0021](0021-confirmation-mail-recovery.md) | 확인 메일 유실 대비: 미발송 재발송 스캔 | 승인, 일부 대체됨 (0039) |
@@ -40,7 +40,7 @@
 | [0032](0032-course-list-queries.md) | 교육 목록 조회: 모집 중인 교육을 DB에서 거르고, 조건 없는 첫 페이지만 캐시 | 승인 |
 | [0033](0033-frontend-structure.md) | 화면 구현 구조: 클래스와 include 컴포넌트, 토큰 CSS, manifest로 만든 import map | 승인, 일부 대체됨 (0040) |
 | [0034](0034-mail-content.md) | 메일 본문: HTML과 텍스트를 함께 보내고, 문의처와 사이트 주소는 settings에 둠 | 승인 |
-| [0035](0035-redact-search-in-logs-and-traces.md) | 접근 로그와 트레이스의 검색어 가리기: 남기는 곳마다 `search` 값만 가림 | 승인, 일부 대체됨 (0037) |
+| [0035](0035-redact-search-in-logs-and-traces.md) | 접근 로그와 트레이스의 검색어 가리기: 남기는 곳마다 `search` 값만 가림 | 승인, 일부 대체됨 (0037, 0048) |
 | [0036](0036-admin-api-model-permissions.md) | API 인증과 관리자 권한: 기본 인증은 세션 하나, 관리자 뷰마다 필요한 모델 권한을 확인 | 승인 |
 | [0037](0037-list-filter-input.md) | 목록 필터 입력: 빈 값과 중복 값은 빼고, 정렬과 검색도 필터 serializer로 검증 | 승인 |
 | [0038](0038-application-admin-log-repr.md) | admin 기록의 신청 표시: `public_id`만 남기고, 쌓인 기록은 정리하지 않음 | 승인 |
@@ -53,6 +53,7 @@
 | [0045](0045-changed-columns-and-unfinished-exports.md) | 신청 저장은 바뀐 열만 쓰고, 내보내기는 탭 이름이 겹치면 재시도하고 30분 뒤 끝냄 | 승인 |
 | [0046](0046-mail-rejection-record.md) | 받는 주소 거절 기록: 메일마다 거절 시각을 두고, 발송 시각은 비움 | 승인 |
 | [0047](0047-spacing-scale-half-steps.md) | 간격 눈금: 16px까지는 2px 단계를 두고, 체크박스 강조 크기를 토큰으로 둠 | 승인 |
+| [0048](0048-metric-labels-error-log-and-attempt-limits.md) | 메트릭 라벨과 error 로그의 주소 가리기, 로그인과 신청 시도 제한 | 승인 |
 
 ## 템플릿
 

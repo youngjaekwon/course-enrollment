@@ -1,8 +1,10 @@
+from collections import Counter
 from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import reverse
 from opentelemetry import trace
+from opentelemetry.sdk.metrics.export import Histogram
 from opentelemetry.sdk.trace import TracerProvider
 from structlog import get_logger
 from structlog.testing import capture_logs
@@ -11,6 +13,7 @@ from config.telemetry import add_trace_ids, redact_logged_urls
 
 if TYPE_CHECKING:
     from django.test import Client
+    from opentelemetry.sdk.metrics.export import InMemoryMetricReader
     from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 SEARCH_TERM = "9876-5432"
@@ -18,6 +21,20 @@ SEARCH_URL = f"{reverse('applications:api-admin-list')}?status=RECEIVED&search={
 ADMIN_SEARCH_URL = (
     f"{reverse('admin:applications_application_changelist')}?q={SEARCH_TERM}&status__exact=RECEIVED"
 )
+UNROUTED_SEARCH_URL = SEARCH_URL.replace("/?", "?", 1)
+COURSE_SEARCH_URL = f"{reverse('courses:list')}?search={SEARCH_TERM}"
+
+
+def request_counts_by_metric_target(metric_reader: InMemoryMetricReader) -> Counter[object]:
+    counts: Counter[object] = Counter()
+    data = metric_reader.get_metrics_data()
+    for resource_metrics in data.resource_metrics if data else []:
+        for scope_metrics in resource_metrics.scope_metrics:
+            for metric in scope_metrics.metrics:
+                if metric.name == "http.server.duration" and isinstance(metric.data, Histogram):
+                    for point in metric.data.data_points:
+                        counts[(point.attributes or {}).get("http.target")] += point.count
+    return counts
 
 
 def test_logs_inside_a_span_carry_its_trace_and_span_ids() -> None:
@@ -74,3 +91,27 @@ def test_request_span_hides_search_term_but_keeps_path(
     url_values = [str(value) for value in (span.attributes or {}).values()]
     assert all(SEARCH_TERM not in value for value in url_values)
     assert any("search=[FILTERED]" in value for value in url_values)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("url", "target"),
+    [
+        (SEARCH_URL, "api/admin/applications/"),
+        (COURSE_SEARCH_URL, "/"),
+        (UNROUTED_SEARCH_URL, None),
+    ],
+    ids=["routed", "empty-route", "unrouted"],
+)
+@pytest.mark.usefixtures("exported_spans")
+def test_request_metric_is_labeled_with_route_instead_of_address(
+    client: Client,
+    metric_reader: InMemoryMetricReader,
+    url: str,
+    target: str | None,
+) -> None:
+    before = request_counts_by_metric_target(metric_reader)
+
+    client.get(url, RAW_URI=url)
+
+    assert request_counts_by_metric_target(metric_reader) - before == Counter({target: 1})
