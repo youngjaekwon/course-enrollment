@@ -1,4 +1,3 @@
-import re
 from typing import TYPE_CHECKING, Any, override
 
 from django.db import IntegrityError, transaction
@@ -11,6 +10,7 @@ from applications.models import (
     ApplicationQuerySet,
     ApplicationStatus,
     change_status,
+    hyphenated_phone,
     search_condition,
 )
 from common.serializers import QueryFilterSerializer
@@ -23,7 +23,6 @@ DUPLICATE_APPLICATION_MESSAGE = "이 교육에 이미 신청한 이메일입니�
 INVALID_PHONE_MESSAGE = "전화번호는 010-1234-5678 형식이어야 합니다."
 APPLICATION_NOT_FOUND_MESSAGE = "없는 신청입니다."
 BULK_APPLICATION_LIMIT = 100
-PHONE_PATTERN = re.compile(r"(01[016789]|02|0[3-6][1-5]|070)-?([0-9]{3,4})-?([0-9]{4})")
 APPLICATION_ORDERINGS = (
     ("-created_at", "최근 접수순"),
     ("created_at", "오래된 접수순"),
@@ -85,10 +84,10 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
         return email.lower()
 
     def validate_phone(self, phone: str) -> str:
-        match = PHONE_PATTERN.fullmatch(phone)
-        if match is None:
+        hyphenated = hyphenated_phone(phone)
+        if hyphenated is None:
             raise serializers.ValidationError(INVALID_PHONE_MESSAGE)
-        return "-".join(match.groups())
+        return hyphenated
 
     def validate_contact_date(self, contact_date: dt.date) -> dt.date:
         if contact_date < timezone.localdate():
@@ -200,7 +199,10 @@ class AdminApplicationBulkStatusSerializer(AdminApplicationSelectionSerializer):
 class AdminApplicationCountFilterSerializer(QueryFilterSerializer):
     search = serializers.CharField(
         required=False,
-        help_text="이름, 이메일, 전화번호에서 찾습니다. 띄어 쓴 낱말이 모두 들어 있는 신청입니다.",
+        help_text=(
+            "이름, 이메일, 전화번호에서 찾습니다. 띄어 쓴 낱말이 모두 들어 있는 신청입니다. "
+            "전화번호는 하이픈 없이 써도 됩니다."
+        ),
     )
     course = serializers.SlugRelatedField(
         slug_field="slug",

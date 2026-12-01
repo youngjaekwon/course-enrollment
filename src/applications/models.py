@@ -1,3 +1,4 @@
+import re
 from typing import TYPE_CHECKING, Self
 
 from django.db import models
@@ -9,6 +10,8 @@ from courses.models import Course
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+PHONE_PATTERN = re.compile(r"(01[016789]|02|0[3-6][1-5]|070)-?([0-9]{3,4})-?([0-9]{4})")
+
 
 class ApplicationStatus(models.TextChoices):
     RECEIVED = "RECEIVED", "접수"
@@ -17,12 +20,17 @@ class ApplicationStatus(models.TextChoices):
     CANCELED = "CANCELED", "취소"
 
 
+def hyphenated_phone(value: str) -> str | None:
+    match = PHONE_PATTERN.fullmatch(value)
+    return "-".join(match.groups()) if match else None
+
+
 def search_condition(terms: Iterable[str]) -> models.Q:
     return models.Q(
         *(
             models.Q(name__icontains=term)
             | models.Q(email__icontains=term)
-            | models.Q(phone__icontains=term)
+            | models.Q(phone__icontains=hyphenated_phone(term) or term)
             for term in terms
         )
     )

@@ -448,6 +448,7 @@ def test_staff_sees_application_with_course_and_memo(
         ({"search": "김"}, {"김철수", "김지민"}),
         ({"search": "KIM"}, {"박민수"}),
         ({"search": "2222-3333"}, {"김철수"}),
+        ({"search": "01022223333"}, {"김철수"}),
         ({"status": "REVIEWING", "course": "파이썬-입문"}, {"이영희"}),
         (
             {

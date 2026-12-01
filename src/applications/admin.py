@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Any, override
 from django.contrib import admin
 from django.utils import timezone
 
-from applications.models import Application, ApplicationStatus, change_status
+from applications.models import Application, ApplicationStatus, change_status, search_condition
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -34,7 +34,7 @@ def change_status_action(status: ApplicationStatus) -> StatusAction:
 class ApplicationAdmin(admin.ModelAdmin[Application]):
     list_display = ("course", "name", "email", "contact_date", "status", "created_at")
     list_filter = ("status", "course", "contact_date")
-    search_fields = ("name", "email")
+    search_fields = ("name", "email", "phone")
     actions = tuple(change_status_action(status) for status in ApplicationStatus)
     readonly_fields = (
         "public_id",
@@ -64,3 +64,9 @@ class ApplicationAdmin(admin.ModelAdmin[Application]):
     @override
     def has_add_permission(self, request: HttpRequest) -> bool:
         return False
+
+    @override
+    def get_search_results(
+        self, request: HttpRequest, queryset: QuerySet[Application], search_term: str
+    ) -> tuple[QuerySet[Application], bool]:
+        return queryset.filter(search_condition(search_term.split())), False
