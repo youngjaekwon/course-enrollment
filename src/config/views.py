@@ -5,7 +5,7 @@ from django.shortcuts import render
 
 SAMPLE_ROW_COUNT = 480
 SAMPLE_PAGE_SIZE = 20
-SAMPLE_PAGE = "6"
+SAMPLE_PAGE = "7"
 SAMPLE_OPTIONS = [("", "전체 분야"), ("programming", "프로그래밍"), ("data", "데이터")]
 
 

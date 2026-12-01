@@ -8,7 +8,7 @@
 <form class="search-field site-header__search" role="search" action="/" method="get">
 {% block search_scope %}{% endblock %}
 <input class="search-field__input" type="search" name="search" value="{{ request.GET.search }}" aria-label="교육 검색어" placeholder="교육명이나 키워드를 입력하세요">
-<button class="search-field__submit" type="submit" aria-label="검색">{% include "components/icon.html" with name="search" size=22 only %}</button>
+<button class="icon-button search-field__submit" type="submit" aria-label="검색">{% include "components/icon.html" with name="search" size=22 only %}</button>
 </form>
 {% block header_end %}<a class="icon-button site-header__search-link" href="/" aria-label="교육 검색">{% include "components/icon.html" with name="search" size=22 only %}</a>{% endblock %}
 </div>

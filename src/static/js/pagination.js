@@ -19,7 +19,7 @@ function elidedPages(page, pageCount) {
     return range(1, pageCount);
   }
   const head =
-    page > PAGES_ON_EACH_SIDE + PAGES_ON_ENDS + 1
+    page > 1 + PAGES_ON_EACH_SIDE + PAGES_ON_ENDS + 1
       ? [...range(1, PAGES_ON_ENDS), ELLIPSIS, ...range(page - PAGES_ON_EACH_SIDE, page)]
       : range(1, page);
   const tail =

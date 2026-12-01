@@ -108,8 +108,8 @@
 </div>
 <h3>검색창 <code>.search-field</code></h3>
 <div class="catalog__stack">
-<form class="search-field" role="search" action="#c-field"><input class="search-field__input" type="search" aria-label="교육 검색어" placeholder="교육명이나 키워드를 입력하세요"><button class="search-field__submit" type="submit" aria-label="검색">{% include "components/icon.html" with name="search" size=22 only %}</button></form>
-<form class="search-field search-field--muted" role="search" action="#c-field"><input class="search-field__input" type="search" aria-label="교육 검색어" placeholder="교육명이나 키워드 검색"><button class="search-field__submit" type="submit" aria-label="검색">{% include "components/icon.html" with name="search" size=22 only %}</button></form>
+<form class="search-field" role="search" action="#c-field"><input class="search-field__input" type="search" aria-label="교육 검색어" placeholder="교육명이나 키워드를 입력하세요"><button class="icon-button search-field__submit" type="submit" aria-label="검색">{% include "components/icon.html" with name="search" size=22 only %}</button></form>
+<form class="search-field search-field--muted" role="search" action="#c-field"><input class="search-field__input" type="search" aria-label="교육 검색어" placeholder="교육명이나 키워드 검색"><button class="icon-button search-field__submit" type="submit" aria-label="검색">{% include "components/icon.html" with name="search" size=22 only %}</button></form>
 </div>
 </section>
 
@@ -170,7 +170,7 @@
 <section class="catalog__section" aria-labelledby="c-toast">
 <h2 id="c-toast">토스트 <code>showToast()</code></h2>
 <div class="catalog__stack catalog__toasts">
-{% include "components/toast.html" with kind="success" message="Google Sheets로 49건을 내보냈습니다." action_label="시트 열기" action_href="#c-toast" only %}
+{% include "components/toast.html" with kind="success" message="Google Sheets로 49건을 내보냈습니다." action_label="시트 열기" action_href="#c-toast" action_new_tab=True only %}
 {% include "components/toast.html" with kind="progress" message="내보내는 중입니다." only %}
 {% include "components/toast.html" with kind="error" message="입력 내용을 확인해 주세요. 3개 항목에 오류가 있습니다." only %}
 </div>
@@ -184,7 +184,7 @@
 <section class="catalog__section" aria-labelledby="c-pagination">
 <h2 id="c-pagination">페이지 이동 <code>components/pagination.html</code>, <code>renderPagination()</code></h2>
 {% include "components/pagination.html" with page=page only %}
-<div class="catalog__row"><button class="button button--small" type="button" data-pagination-demo>JS로 다시 그리기(30쪽 중 12쪽)</button></div>
+<div class="catalog__row"><button class="button button--small" type="button" data-pagination-demo data-page="{{ page.number }}" data-page-count="{{ page.paginator.num_pages }}">같은 쪽을 JS로 다시 그리기</button></div>
 </section>
 
 <section class="catalog__section" aria-labelledby="c-sheet">
@@ -199,6 +199,9 @@
 <div class="sheet__section" role="group" aria-labelledby="c-filter-level">
 <h3 class="sheet__section-title" id="c-filter-level">난이도</h3>
 <div class="chips"><button class="chip" type="button" aria-pressed="true">입문 10</button><button class="chip" type="button" aria-pressed="false">초급 9</button></div>
+</div>
+<div class="sheet__section">
+<button class="button button--small" type="button" data-toast-demo="error">시트 위 오류 토스트</button>
 </div>
 </div>
 <div class="bottom-bar">

@@ -17,10 +17,24 @@
     border-color var(--motion-state-change);
 }
 
+@media (min-width: 768px) {
+  .button {
+    border-color: var(--color-border-control);
+  }
+
+  .button:where(:not(.button--outline, .button--accent)) {
+    padding-inline: var(--space-8);
+  }
+
+  .button--primary {
+    padding-inline: 40px;
+  }
+}
+
 .button--small {
   min-height: var(--field-height);
   padding: 0 var(--space-3);
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-sm);
   font: var(--text-button-sm);
 }
 
@@ -43,10 +57,6 @@
 
 .button--primary:not(.button--small, .button--compact) {
   font: var(--text-button-lg);
-}
-
-.button--primary.button--small {
-  font-weight: 500;
 }
 
 .button--outline {
@@ -77,6 +87,10 @@
 
 .button:is(.button--outline, .button--accent, .button--danger, .button--danger-outline) {
   font-weight: 700;
+}
+
+.button--small:is(.button--primary, .button--outline) {
+  font-weight: 500;
 }
 
 .button:hover:not(:disabled, [aria-disabled="true"]) {

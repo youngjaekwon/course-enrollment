@@ -89,6 +89,7 @@
 - 입력칸의 `name`은 API 필드 이름과 같게 둡니다. 400 응답의 필드 오류가 그 입력칸 아래에 붙습니다.
 - 처리 중 버튼에는 `button__spinner` 아이콘을 미리 넣어 둡니다. `aria-busy="true"`일 때만 보입니다.
 - 모바일 시트는 `<dialog class="sheet">`이고, 여는 버튼에 `data-dialog-open="<dialog id>"`를 붙입니다. 닫기는 `<form method="dialog">` 안의 버튼입니다.
+  - 시트는 `showModal()`을 직접 부르지 않고 `data-dialog-open`으로만 엽니다. 그래야 시트가 열린 동안 토스트가 시트 위에 보이고 스크린리더가 읽습니다.
 - 페이지 이동은 한 페이지에 하나만 둡니다. 복제용 `<template>`의 id가 겹치기 때문입니다.
 
 ## CSS
@@ -129,7 +130,7 @@
 | `progress` | `role="status"` | 다음 토스트가 나오거나 닫기를 누를 때 |
 | `error` | `role="alert"` | 닫기를 누를 때 |
 
-링크 하나를 `action: {label, href, newTab}`으로 붙일 수 있습니다.
+링크 하나를 `action: {label, href, newTab}`으로 붙일 수 있습니다. `newTab`이면 링크 끝에 새 창 아이콘이 붙습니다.
 
 ## `fetch`와 오류
 
