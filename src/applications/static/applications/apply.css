@@ -1,0 +1,472 @@
+.apply__heading,
+.apply-course__meta,
+.apply-course__link,
+.apply-course__facts dt:first-of-type,
+.apply-course__facts dd:first-of-type {
+  display: none;
+}
+
+.apply-course {
+  padding: var(--space-3);
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-areas:
+    "image label"
+    "image title"
+    "image facts";
+  align-content: start;
+  column-gap: var(--space-3);
+  row-gap: 2px;
+  border: 1px solid var(--color-border-box);
+  border-radius: var(--radius-box);
+}
+
+.apply-course__label {
+  grid-area: label;
+  color: var(--color-muted);
+  font: var(--text-caption);
+}
+
+.apply-course__image {
+  grid-area: image;
+}
+
+.apply-course__title {
+  grid-area: title;
+  color: var(--color-heading);
+  font: var(--text-title-md);
+}
+
+.apply-course__facts {
+  grid-area: facts;
+  font: var(--text-caption);
+}
+
+.apply-course__d-day {
+  color: var(--color-primary);
+}
+
+.apply__main {
+  margin: var(--space-4) calc(-1 * var(--page-margin)) 0;
+  padding: var(--space-5) var(--page-margin) var(--space-8);
+  border-top: var(--section-band) solid var(--color-surface-muted);
+}
+
+.apply-form__fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.apply-form__section-head {
+  margin-bottom: 22px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.apply-form__section-title {
+  font: var(--text-title-lg);
+}
+
+.apply-form__required-note {
+  color: var(--color-muted);
+  font: var(--text-helper);
+}
+
+.apply-form__fields {
+  display: grid;
+  gap: 22px;
+}
+
+.apply-form__postcode {
+  display: flex;
+  gap: 6px;
+}
+
+.apply-form__postcode .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.apply-form__postcode .button {
+  flex-shrink: 0;
+}
+
+.apply-form__section-title--privacy {
+  margin: var(--space-8) 0 10px;
+}
+
+.apply-form__privacy {
+  max-height: 160px;
+  padding: 14px var(--space-4);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+  font: var(--text-body-sm);
+}
+
+.apply-form__privacy-terms {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: var(--space-1) var(--space-2);
+}
+
+.apply-form__privacy-terms dt {
+  font-weight: 700;
+}
+
+.apply-form__agree {
+  margin-top: var(--space-3);
+  display: flex;
+  gap: 10px;
+  font: var(--text-body-md);
+}
+
+.apply-form__agree input {
+  width: 22px;
+  height: 22px;
+}
+
+.apply-form__agree-mark {
+  color: var(--color-primary);
+}
+
+.apply-form__actions {
+  margin-top: var(--space-8);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+}
+
+.apply-form__cancel {
+  align-self: center;
+  min-height: var(--touch-target);
+  padding: 0;
+  gap: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+}
+
+.apply-form__cancel[aria-disabled="true"] {
+  pointer-events: none;
+}
+
+.apply-form__note:empty {
+  display: none;
+}
+
+.apply-done,
+.apply-closed {
+  padding-top: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.apply-done__icon {
+  color: var(--color-primary);
+}
+
+.apply-done__title,
+.apply-closed__title {
+  font: var(--text-headline-lg);
+}
+
+.apply-done__title:focus {
+  outline: none;
+}
+
+.apply-done__lead {
+  font: var(--text-body-md);
+}
+
+.apply-done__summary {
+  width: 100%;
+  margin-top: 14px;
+  text-align: left;
+}
+
+.apply-done__notes {
+  width: 100%;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) 28px;
+  display: grid;
+  gap: var(--space-1);
+  background: var(--color-surface-muted);
+  color: var(--color-muted);
+  font: var(--text-body-sm);
+  text-align: left;
+}
+
+.apply-done__contact {
+  font: var(--text-body-sm);
+}
+
+.apply-done__actions,
+.apply-closed__actions {
+  width: 100%;
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .apply__heading {
+    display: block;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--color-rule);
+  }
+
+  .apply__title {
+    font: var(--text-headline-lg);
+  }
+
+  .apply-course {
+    margin-top: var(--space-5);
+    padding: 14px;
+    grid-template-columns: 160px minmax(0, 1fr);
+    grid-template-areas:
+      "image label"
+      "image title"
+      "image meta"
+      "image facts";
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+  }
+
+  .apply-course__label {
+    color: var(--color-muted);
+    font: var(--text-label);
+  }
+
+  .apply-course__meta {
+    grid-area: meta;
+    display: block;
+    color: var(--color-muted);
+    font: var(--text-body-md);
+  }
+
+  .apply-course__facts {
+    font: var(--text-body-md);
+    gap: 2px var(--space-2);
+  }
+
+  .apply-course__facts dt:first-of-type,
+  .apply-course__facts dd:first-of-type {
+    display: block;
+  }
+
+  .apply__main {
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .apply-form__section-head {
+    margin-bottom: 0;
+    padding-bottom: 10px;
+  }
+
+  .apply-form__section-title {
+    font: var(--text-title-md);
+  }
+
+  .apply-form__fields {
+    gap: 0;
+    border-top: 2px solid var(--color-rule);
+  }
+
+  .apply-form__fields > .field {
+    position: relative;
+    padding: 10px var(--space-4) 10px calc(130px + var(--space-4));
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .apply-form__fields > .field::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 130px;
+    background: var(--color-surface-subtle);
+  }
+
+  .apply-form__fields > .field > .field__label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 130px;
+    padding: 18px 14px;
+    color: var(--color-body);
+  }
+
+  .apply-form__fields [name="name"] {
+    max-width: 280px;
+  }
+
+  .apply-form__fields [name="phone"] {
+    max-width: 240px;
+  }
+
+  .apply-form__fields [name="email"] {
+    max-width: 320px;
+  }
+
+  .apply-form__fields [name="contact_date"] {
+    max-width: 200px;
+  }
+
+  .apply-form__postcode .input {
+    flex: 0 0 120px;
+  }
+
+  .apply-form__section-title--privacy {
+    margin-top: 40px;
+  }
+
+  .apply-form__privacy {
+    height: 128px;
+    font: var(--text-body-md);
+    line-height: 1.7;
+  }
+
+  .apply-form__agree {
+    font: var(--text-body-sm);
+  }
+
+  .apply-form__agree input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .apply-form__actions {
+    padding-top: 28px;
+    flex-direction: row;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .apply-form__cancel {
+    align-self: auto;
+    width: 160px;
+    padding: 0;
+    border: 1px solid var(--color-border-control);
+    background: var(--color-surface);
+    color: var(--color-body);
+    font-weight: 700;
+  }
+
+  .apply-form__cancel-suffix {
+    display: none;
+  }
+
+  .apply-form__submit {
+    flex: 1;
+  }
+
+  .apply-done,
+  .apply-closed {
+    padding: 40px 40px 36px;
+    border: 1px solid var(--color-border-box);
+  }
+
+  .apply-done__lead {
+    font: var(--text-body-lg);
+  }
+
+  .apply-done__summary {
+    margin-top: 18px;
+  }
+
+  .apply-done__notes {
+    padding: 0 0 0 var(--space-4);
+    background: none;
+  }
+
+  .apply-done__actions,
+  .apply-closed__actions {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .apply__layout {
+    margin-top: var(--space-8);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: 40px;
+  }
+
+  .apply-course {
+    position: sticky;
+    top: var(--space-6);
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0;
+    padding: 0 0 var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .apply-course > :not(.apply-course__label) {
+    margin-inline: var(--space-4);
+  }
+
+  .apply-course__label {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-subtle);
+    color: var(--color-heading);
+  }
+
+  .apply-course__facts {
+    padding-top: 10px;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 6px 0;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .apply-course__link {
+    display: block;
+    font: var(--text-body-md);
+  }
+
+  .apply__main {
+    margin-top: 0;
+  }
+
+  .apply-form__fields > .field {
+    padding-left: calc(150px + var(--space-4));
+  }
+
+  .apply-form__fields > .field::before,
+  .apply-form__fields > .field > .field__label {
+    width: 150px;
+  }
+
+  .apply-form__fields > .field > .field__label {
+    padding-inline: var(--space-4);
+  }
+
+  .apply-form__agree input {
+    width: 18px;
+    height: 18px;
+  }
+
+  .apply-form__actions {
+    padding-top: var(--space-8);
+    justify-content: center;
+  }
+
+  .apply-form__submit {
+    flex: 0 0 240px;
+  }
+}

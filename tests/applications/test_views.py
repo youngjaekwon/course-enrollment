@@ -1,19 +1,86 @@
+import datetime as dt
 from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from django.test import Client
+    from pytest_django.fixtures import Settings
 
     from courses.models import Course
+
+pytestmark = pytest.mark.django_db
 
 LIST_PAGE_URL = reverse("applications:manage-list")
 
 
-@pytest.mark.django_db
+def apply_url(course: Course) -> str:
+    return reverse("applications:apply", kwargs={"slug": course.slug})
+
+
+def test_apply_page_shows_course_summary_and_form_fields_named_like_api(
+    client: Client, course: Course
+) -> None:
+    page = client.get(apply_url(course)).content.decode()
+
+    assert '<strong class="apply-course__title">파이썬 입문</strong>' in page
+    assert f'data-course="{course.slug}"' in page
+    for name in ("name", "phone", "email", "postal_code", "address", "address_detail"):
+        assert f'name="{name}"' in page
+    today = timezone.localdate().isoformat()
+    assert 'name="contact_date" aria-describedby="contact_date-help contact_date-error"' in page
+    assert f'required min="{today}"' in page
+    assert 'id="privacy_agreed" name="privacy_agreed" type="checkbox" required' in page
+    assert '<input id="website" name="website" tabindex="-1" autocomplete="off">' in page
+
+
+def test_apply_page_explains_personal_data_use_before_consent(
+    client: Client, course: Course
+) -> None:
+    page = client.get(apply_url(course)).content.decode()
+
+    assert "<dt>보관 기간</dt><dd>삭제를 요청하실 때까지</dd>" in page
+    assert "거부하면 교육을 신청할 수 없습니다." in page
+
+
+def test_apply_page_completion_panel_shows_contact(
+    client: Client, course: Course, settings: Settings
+) -> None:
+    settings.CONTACT_EMAIL = "help@academy.test"
+    settings.CONTACT_PHONE = "02-1234-5678"
+
+    page = client.get(apply_url(course)).content.decode()
+
+    assert '<a href="mailto:help@academy.test">help@academy.test</a>' in page
+    assert '<a href="tel:02-1234-5678">02-1234-5678</a>' in page
+
+
+def test_closed_course_apply_page_shows_notice_instead_of_form(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    yesterday = timezone.localdate() - dt.timedelta(days=1)
+    course = make_course("마감된 교육", recruitment_deadline=yesterday)
+
+    page = client.get(apply_url(course)).content.decode()
+
+    assert "data-apply-form" not in page
+    assert "모집이 마감된 교육입니다." in page
+
+
+def test_apply_page_of_inactive_course_is_not_found(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    course = make_course("비공개 교육", is_active=False)
+
+    response = client.get(apply_url(course))
+
+    assert response.status_code == 404
+
+
 def test_list_page_fills_conditions_from_query(
     staff_client: Client, make_course: Callable[..., Course]
 ) -> None:
@@ -32,7 +99,6 @@ def test_list_page_fills_conditions_from_query(
     assert '<option value="50" selected>50개씩</option>' in page
 
 
-@pytest.mark.django_db
 def test_list_page_names_bulk_status_targets(staff_client: Client) -> None:
     page = staff_client.get(LIST_PAGE_URL).content.decode()
 
@@ -41,7 +107,6 @@ def test_list_page_names_bulk_status_targets(staff_client: Client) -> None:
     assert '<option value="CANCELED">취소로</option>' in page
 
 
-@pytest.mark.django_db
 def test_list_page_waits_for_api_with_busy_table(staff_client: Client) -> None:
     page = staff_client.get(LIST_PAGE_URL).content.decode()
 

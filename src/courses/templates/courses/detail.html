@@ -17,7 +17,6 @@
 {% block search_scope %}{% include "courses/_search_scope.html" with categories=categories class="course-detail__scope" only %}{% endblock %}
 {% block header_nav %}{% include "courses/_category_tabs.html" with categories=categories current=course.category.slug current_kind="true" class="course-detail__category-tabs" only %}{% endblock %}
 {% block content %}
-{% url 'courses:detail' course.slug as course_url %}
 <article class="course-detail">
 <div class="course-detail__top">
 <nav class="course-detail__breadcrumb" aria-label="현재 위치">
@@ -49,7 +48,7 @@
 </dl>
 </div>
 <div class="course-detail__actions">
-{% if course.is_recruiting %}<a class="button button--primary" href="{{ course_url }}apply/">신청하기</a>{% else %}<span class="button button--primary" aria-disabled="true">모집 마감</span>{% endif %}
+{% if course.is_recruiting %}<a class="button button--primary" href="{% url 'applications:apply' course.slug %}">신청하기</a>{% else %}<span class="button button--primary" aria-disabled="true">모집 마감</span>{% endif %}
 <a class="button button--outline" href="#curriculum">커리큘럼 보기</a>
 </div>
 <p class="course-detail__note">{% if course.is_recruiting %}같은 이메일로는 교육마다 한 번만 신청할 수 있습니다.{% else %}모집이 마감된 교육입니다.{% endif %}</p>
@@ -109,7 +108,7 @@
 
 <div class="bottom-bar bottom-bar--fixed">
 <button class="button course-detail__bar-share" type="button" aria-label="공유하기" data-share>{% include "components/icon.html" with name="share" size=22 only %}</button>
-{% if course.is_recruiting %}<a class="button button--primary" href="{{ course_url }}apply/">신청하기</a>{% else %}<span class="button button--primary" aria-disabled="true">모집 마감</span>{% endif %}
+{% if course.is_recruiting %}<a class="button button--primary" href="{% url 'applications:apply' course.slug %}">신청하기</a>{% else %}<span class="button button--primary" aria-disabled="true">모집 마감</span>{% endif %}
 </div>
 </article>
 {% endblock %}

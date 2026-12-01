@@ -1,4 +1,5 @@
 import { isAborted, request } from "../js/api.js";
+import { koreanDate } from "../js/date.js";
 import { renderPagination } from "../js/pagination.js";
 import { fillForm, formToQuery, onQueryChange, readQuery, writeQuery } from "../js/query.js";
 import { cloneTemplate } from "../js/template.js";
@@ -10,10 +11,6 @@ const SEARCH_DELAY_MS = 400;
 const SKELETON_ROWS = 4;
 const KEPT_PARAMS = ["ordering", "page_size"];
 const CONDITION_PARAMS = ["search", "category", "level", "delivery_mode", "closing_soon"];
-const WEEKDAYS = "일월화수목금토";
-const SEOUL_YEAR = Number(
-  new Intl.DateTimeFormat("en", { timeZone: "Asia/Seoul", year: "numeric" }).format(new Date()),
-);
 
 const results = document.querySelector("[data-results]");
 const list = document.querySelector("[data-course-list]");
@@ -76,13 +73,6 @@ function relativeUrl(url) {
   return pathname + search;
 }
 
-function koreanDate(isoDate) {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
-  const monthDay = `${month}월 ${day}일(${weekday})`;
-  return year === SEOUL_YEAR ? monthDay : `${year}년 ${monthDay}`;
-}
-
 function thumbnailImage(src) {
   const image = document.createElement("img");
   Object.assign(image, { className: "thumbnail", src, width: 320, height: 180, alt: "", loading: "lazy" });
@@ -97,7 +87,7 @@ function courseRow(course, number) {
       .filter(Boolean)
       .join(" | "),
     summary: course.summary,
-    deadline: koreanDate(course.recruitment_deadline),
+    deadline: koreanDate(course.recruitment_deadline, { omitCurrentYear: true }),
     d_day: course.days_until_deadline ? `D-${course.days_until_deadline}` : "D-day",
     category: course.category?.name ?? "",
     delivery_mode: course.delivery_mode_label,
@@ -191,7 +181,11 @@ function setLoading(loading) {
   results.setAttribute("aria-busy", String(loading));
   document.querySelector("[data-loading]").hidden = !loading;
   for (const link of orderingLinks) {
-    link.toggleAttribute("aria-disabled", loading);
+    if (loading) {
+      link.setAttribute("aria-disabled", "true");
+    } else {
+      link.removeAttribute("aria-disabled");
+    }
   }
   orderingSelect.disabled = loading;
   pageSizeSelect.disabled = loading;

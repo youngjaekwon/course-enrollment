@@ -121,6 +121,7 @@
 | `query.js` | `readQuery()`, `formToQuery(form)`, `fillForm(form, query)`, `writeQuery(query, {replace})`, `onQueryChange(callback)` |
 | `template.js` | `cloneTemplate(id, slots)` |
 | `pagination.js` | `renderPagination(nav, {page, pageCount, hrefFor})` |
+| `date.js` | `koreanDate(isoDate, {omitCurrentYear})`, `koreanDateTime(seoulIsoDateTime)`. 템플릿의 `korean_date`, `korean_month_day`, `korean_datetime`과 같은 모양입니다 |
 | `dialog.js` | 모든 페이지에서 자동으로 불러옵니다. `data-dialog-open`을 처리합니다 |
 
 **토스트**
