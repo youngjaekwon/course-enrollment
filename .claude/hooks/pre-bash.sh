@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-command=$(jq -r '.tool_input.command // empty')
-bypass='--no-verify|(^|[;&|[:space:]])SKIP=|git[[:space:]]+commit[^;&|]*[[:space:]]-n([[:space:]]|$)'
+bypasses_git_hooks=$(jq '
+  .tool_input.command // ""
+  | gsub("(?<head>(?<!<)<<(?!<)-?[ \t]*(?<quote>[\"\\x27]?)(?<delimiter>\\w+)\\k<quote>[^\n]*)\n[\\s\\S]*?\n[ \t]*\\k<delimiter>(?=\n|$)"; .head)
+  | gsub("\\x27[^\\x27]*\\x27|\"(\\\\.|[^\"\\\\])*\""; "")
+  | [splits("[;&|()`\n]")]
+  | any(
+      test("^\\s*((env|export)\\s+|\\w+=\\S*\\s+)*SKIP=")
+      or (test("(^|[\\s/])git\\s") and test("\\s--no-verify(\\s|$)"))
+      or test("(^|[\\s/])git\\s(.*\\s)?commit\\s(.*\\s)?-n(\\s|$)")
+    )
+')
 
-if grep -Eq -- "$bypass" <<<"$command"; then
+if [[ $bypasses_git_hooks == true ]]; then
   jq -n '{
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
