@@ -140,7 +140,9 @@ class AdminApplicationSerializer(serializers.ModelSerializer[Application]):
             "admin_memo_updated_at",
             "agreed_at",
             "confirmation_sent_at",
+            "confirmation_failed_at",
             "reminder_sent_at",
+            "reminder_failed_at",
             "created_at",
         )
         read_only_fields = (
@@ -154,7 +156,9 @@ class AdminApplicationSerializer(serializers.ModelSerializer[Application]):
             "admin_memo_updated_at",
             "agreed_at",
             "confirmation_sent_at",
+            "confirmation_failed_at",
             "reminder_sent_at",
+            "reminder_failed_at",
         )
 
     @override

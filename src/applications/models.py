@@ -68,7 +68,9 @@ class Application(PublicIdModel):
     admin_memo_updated_at = models.DateTimeField(null=True, blank=True)
     agreed_at = models.DateTimeField()
     confirmation_sent_at = models.DateTimeField(null=True, blank=True)
+    confirmation_failed_at = models.DateTimeField(null=True, blank=True)
     reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    reminder_failed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

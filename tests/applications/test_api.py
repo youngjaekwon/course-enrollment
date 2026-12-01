@@ -430,7 +430,9 @@ def test_staff_sees_application_with_course_and_memo(
             "admin_memo_updated_at": None,
             "agreed_at": ANY,
             "confirmation_sent_at": None,
+            "confirmation_failed_at": None,
             "reminder_sent_at": None,
+            "reminder_failed_at": None,
             "created_at": ANY,
         }
     ]

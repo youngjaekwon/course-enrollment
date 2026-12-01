@@ -63,8 +63,11 @@ function dateTime(value) {
   return value ? `${value.slice(0, 10)} ${value.slice(11, 16)}` : "";
 }
 
-function sentAt(value) {
-  return value ? `${dateTime(value)} 발송` : "발송 전";
+function sentAt(sent, failed) {
+  if (failed) {
+    return `${dateTime(failed)} 받는 주소 거절`;
+  }
+  return sent ? `${dateTime(sent)} 발송` : "발송 전";
 }
 
 function address(application) {
@@ -195,8 +198,8 @@ function rowFor(application) {
     contact: application.contact_date,
     address: address(application),
     agreed: dateTime(application.agreed_at),
-    confirmation: sentAt(application.confirmation_sent_at),
-    reminder: sentAt(application.reminder_sent_at),
+    confirmation: sentAt(application.confirmation_sent_at, application.confirmation_failed_at),
+    reminder: sentAt(application.reminder_sent_at, application.reminder_failed_at),
     "memo-status": memoSavedLabel(application.admin_memo_updated_at),
   });
   const { name, public_id: publicId } = application;

@@ -2,15 +2,17 @@ import traceback
 from typing import TYPE_CHECKING
 
 import pytest
+from django.utils import timezone
 from structlog.processors import format_exc_info
 from structlog.testing import capture_logs
 
 from notifications.services import MailRejectedError, MailServerError
-from notifications.tasks import send_confirmation_mail
+from notifications.tasks import send_confirmation_mail, send_reminder_mail
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from celery import Task
     from django.core.mail import EmailMessage
     from pytest_django.fixtures import Settings
 
@@ -88,3 +90,28 @@ def test_refused_recipient_is_logged_with_error_type_and_code_but_no_address(
     assert f"('SMTPRecipientsRefused', {code})" in logged
     assert application.email not in logged
     assert application.email not in raised_traceback
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("send", "mail"),
+    [(send_confirmation_mail, "confirmation"), (send_reminder_mail, "reminder")],
+    ids=["confirmation", "reminder"],
+)
+def test_refused_recipient_is_recorded_as_refused_not_sent_and_not_mailed_again(
+    application: Application,
+    start_refusing_mail_server: Callable[[int], list[str]],
+    send: Task[[int], None],
+    mail: str,
+) -> None:
+    refused = start_refusing_mail_server(550)
+    before = timezone.now()
+
+    with pytest.raises(MailRejectedError):
+        send(application.pk)
+    send(application.pk)
+
+    assert len(refused) == 1
+    application.refresh_from_db()
+    assert getattr(application, f"{mail}_sent_at") is None
+    assert before <= getattr(application, f"{mail}_failed_at") <= timezone.now()
