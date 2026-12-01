@@ -61,6 +61,9 @@ class CourseQuerySet(models.QuerySet["Course"]):
     def active(self) -> Self:
         return self.filter(is_active=True)
 
+    def recruiting(self) -> Self:
+        return self.filter(recruitment_deadline__gte=timezone.localdate())
+
     def with_category(self) -> Self:
         return self.select_related("category")
 
@@ -151,6 +154,10 @@ class Course(models.Model):
         if image_before_save and image_before_save != self._stored_image_name():
             storage = self.image.storage
             transaction.on_commit(lambda: storage.delete(image_before_save), robust=True)
+
+    @property
+    def is_recruiting(self) -> bool:
+        return self.recruitment_deadline >= timezone.localdate()
 
     def _stored_image_name(self) -> str:
         return Course.objects.filter(pk=self.pk).values_list("image", flat=True).first() or ""

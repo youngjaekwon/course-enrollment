@@ -38,6 +38,7 @@ class CourseListView(generics.ListAPIView[Course]):
         filters.is_valid(raise_exception=True)
         courses = (
             Course.objects.active()
+            .recruiting()
             .filter(*filters.conditions().values())
             .with_category()
             .with_curriculum_count()

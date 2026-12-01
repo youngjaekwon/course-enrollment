@@ -263,6 +263,32 @@ def test_orderings_break_ties_by_registration_order(
 
 
 @pytest.mark.django_db
+def test_closed_courses_are_left_out_from_list_and_facets(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    today = timezone.localdate()
+    make_course("어제 마감", recruitment_deadline=today - dt.timedelta(days=1))
+    make_course("오늘 마감", recruitment_deadline=today)
+
+    assert listed(client, {}) == ["오늘 마감"]
+    assert listed(client, {"search": "마감"}) == ["오늘 마감"]
+    assert client.get(FACETS_URL).json()["count"] == 1
+
+
+@pytest.mark.django_db
+def test_cached_first_page_drops_course_after_its_deadline_day(
+    client: Client, make_course: Callable[..., Course], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    make_course("오늘 마감", recruitment_deadline=timezone.localdate())
+    assert listed(client, {}) == ["오늘 마감"]
+    tomorrow = timezone.now() + dt.timedelta(days=1)
+
+    monkeypatch.setattr(timezone, "now", lambda: tomorrow)
+
+    assert listed(client, {}) == []
+
+
+@pytest.mark.django_db
 def test_invalid_filter_values_are_reported_per_parameter(client: Client) -> None:
     params = {
         "category": "없는-분야",
