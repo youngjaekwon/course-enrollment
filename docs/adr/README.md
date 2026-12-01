@@ -33,6 +33,7 @@
 | [0025](0025-observability-pipeline.md) | 관측성 구성: OTLP는 Collector로, 로그는 컨테이너 stdout을 Alloy로 | 승인 |
 | [0026](0026-load-testing.md) | 부하 테스트: k6를 compose 네트워크 안에서 실행 | 승인 |
 | [0027](0027-shared-common-package.md) | 앱이 함께 쓰는 코드: 의존 방향 맨 아래의 `common` 패키지 | 승인 |
+| [0028](0028-personal-data-retention.md) | 개인정보 수집과 보관: 신청은 삭제를 요청할 때까지 보관 | 승인 |
 
 ## 템플릿
 
