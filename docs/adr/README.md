@@ -38,6 +38,7 @@
 | [0030](0030-admin-bulk-actions-and-status-counts.md) | 관리자 신청 일괄 처리와 상태별 건수: 별도 API, 하나라도 없으면 전체 거부 | 승인 |
 | [0031](0031-course-classification-and-schedule.md) | 교육 분류와 일정: 분야는 관리자가 관리하는 모델, 기존 교육의 분류는 비워 둠 | 승인 |
 | [0032](0032-course-list-queries.md) | 교육 목록 조회: 모집 중인 교육을 DB에서 거르고, 조건 없는 첫 페이지만 캐시 | 승인 |
+| [0033](0033-frontend-structure.md) | 화면 구현 구조: 클래스와 include 컴포넌트, 토큰 CSS, manifest로 만든 import map | 승인 |
 
 ## 템플릿
 

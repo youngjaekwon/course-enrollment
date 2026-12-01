@@ -1,0 +1,9 @@
+.thumbnail {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-muted);
+}

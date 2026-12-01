@@ -9,6 +9,7 @@ colors:
   accent: "#2F6DB5"
   accent-strong: "#245A97"
   accent-surface: "#EAF3FC"
+  accent-border: "#BCD6F2"
   on-accent: "#FFFFFF"
   link: "#3774B1"
   focus: "#2F6DB5"
@@ -21,6 +22,8 @@ colors:
   surface-subtle: "#F8F8F8"
   surface-strong: "#EEEEEE"
   surface-warm: "#F6F6EA"
+  surface-selected: "#F3F8FD"
+  surface-expanded: "#FFF8FB"
   border-subtle: "#EEEEEE"
   border: "#E1E1E1"
   border-box: "#D1D1D1"
@@ -48,12 +51,12 @@ typography:
     lineHeight: 1.3
   headline-lg:
     fontFamily: *sans
-    fontSize: 18px
+    fontSize: 22px
     fontWeight: 700
-    lineHeight: 1.4
+    lineHeight: 1.35
   headline-md:
     fontFamily: *sans
-    fontSize: 18px
+    fontSize: 20px
     fontWeight: 700
     lineHeight: 1.4
   title-lg:
@@ -96,6 +99,11 @@ typography:
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.5
+  helper:
+    fontFamily: *sans
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 1.5
   badge:
     fontFamily: *sans
     fontSize: 12px
@@ -121,6 +129,11 @@ typography:
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.2
+  toast:
+    fontFamily: *sans
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.45
   md:
     brand:
       fontFamily: *sans
@@ -178,6 +191,11 @@ typography:
       fontSize: 11px
       fontWeight: 400
       lineHeight: 1.5
+    helper:
+      fontFamily: *sans
+      fontSize: 12px
+      fontWeight: 400
+      lineHeight: 1.5
     badge:
       fontFamily: *sans
       fontSize: 11px
@@ -203,6 +221,11 @@ typography:
       fontSize: 12px
       fontWeight: 400
       lineHeight: 1.2
+    toast:
+      fontFamily: *sans
+      fontSize: 14px
+      fontWeight: 400
+      lineHeight: 1.5
   lg:
     brand:
       fontFamily: *sans
@@ -260,6 +283,11 @@ typography:
       fontSize: 11px
       fontWeight: 400
       lineHeight: 1.5
+    helper:
+      fontFamily: *sans
+      fontSize: 12px
+      fontWeight: 400
+      lineHeight: 1.5
     badge:
       fontFamily: *sans
       fontSize: 11px
@@ -285,6 +313,11 @@ typography:
       fontSize: 12px
       fontWeight: 400
       lineHeight: 1.2
+    toast:
+      fontFamily: *sans
+      fontSize: 14px
+      fontWeight: 400
+      lineHeight: 1.5
 rounded:
   none: 0px
   xs: 3px
@@ -366,6 +399,13 @@ components:
     rounded: "{rounded.sm}"
     height: 36px
     padding: 12px
+  button-outline:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.primary}"
+    typography: "{typography.button-md}"
+    rounded: "{rounded.md}"
+    height: 52px
+    padding: 24px
   button-outline-compact:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.body}"
@@ -380,6 +420,13 @@ components:
     rounded: "{rounded.none}"
     height: 28px
     padding: 12px
+  button-accent-large:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    typography: "{typography.button-lg}"
+    rounded: "{rounded.md}"
+    height: 52px
+    padding: 24px
   button-neutral:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.body}"
@@ -406,7 +453,14 @@ components:
     textColor: "{colors.on-error}"
     typography: "{typography.button-sm}"
     rounded: "{rounded.none}"
-    height: 30px
+    height: 28px
+    padding: 12px
+  button-danger-outline:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.error}"
+    typography: "{typography.button-sm}"
+    rounded: "{rounded.none}"
+    height: 28px
     padding: 12px
   segment-selected:
     backgroundColor: "{colors.rule}"
@@ -425,6 +479,13 @@ components:
   chip-selected:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.full}"
+    height: 36px
+    padding: 14px
+  chip-selected-strong:
+    backgroundColor: "{colors.rule}"
+    textColor: "{colors.on-inverse}"
     typography: "{typography.body-sm}"
     rounded: "{rounded.full}"
     height: 36px
@@ -477,17 +538,17 @@ components:
     backgroundColor: "{colors.surface-muted}"
     textColor: "{colors.body}"
   input-disabled:
-    backgroundColor: "{colors.surface-strong}"
+    backgroundColor: "{colors.surface-muted}"
     textColor: "{colors.muted}"
   field-label:
     textColor: "{colors.heading}"
     typography: "{typography.label}"
   field-helper:
     textColor: "{colors.muted}"
-    typography: "{typography.caption}"
+    typography: "{typography.helper}"
   field-error:
     textColor: "{colors.error}"
-    typography: "{typography.body-sm}"
+    typography: "{typography.helper}"
   checkbox:
     size: 20px
   checkbox-wide:
@@ -546,9 +607,19 @@ components:
     typography: "{typography.body-md}"
     height: 44px
     padding: 8px
+  table-row-selected:
+    backgroundColor: "{colors.surface-selected}"
+  table-row-expanded:
+    backgroundColor: "{colors.surface-expanded}"
   selection-bar:
     backgroundColor: "{colors.accent-surface}"
     textColor: "{colors.body}"
+    typography: "{typography.body-md}"
+    height: 44px
+    padding: 12px
+  selection-bar-empty:
+    backgroundColor: "{colors.surface-subtle}"
+    textColor: "{colors.subtle}"
     typography: "{typography.body-md}"
     height: 44px
     padding: 12px
@@ -577,13 +648,13 @@ components:
   toast:
     backgroundColor: "{colors.inverse}"
     textColor: "{colors.on-inverse}"
-    typography: "{typography.body-md}"
+    typography: "{typography.toast}"
     rounded: "{rounded.lg}"
     padding: 14px
   toast-wide:
     backgroundColor: "{colors.inverse}"
     textColor: "{colors.on-inverse}"
-    typography: "{typography.body-sm}"
+    typography: "{typography.toast}"
     rounded: "{rounded.md}"
     padding: 14px
     width: 460px
@@ -598,6 +669,8 @@ components:
     textColor: "{colors.primary}"
   skeleton:
     backgroundColor: "{colors.surface-strong}"
+  skeleton-muted:
+    backgroundColor: "{colors.surface-muted}"
   header:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.heading}"
@@ -635,8 +708,8 @@ components:
   - 주요 버튼 배경, 현재 탭과 현재 페이지 번호, 검색창 테두리, "마감 임박" 배지, 건수와 D-day 강조, 신청자 화면의 체크박스에 씁니다.
   - hover와 누름 상태는 `{colors.primary-hover}`입니다.
 - **Accent** `{colors.accent}`: 선택과 관리 동작의 색입니다.
-  - 선택한 필터 칩, 관리 화면의 실행 버튼과 행 선택 체크박스, 조건 묶음 앞의 작은 사각형 표시에 씁니다.
-  - 버튼 테두리는 `{colors.accent-strong}`, 선택 막대의 배경은 `{colors.accent-surface}`입니다.
+  - 선택한 필터 칩, 모바일의 현재 분야 칩, 관리 화면의 실행 버튼과 행 선택 체크박스, 왼쪽 메뉴 묶음 제목 앞의 작은 사각형 표시에 씁니다.
+  - 버튼 테두리는 `{colors.accent-strong}`, 선택 막대의 배경은 `{colors.accent-surface}`, 선택 막대 안의 구분선은 `{colors.accent-border}`입니다.
 - **Link** `{colors.link}`, **Focus** `{colors.focus}`: 글 안의 링크와 키보드 포커스 표시선입니다.
 - **Text**
   - `{colors.heading}`: 제목과 강조한 값. 검정입니다.
@@ -645,10 +718,12 @@ components:
   - `{colors.subtle}`: placeholder, 조건별 건수, 비활성 글자, 아이콘
 - **Surface**
   - `{colors.surface}`: 페이지 바탕
-  - `{colors.surface-muted}`: 조건 영역, 표 머리, 읽기 전용 입력칸, 모바일 검색창, 모바일의 영역 사이 띠(10px)
-  - `{colors.surface-subtle}`: 정보 표의 항목 이름 칸, 보조 영역의 제목 줄, 펼친 행
-  - `{colors.surface-strong}`: 비활성 요소, 불러오는 중 뼈대
-  - `{colors.surface-warm}`: 관리 화면의 왼쪽 메뉴
+  - `{colors.surface-muted}`: 조건 영역, 표 머리, 읽기 전용과 비활성 입력칸, 뼈대의 보조 막대, 모바일 검색창, 모바일의 영역 사이 띠(10px)
+  - `{colors.surface-subtle}`: 정보 표의 항목 이름 칸, 보조 영역의 제목 줄, 펼친 행의 세부 내용, 선택한 행이 없을 때의 선택 막대
+  - `{colors.surface-strong}`: 비활성 버튼, 뼈대의 주요 막대
+  - `{colors.surface-warm}`: 관리 화면의 왼쪽 메뉴와 태블릿 메뉴 탭 줄
+  - `{colors.surface-selected}`: 표에서 선택한 행
+  - `{colors.surface-expanded}`: 표에서 펼친 행
 - **Border**
   - `{colors.rule}`: 표, 목록, 정보 표 위의 2px 구획선과 관리 화면 머리글 아래 2px 선
   - `{colors.border}`: 구획 사이 선, 표의 행 구분, 머리글 아래 1px 선
@@ -683,8 +758,8 @@ components:
 |---|---|---|---|---|
 | `brand` | 20px 700 | 23px 700 | 26px 700 | 로고의 글자 "아카데미" |
 | `display` | 20px 700 | 24px 500 | 26px 500 | 교육 소개의 교육명 |
-| `headline-lg` | 18px 700 | 22px 700 | 24px 700 | 신청서, 접수 완료, 오류 화면처럼 한 가지 일을 하는 화면의 제목 |
-| `headline-md` | 18px 700 | 22px 700 | 22px 700 | 교육 목록과 관리 화면의 제목, 관리 화면의 건수 숫자 |
+| `headline-lg` | 22px 700 | 22px 700 | 24px 700 | 신청서, 접수 완료, 오류 화면처럼 한 가지 일을 하는 화면의 제목 |
+| `headline-md` | 20px 700 | 22px 700 | 22px 700 | 교육 목록과 관리 화면의 제목, 관리 화면의 건수 숫자 |
 | `title-lg` | 18px 700 | 19px 400 | 21px 400 | 교육 소개의 섹션 제목 |
 | `title-md` | 16px 700 | 16px 700 | 16px 700 | 폼의 묶음 제목, 필터 묶음 제목, 왼쪽 메뉴 제목 |
 | `title-item` | 16px 700 | 17px 500 | 17px 500 | 목록 행의 교육명 |
@@ -692,12 +767,14 @@ components:
 | `body-lg` | 16px | 15px | 15px | 교육 설명 같은 긴 본문 |
 | `body-md` | 15px | 12px | 12px | 일반 본문, 표 셀, 관리 화면의 입력칸 |
 | `body-sm` | 14px | 13px | 13px | 요약, 건수, 칩, 탭, 정보 표의 값, 오류 문구 |
-| `caption` | 13px | 11px | 11px | 메타 정보, 태그, 도움말 |
+| `caption` | 13px | 11px | 11px | 메타 정보, 태그 |
+| `helper` | 13px | 12px | 12px | 입력칸 도움말과 오류 문구(오류는 굵게), 버튼 아래 안내 |
 | `badge` | 12px 700 | 11px 700 | 11px 700 | "마감 임박" 배지, 상태 선택 버튼 |
 | `input` | 16px | 15px | 14px | 신청서 입력칸 |
 | `button-lg` | 17px 700 | 16px 700 | 16px 700 | 주요 버튼 |
 | `button-md` | 16px 400 | 15px 700 | 15px 700 | 큰 보조 버튼 |
 | `button-sm` | 14px 400 | 12px 400 | 12px 400 | 작은 버튼 |
+| `toast` | 15px | 14px | 14px | 토스트 문구 |
 
 - 구현은 `rem`(16px = 1rem)으로 합니다. 브라우저 글자 크기 설정을 따르기 위해서입니다.
 - 모바일 입력칸 글자는 16px입니다. 이보다 작으면 iOS Safari가 입력칸을 누를 때 화면을 확대합니다.
@@ -731,7 +808,8 @@ components:
   - 모바일은 "필터" 버튼으로 여는 전체 화면 필터 시트에 둡니다.
   - 필터 시트 아래에는 "초기화"와 "N건 보기" 버튼을 고정합니다.
 - **두 영역 배치**(신청서와 교육 요약 등): 데스크톱에서만 나란히 두고, 그 아래 폭에서는 요약을 위에 쌓습니다.
-- **표:** 데스크톱은 모든 열, 태블릿은 중요한 열만 보여 줍니다. 모바일은 행마다 카드로 쌓습니다.
+- **표:** 데스크톱은 모든 열, 태블릿은 중요한 열만 보여 줍니다. 모바일은 행마다 선으로 나눈 줄로 쌓습니다.
+- **관리 화면 메뉴:** 데스크톱은 왼쪽 `{spacing.sidebar}` 열, 태블릿은 머리글 아래 메뉴 탭 줄, 모바일은 머리글의 메뉴 버튼으로 여는 시트입니다.
 - **다음 페이지:** 데스크톱과 태블릿은 페이지 번호로 넘깁니다. 모바일 목록은 "더 보기"로 아래에 이어 붙이고, 모바일 관리 화면은 "이전"과 "다음"으로 넘깁니다.
 - **주요 행동:** 모바일 교육 소개에서는 화면 아래에 고정한 하단 바(`bottom-bar`)에 둡니다.
 - **모바일의 큰 영역 사이:** 10px `{colors.surface-muted}` 띠로 나눕니다.
@@ -809,11 +887,14 @@ components:
 |---|---|
 | `button-primary` / `button-primary-wide` | 화면이나 영역에서 가장 중요한 행동 하나 |
 | `button-primary-compact` | 목록 행 끝의 "신청하기" |
+| `button-outline` | 주요 버튼 옆의 두 번째 행동("커리큘럼 보기", "전체 교육 보기"). 1px `{colors.primary}` 테두리, 굵은 글자 |
 | `button-outline-compact` | 목록 행 끝의 "자세히 보기". 1px `{colors.primary}` 테두리 |
 | `button-neutral` / `button-neutral-wide` | 주요 버튼 옆의 덜 중요한 행동. 1px `{colors.border-control}` 테두리(모바일은 `{colors.border-box}`) |
 | `button-neutral-compact` | 표와 조건 영역의 작은 버튼, 내보내기 버튼. 1px `{colors.border-box}` 테두리 |
-| `button-accent` | 관리 화면의 실행 버튼("변경", "검색"). 1px `{colors.accent-strong}` 테두리 |
+| `button-accent` | 관리 화면의 실행 버튼("변경", "메모 저장"). 1px `{colors.accent-strong}` 테두리 |
+| `button-accent-large` | 관리 화면 쪽의 큰 주요 행동(403 화면의 "관리자 로그인", 관리 화면 필터 시트의 "N건 보기") |
 | `button-danger` | 삭제처럼 되돌릴 수 없는 행동의 마지막 확인 |
+| `button-danger-outline` | 되돌릴 수 없는 행동의 첫 단계("선택 삭제"). 1px `{colors.error}` 테두리 |
 | `segment-selected` | 붙어 있는 버튼 묶음(빠른 기간 선택)에서 누른 버튼. `aria-pressed="true"` |
 
 **상태**
@@ -830,7 +911,8 @@ components:
 
 ### Tab and sort
 
-- 분야 탭: `tab`이고, 현재 탭은 `tab-current` 굵은 글자에 아래 `{colors.primary}` 선(데스크톱 2px, 태블릿과 모바일 3px)을 두고 `aria-current="page"`를 붙입니다. 모바일에서는 가로로 밀어 넘깁니다.
+- 분야 탭: `tab`이고, 현재 탭은 `tab-current` 굵은 글자에 아래 2px `{colors.primary}` 선을 두고 `aria-current="page"`를 붙입니다. 모바일에서는 탭 대신 `chip`을 가로로 밀어 넘기고, 현재 분야는 `chip-selected`입니다.
+- 목차 탭(교육 소개)과 관리 화면 태블릿 메뉴 탭: 현재 탭 아래 3px `{colors.primary}` 선입니다. 목차 탭은 칸을 같은 폭으로 나누고 위에 2px `{colors.rule}` 선을 긋습니다.
 - 정렬: 글자 링크를 세로선으로 나눠 나열하고, 현재 정렬만 `{colors.heading}` 굵은 글자입니다. 모바일과 관리 화면은 선택 상자를 씁니다.
 
 ### Search field
@@ -846,7 +928,7 @@ components:
 - **크기**
   - 신청서는 `input`(모바일), `input-wide`(태블릿 이상)입니다.
   - 관리 화면 조건, 결과 내 검색, 선택 상자는 `input-compact`입니다.
-- **구성:** 데스크톱 신청서는 정보 표처럼 위에 2px `{colors.rule}` 선을 긋고, 줄마다 왼쪽 150px 레이블 칸(`info-table-label` 바탕)과 오른쪽 입력칸을 둡니다. 그 아래 폭에서는 레이블을 입력칸 위에 둡니다. 입력칸 아래에 도움말(`field-helper`)이나 오류 문구(`field-error`)를 둡니다.
+- **구성:** 데스크톱 신청서는 정보 표처럼 위에 2px `{colors.rule}` 선을 긋고, 줄마다 왼쪽 150px 레이블 칸(`info-table-label` 바탕, 태블릿은 130px)과 오른쪽 입력칸을 둡니다. 모바일에서는 레이블을 입력칸 위에 둡니다. 입력칸 아래에 도움말(`field-helper`)이나 오류 문구(`field-error`, 굵게, 앞에 경고 아이콘)를 둡니다.
 - **테두리:** 1px `{colors.border-input}`입니다. `textarea`는 120px부터 늘어납니다.
 - **필수:** 레이블 뒤에 `*`(`{colors.error}`, `aria-hidden="true"`)를 붙이고 입력칸에 `required`를 겁니다. 폼 위에 "* 표시는 필수 입력 항목입니다."를 둡니다.
 - **상태**
@@ -858,7 +940,7 @@ components:
 | 선택한 조건이 있는 선택 상자 | 2px `{colors.focus}` 테두리와 굵은 글자 |
 | 오류 | 2px `{colors.error}` 테두리, 아래에 경고 아이콘과 오류 문구. `aria-invalid="true"` |
 | 읽기 전용 | `input-readonly` 배경(우편번호 찾기로 채운 주소) |
-| 비활성 | `input-disabled` 배경 |
+| 비활성 | `input-disabled` 배경, `{colors.border-box}` 테두리 |
 
 - **연결:** 모든 입력칸에 보이는 `<label for>`가 있습니다. placeholder는 예시만 적고 레이블 대신 쓰지 않습니다. 도움말과 오류 문구는 `aria-describedby`로 잇습니다.
 - **잘못된 입력:** 입력칸을 벗어날 때 검사합니다. 제출에 실패하면 첫 번째 오류 입력칸으로 포커스를 옮깁니다.
@@ -867,9 +949,9 @@ components:
 
 - **체크박스와 라디오:** 브라우저 기본 컨트롤에 `accent-color`를 줍니다.
   - 신청자 화면은 `{colors.primary}`, 관리 화면의 행 선택은 `{colors.accent}`입니다.
-  - 크기는 모바일 20px(`checkbox`), 데스크톱 14px(`checkbox-wide`)입니다.
+  - 크기는 모바일 20px(`checkbox`), 태블릿 이상 14px(`checkbox-wide`)입니다. 개인정보 동의 체크박스는 한 화면의 핵심 동작이라 데스크톱 18px, 모바일 22px로 키웁니다.
   - 레이블 전체를 누를 수 있습니다. 조건 옆에는 건수를 `{colors.subtle}`로 붙입니다("프로그래밍 (8)").
-- **칩:** 모바일 필터와 분야 고르기는 `chip`입니다. 1px `{colors.border-box}` 테두리이고, 선택하면 `chip-selected`에 `aria-pressed="true"`입니다.
+- **칩:** 모바일 필터와 분야 고르기는 `chip`입니다. 1px `{colors.border-box}` 테두리이고, 선택하면 `chip-selected`에 `aria-pressed="true"`입니다. 관리 화면의 상태 칩은 선택하면 `chip-selected-strong`입니다.
 - **켜고 끄는 조건:** "마감 임박만 보기"처럼 하나만 켜고 끄는 조건은 모바일에서 스위치(`role="switch"`)입니다.
 
 ### Tag and badge
@@ -904,26 +986,26 @@ components:
 - 위에 2px `{colors.rule}` 선을 긋습니다. 머리 행은 `table-header`, 셀은 `table-cell`이고, 행 사이는 1px `{colors.border}` 선입니다.
 - 정렬한 열의 머리에는 방향 아이콘과 `aria-sort`를 붙입니다.
 - 숫자와 날짜는 `font-variant-numeric: tabular-nums`로 자리를 맞춥니다.
-- 행의 세부 내용은 행 끝의 펼치기 버튼(`aria-expanded`)으로 바로 아래에 엽니다. 펼친 영역은 `{colors.surface-subtle}`입니다.
-- 행을 선택하면 표 위에 `selection-bar`가 나타나 선택한 건수와 일괄 동작을 보여 줍니다. 1px `{colors.accent}` 테두리입니다.
+- 행의 세부 내용은 행 끝의 펼치기 버튼(`aria-expanded`)으로 바로 아래에 엽니다. 펼친 행은 `table-row-expanded`, 세부 내용 영역은 `{colors.surface-subtle}`입니다. 선택한 행은 `table-row-selected`입니다.
+- 표 위에는 선택 막대 자리를 늘 둡니다. 선택한 행이 없으면 `selection-bar-empty`(1px `{colors.border}` 테두리)에 "선택한 신청 없음"과 할 수 있는 일을 적고, 행을 선택하면 `selection-bar`(1px `{colors.accent}` 테두리)로 바뀌어 선택한 건수와 일괄 동작을 보여 줍니다.
 - 행 안의 상태는 `status-select` 버튼입니다. 현재 상태 이름과 아래 꺾쇠 아이콘을 보여 주고, 누르면 상태 목록이 열립니다. 끝난 상태(취소)는 `status-select-closed`입니다. 상태마다 색을 다르게 하지 않습니다.
-- 모바일에서는 행마다 카드로 쌓습니다.
-  - 카드 첫 줄: 이름(굵게)과 오른쪽에 상태
+- 모바일에서는 행마다 선으로 나눈 줄로 쌓습니다.
+  - 첫 줄: 이름(굵게)과 오른쪽에 상태 선택 버튼(높이 36px)
   - 둘째 줄부터: 나머지 값(`body-sm`, `{colors.muted}`)
   - 전화번호는 `tel:` 링크입니다.
 
 ### Filter panel and summary
 
-- `filter-panel`: 관리 화면 조건 영역입니다. 1px `{colors.border-box}` 테두리이고, 조건 이름 앞에 작은 사각형 표시(5px, `{colors.accent}`)를 둡니다. 조건을 바꾸면 바로 반영하므로 적용 버튼이 없습니다.
+- `filter-panel`: 관리 화면 조건 영역입니다. 1px `{colors.border-box}` 테두리이고, 조건 이름 앞에 "•"을 붙입니다. 조건을 바꾸면 바로 반영하므로 적용 버튼이 없습니다.
 - `summary-box`: 상태별 건수 상자입니다. 다섯 개를 한 줄로 붙이고 1px `{colors.border-box}` 선으로 나눕니다. 누르면 그 상태로 거르고, 선택한 상자는 안쪽 2px `{colors.primary}` 선과 `aria-current="true"`입니다.
 
 ### Side navigation
 
-관리 화면 왼쪽 메뉴입니다. 위에 `side-nav-title` 제목 줄, 아래에 `side-nav` 목록을 두고 1px `{colors.border-warm}` 테두리로 감쌉니다. 현재 메뉴는 `side-nav-current` 굵은 글자와 `aria-current="page"`입니다. 모바일에서는 머리글의 메뉴 버튼으로 엽니다.
+관리 화면 왼쪽 메뉴입니다. 위에 `side-nav-title` 제목 줄, 아래에 `side-nav` 목록을 두고 1px `{colors.border-warm}` 테두리로 감쌉니다. 묶음 제목 앞에 작은 사각형 표시(5px, `{colors.accent}`)를 둡니다. 현재 메뉴는 `side-nav-current` 굵은 글자와 `aria-current="page"`입니다. 태블릿에서는 머리글 아래 44px 메뉴 탭 줄(`{colors.surface-warm}` 바탕)로 펼치고, 모바일에서는 머리글의 메뉴 버튼으로 여는 시트에 둡니다.
 
 ### Loading
 
-- 목록과 표를 다시 불러오는 동안 그 자리를 `skeleton` 막대로 바꾸고 `aria-busy="true"`를 겁니다. 조건, 탭, 선택한 상자는 누르는 즉시 바뀝니다.
+- 목록과 표를 다시 불러오는 동안 그 자리를 뼈대 막대로 바꾸고 `aria-busy="true"`를 겁니다. 썸네일과 제목처럼 눈에 띄는 자리는 `skeleton`, 나머지는 `skeleton-muted`입니다. 조건, 탭, 선택한 상자는 누르는 즉시 바뀝니다.
 - 결과 줄에는 스피너와 "불러오는 중"을 `role="status"`로 보여 주고, 결과에 따라 달라지는 버튼(정렬, 내보내기)은 잠급니다.
 - 행 하나를 저장하는 동안에는 그 행에만 스피너를 보여 주고, 저장되면 체크 아이콘으로 바꿉니다.
 
@@ -960,7 +1042,7 @@ components:
 - 신청자 화면
   - 데스크톱은 `header-wide`(88px)에 검색창을 두고, 그 아래 44px 줄에 분야 탭을 둡니다. 아래에 1px `{colors.border}` 선을 긋습니다.
   - 모바일은 `header`(52px)입니다. 하위 화면은 왼쪽에 뒤로 가기 버튼과 화면 제목을 둡니다.
-- 관리 화면은 높이 64px에 "관리자" 표시, 로그인한 사람, Django 관리자 링크, 로그아웃을 두고, 아래에 2px `{colors.rule}` 선을 긋습니다.
+- 관리 화면은 높이 64px(태블릿 60px, 모바일 52px)에 로고와 "관리자" 표시, 로그인한 사람, Django 관리자 링크, 로그아웃을 두고, 아래에 2px `{colors.rule}` 선을 긋습니다. 모바일은 사용자 정보 대신 메뉴 버튼을 둡니다.
 
 ### Bottom bar
 

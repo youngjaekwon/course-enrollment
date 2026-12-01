@@ -1,0 +1,17 @@
+.loading-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted);
+  font: var(--text-body-sm);
+}
+
+.skeleton {
+  display: block;
+  height: 14px;
+  background: var(--color-surface-strong);
+}
+
+.skeleton--muted {
+  background: var(--color-surface-muted);
+}

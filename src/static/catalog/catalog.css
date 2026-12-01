@@ -1,0 +1,132 @@
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.catalog__title {
+  font: var(--text-headline-md);
+}
+
+.catalog__lead {
+  margin-top: calc(-1 * var(--space-6));
+  color: var(--color-muted);
+}
+
+.catalog__section {
+  padding-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border-top: 2px solid var(--color-rule);
+}
+
+.catalog__section > .button {
+  align-self: flex-start;
+}
+
+.catalog__section > h2 {
+  font: var(--text-title-md);
+}
+
+.catalog__section > h3 {
+  font: var(--text-label);
+  color: var(--color-muted);
+}
+
+.catalog code {
+  font-size: 0.9em;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.catalog__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.catalog__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.catalog__grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.catalog__icons {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.catalog__icons li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.catalog__thumbnail {
+  max-width: 200px;
+}
+
+.catalog__skeleton {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.catalog__skeleton-cover {
+  width: 120px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
+}
+
+.catalog__skeleton-lines {
+  flex: 1;
+}
+
+.catalog__skeleton-lines > :nth-child(1) {
+  width: 120px;
+}
+
+.catalog__skeleton-lines > :nth-child(2) {
+  width: 60%;
+}
+
+.catalog__skeleton-box {
+  width: 14px;
+  margin-inline: auto;
+}
+
+.catalog__toasts {
+  max-width: 460px;
+}
+
+.catalog__inline {
+  width: auto;
+}
+
+.catalog__log {
+  min-height: 1.5em;
+  white-space: pre-line;
+  color: var(--color-muted);
+}
+
+.catalog-focus :is(a, button, input, select, textarea) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .catalog__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

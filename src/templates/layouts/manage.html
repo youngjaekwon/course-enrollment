@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block meta %}<meta name="login-url" content="{% url 'admin:login' %}">{% endblock %}
+{% block body %}
+<header class="manage-header">
+<div class="manage-header__bar container container--manage">
+<div class="manage-header__brand">{% include "components/logo.html" %}<span class="manage-header__badge">관리자</span></div>
+{% if user.is_staff %}
+<div class="manage-header__account">
+<span><strong>{{ user.get_full_name|default:user.get_username }}</strong>님</span>
+<a href="{% url 'admin:index' %}">Django 관리자</a>
+<form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="link-button" type="submit">로그아웃</button></form>
+</div>
+<button class="icon-button manage-header__menu" type="button" aria-label="관리 메뉴 열기" aria-haspopup="dialog" data-dialog-open="manage-menu">{% include "components/icon.html" with name="menu" size=24 only %}</button>
+{% else %}
+<a href="{% url 'admin:login' %}?next={{ request.path|urlencode }}">관리자 로그인</a>
+{% endif %}
+</div>
+</header>
+<div class="manage-body container container--manage">
+{% if user.is_staff %}{% include "layouts/manage_nav.html" %}{% endif %}
+<main class="manage-main">
+{% block content %}{% endblock %}
+</main>
+</div>
+{% if user.is_staff %}
+<dialog class="sheet" id="manage-menu" aria-labelledby="manage-menu-title">
+<div class="sheet__header">
+<h2 class="sheet__title" id="manage-menu-title">관리 메뉴</h2>
+<form method="dialog"><button class="icon-button" type="submit" aria-label="메뉴 닫기">{% include "components/icon.html" with name="close" size=24 only %}</button></form>
+</div>
+<div class="sheet__body">
+{% include "layouts/manage_nav.html" %}
+<form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="button button--block" type="submit">로그아웃</button></form>
+</div>
+</dialog>
+{% endif %}
+{% endblock %}

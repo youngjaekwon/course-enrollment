@@ -22,7 +22,7 @@ STORAGES = {
             "file_overwrite": False,
         },
     },
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
 }
 
 REST_FRAMEWORK = {**REST_FRAMEWORK, "NUM_PROXIES": 1}

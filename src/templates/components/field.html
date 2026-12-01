@@ -1,0 +1,14 @@
+<div class="field">
+<label class="field__label" for="{{ id }}">{{ label }}{% if required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}</label>
+{% if type == "select" %}
+<select class="input{% if compact %} input--compact{% endif %}" {% include "components/field_attributes.html" %}>
+{% for option_value, option_label in options %}<option value="{{ option_value }}"{% if option_value == value %} selected{% endif %}>{{ option_label }}</option>{% endfor %}
+</select>
+{% elif type == "textarea" %}
+<textarea class="input{% if compact %} input--compact{% endif %}" rows="{{ rows|default:4 }}" {% include "components/field_attributes.html" %}>{{ value|default:"" }}</textarea>
+{% else %}
+<input class="input{% if compact %} input--compact{% endif %}" type="{{ type|default:'text' }}"{% if value %} value="{{ value }}"{% endif %} {% include "components/field_attributes.html" %}>
+{% endif %}
+{% if help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
+<p class="field__error" id="{{ id }}-error"{% if not error %} hidden{% endif %}>{% include "components/icon.html" with name="alert" size=14 only %}<span data-slot="error">{{ error|default:"" }}</span></p>
+</div>
