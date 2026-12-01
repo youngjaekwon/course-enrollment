@@ -1,9 +1,14 @@
 from typing import TYPE_CHECKING, Any, override
 
 from django.contrib import admin
-from django.utils import timezone
 
-from applications.models import Application, ApplicationStatus, change_status, search_condition
+from applications.models import (
+    Application,
+    ApplicationStatus,
+    change_status,
+    save_edits,
+    search_condition,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -57,9 +62,7 @@ class ApplicationAdmin(admin.ModelAdmin[Application]):
 
     @override
     def save_model(self, request: HttpRequest, obj: Application, form: Any, change: bool) -> None:
-        if "admin_memo" in form.changed_data:
-            obj.admin_memo_updated_at = timezone.now()
-        super().save_model(request, obj, form, change)
+        save_edits(obj, form.initial)
 
     @override
     def has_add_permission(self, request: HttpRequest) -> bool:

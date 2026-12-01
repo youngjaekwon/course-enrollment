@@ -644,6 +644,25 @@ def test_only_memo_change_records_memo_time(staff_client: Client, application: A
 
 
 @pytest.mark.django_db
+def test_memo_save_keeps_mail_claim_and_status_written_while_saving(
+    staff_client: Client, application: Application, write_before_save: Callable[..., None]
+) -> None:
+    claimed_at = timezone.now()
+    write_before_save(application, reminder_sent_at=claimed_at, status="CANCELED")
+
+    staff_client.patch(
+        admin_detail_url(application), {"admin_memo": "통화 완료"}, content_type=JSON
+    )
+
+    application.refresh_from_db()
+    assert (application.admin_memo, application.status, application.reminder_sent_at) == (
+        "통화 완료",
+        "CANCELED",
+        claimed_at,
+    )
+
+
+@pytest.mark.django_db
 def test_unknown_status_is_rejected(staff_client: Client, application: Application) -> None:
     response = staff_client.patch(
         admin_detail_url(application), {"status": "DONE"}, content_type=JSON

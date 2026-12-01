@@ -116,7 +116,8 @@ admin_application_detail_schema = extend_schema_view(
         summary="신청 상태·메모 수정(관리자)",
         description=(
             "staff만 씁니다. `status`와 `admin_memo`만 바꿀 수 있습니다. "
-            "메모가 바뀌면 `admin_memo_updated_at`이 그 시각으로 바뀝니다."
+            "메모가 바뀌면 `admin_memo_updated_at`이 그 시각으로 바뀝니다. "
+            "줄바꿈 문자(CRLF, LF)만 다른 메모는 바뀌지 않은 것으로 봅니다."
         ),
         responses={
             200: AdminApplicationSerializer,

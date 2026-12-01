@@ -8,7 +8,7 @@ from common.models import PublicIdModel
 from courses.models import Course
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Mapping
 
 PHONE_PATTERN = re.compile(r"(01[016789]|02|0[3-6][1-5]|070)-?([0-9]{3,4})-?([0-9]{4})")
 
@@ -96,6 +96,15 @@ class Application(PublicIdModel):
 
 def change_status(applications: models.QuerySet[Application], status: str) -> int:
     return applications.update(status=status, updated_at=timezone.now())
+
+
+def save_edits(application: Application, before: Mapping[str, object]) -> None:
+    application.admin_memo = application.admin_memo.replace("\r\n", "\n")
+    edited = [field for field, value in before.items() if getattr(application, field) != value]
+    if "admin_memo" in edited:
+        application.admin_memo_updated_at = timezone.now()
+        edited.append("admin_memo_updated_at")
+    application.save(update_fields=[*edited, "updated_at"])
 
 
 def count_by_status(applications: models.QuerySet[Application]) -> dict[str, int]:
