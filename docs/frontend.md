@@ -179,6 +179,7 @@ row.querySelector("a").href = course.url;
 ## 주소 쿼리
 
 - 주소 쿼리 이름은 API 쿼리 이름과 같게 둡니다. 서버는 첫 화면을 같은 쿼리로 렌더링하고, JS는 같은 쿼리를 API에 그대로 붙입니다.
+  - 관리 화면 목록은 서버가 조건 입력칸만 채우고, 표는 처음부터 JS가 그립니다([ADR 0041](adr/0041-admin-application-list-screen.md)).
 - 조건을 바꾸면 `formToQuery(form)`로 쿼리를 만들어 `writeQuery(query)`로 주소를 바꾸고 API를 다시 부릅니다. 검색어처럼 입력할 때마다 바뀌는 값은 입력을 멈춘 뒤 보내고, 그동안은 `{replace: true}`로 기록을 쌓지 않습니다.
 - 뒤로 가기는 `onQueryChange()`에서 `fillForm()`으로 조건을 되돌리고 다시 불러옵니다.
 - 조건이 바뀌면 `page`를 지웁니다.

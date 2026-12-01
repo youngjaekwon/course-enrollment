@@ -1,5 +1,161 @@
 {% extends "layouts/manage.html" %}
+{% load static %}
 {% block title %}신청 목록{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'applications/list.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'applications/list.js' %}"></script>{% endblock %}
 {% block content %}
-<h1>신청 목록</h1>
+<div class="application-list">
+<div class="application-list__heading">
+<h1 class="application-list__title">신청 목록</h1>
+<p class="application-list__lead">접수된 신청을 확인하고 상태를 관리합니다.</p>
+<p class="application-list__heading-total" aria-live="polite">총 <strong data-slot="total"></strong>건</p>
+</div>
+
+<div class="application-list__counts" role="group" aria-label="상태별 건수" data-status-counts>
+<button class="chip chip--strong application-list__count" type="button" data-status=""><span>전체</span><strong data-count="total"></strong></button>
+{% for value, label in statuses %}<button class="chip chip--strong application-list__count" type="button" data-status="{{ value }}"><span>{{ label }}</span><strong data-count="{{ value }}"></strong></button>{% endfor %}
+</div>
+
+<div class="application-list__filter-home" data-filter-home>
+<form class="application-filter" id="application-filter" role="search" aria-label="신청 검색 조건">
+<div class="application-filter__fields">
+<div class="application-filter__row" role="group" aria-labelledby="filter-created-label">
+<span class="application-filter__label" id="filter-created-label">접수일</span>
+<div class="application-filter__controls">
+<div class="application-filter__presets" role="group" aria-label="접수일 빠른 선택">
+<button class="application-filter__preset" type="button" data-created-preset="">전체</button>
+<button class="application-filter__preset" type="button" data-created-preset="today">오늘</button>
+<button class="application-filter__preset" type="button" data-created-preset="week">1주일</button>
+<button class="application-filter__preset" type="button" data-created-preset="month">1개월</button>
+<button class="application-filter__preset" type="button" data-created-preset="quarter">3개월</button>
+</div>
+<span class="application-filter__range">
+<input class="input input--compact" type="date" name="created_from" value="{{ request.GET.created_from }}" aria-label="접수일 시작">
+<span aria-hidden="true">~</span>
+<input class="input input--compact" type="date" name="created_to" value="{{ request.GET.created_to }}" aria-label="접수일 끝">
+</span>
+</div>
+</div>
+<div class="application-filter__row" role="group" aria-labelledby="filter-contact-label">
+<span class="application-filter__label" id="filter-contact-label">연락 가능 날짜</span>
+<span class="application-filter__range">
+<input class="input input--compact" type="date" name="contact_date_from" value="{{ request.GET.contact_date_from }}" aria-label="연락 가능 날짜 시작">
+<span aria-hidden="true">~</span>
+<input class="input input--compact" type="date" name="contact_date_to" value="{{ request.GET.contact_date_to }}" aria-label="연락 가능 날짜 끝">
+</span>
+</div>
+<div class="application-filter__row application-filter__row--choices" role="group" aria-labelledby="filter-choices-label">
+<span class="application-filter__label" id="filter-choices-label"><span class="application-filter__status-part">상태와 </span>교육</span>
+<div class="application-filter__controls">
+<select class="input input--compact application-filter__status" name="status" aria-label="상태">
+<option value="">전체 상태</option>
+{% for value, label in statuses %}<option value="{{ value }}"{% if request.GET.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+</select>
+<select class="input input--compact application-filter__course" name="course" aria-label="교육">
+<option value="">전체 교육</option>
+{% for course in courses %}<option value="{{ course.slug }}"{% if request.GET.course == course.slug %} selected{% endif %}>{{ course.title }}{% if not course.is_active %} (비공개){% endif %}</option>{% endfor %}
+</select>
+</div>
+</div>
+<div class="application-filter__row" role="group" aria-labelledby="filter-search-label">
+<span class="application-filter__label" id="filter-search-label">검색어</span>
+<input class="input input--compact application-filter__search" type="search" name="search" value="{{ request.GET.search }}" placeholder="이름, 이메일 또는 전화번호" aria-label="검색어">
+</div>
+</div>
+<div class="application-filter__aside">
+<button class="link-button application-filter__reset" type="button" data-filter-reset>조건 초기화</button>
+<p class="application-filter__note">조건을 바꾸면 바로 반영됩니다</p>
+</div>
+</form>
+</div>
+
+<div class="application-list__results">
+<p class="application-list__summary">
+<span class="loading-status" role="status" data-loading>{% include "components/icon.html" with name="spinner" size=16 spin=True only %}불러오는 중</span>
+<span aria-live="polite" data-loaded hidden>총 <strong data-slot="total"></strong>건 <span class="application-list__range" data-slot="range"></span></span>
+</p>
+<div class="application-list__tools">
+<select class="application-list__tool" name="ordering" form="application-filter" aria-label="정렬">
+{% for value, label in orderings %}<option value="{{ value }}"{% if request.GET.ordering == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+</select>
+<select class="application-list__tool application-list__page-size" name="page_size" form="application-filter" aria-label="페이지당 개수">
+{% for value, size in page_sizes %}<option value="{{ value }}"{% if request.GET.page_size == value|stringformat:"s" %} selected{% endif %}>{{ size }}개씩</option>{% endfor %}
+</select>
+<span class="application-list__divider" aria-hidden="true"></span>
+<button class="button button--compact application-list__export" type="button" data-export="sheets">{% include "components/icon.html" with name="sheet" size=14 only %}Google Sheets로 내보내기</button>
+<a class="button button--compact application-list__export" href="/api/admin/applications/export.csv" download data-export="csv">{% include "components/icon.html" with name="download" size=14 only %}CSV 다운로드</a>
+<button class="application-list__filter-open" type="button" aria-haspopup="dialog" data-dialog-open="application-filter-sheet">{% include "components/icon.html" with name="filter" only %}필터<span class="application-list__filter-count" data-filter-count hidden></span></button>
+</div>
+</div>
+
+<div class="application-list__selection" data-selection>
+<p class="application-list__selection-empty" data-selection-empty><span>선택한 신청 없음</span><span class="application-list__divider" aria-hidden="true"></span><span>신청을 선택하면 상태를 한꺼번에 바꾸거나 삭제할 수 있습니다.</span></p>
+<div class="application-list__selection-actions" role="group" aria-label="선택한 신청 처리" data-selection-actions hidden>
+<strong class="application-list__selection-count"><span data-slot="selected"></span>건 선택됨</strong>
+<span class="application-list__divider" aria-hidden="true"></span>
+<select class="application-list__tool" aria-label="바꿀 상태" data-bulk-status>
+{% for value, label in status_targets %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+</select>
+<button class="button button--accent button--compact" type="button" data-bulk="status">{% include "components/icon.html" with name="spinner" size=14 spin=True class="button__spinner" only %}변경</button>
+<button class="button button--danger-outline button--compact application-list__selection-delete" type="button" data-bulk="ask-delete">선택 삭제</button>
+</div>
+<div class="application-list__selection-actions" role="group" aria-label="선택한 신청 삭제 확인" data-selection-confirm hidden>
+<strong class="application-list__selection-warning">선택한 <span data-slot="selected"></span>건을 삭제할까요?</strong>
+<span>삭제하면 되돌릴 수 없습니다.</span>
+<button class="button button--danger button--compact application-list__selection-delete" type="button" data-bulk="delete">{% include "components/icon.html" with name="spinner" size=14 spin=True class="button__spinner" only %}삭제 확인</button>
+<button class="button button--compact" type="button" data-bulk="cancel-delete">취소</button>
+</div>
+</div>
+
+<div class="table-scroll application-list__table-scroll">
+<table class="table application-list__table" aria-label="신청 목록" aria-busy="true" data-table>
+<thead>
+<tr>
+<th class="table__check application-list__check" scope="col"><input type="checkbox" aria-label="이 페이지 전체 선택" data-select-page></th>
+<th class="application-list__created" scope="col" data-sort-column="created_at">접수일시{% include "components/icon.html" with name="arrow-down" size=12 class="application-list__sort-down" only %}{% include "components/icon.html" with name="arrow-up" size=12 class="application-list__sort-up" only %}</th>
+<th class="application-list__name" scope="col" data-sort-column="name">이름{% include "components/icon.html" with name="arrow-down" size=12 class="application-list__sort-down" only %}{% include "components/icon.html" with name="arrow-up" size=12 class="application-list__sort-up" only %}</th>
+<th class="application-list__phone" scope="col">전화번호</th>
+<th class="application-list__email" scope="col">이메일</th>
+<th class="application-list__course" scope="col">교육</th>
+<th class="application-list__contact" scope="col" data-sort-column="contact_date">연락 가능 날짜{% include "components/icon.html" with name="arrow-down" size=12 class="application-list__sort-down" only %}{% include "components/icon.html" with name="arrow-up" size=12 class="application-list__sort-up" only %}</th>
+<th class="application-list__status" scope="col">상태</th>
+<th class="application-list__toggle" scope="col">관리</th>
+</tr>
+</thead>
+{% for _ in skeleton_rows %}{% include "applications/_skeleton_row.html" only %}{% endfor %}
+</table>
+</div>
+<div class="application-list__empty" data-empty hidden>
+<p data-slot="empty">조건에 맞는 신청이 없습니다.</p>
+<button class="button button--compact" type="button" data-filter-reset>조건 초기화</button>
+</div>
+
+{% include "components/pagination.html" with page=page compact=True only %}
+
+<dialog class="sheet application-list__sheet" id="application-filter-sheet" aria-labelledby="application-filter-sheet-title">
+<div class="sheet__header">
+<h2 class="sheet__title" id="application-filter-sheet-title">필터와 내보내기</h2>
+<form method="dialog"><button class="icon-button" type="submit" aria-label="필터 닫기">{% include "components/icon.html" with name="close" size=24 only %}</button></form>
+</div>
+<div class="sheet__body">
+<div data-filter-sheet-slot></div>
+<section class="sheet__section application-list__sheet-export" aria-labelledby="application-sheet-export-title">
+<h3 class="sheet__section-title" id="application-sheet-export-title">내보내기</h3>
+<p class="application-list__export-help">현재 조건에 맞는 <span data-slot="total"></span>건을 내보냅니다.</p>
+<div class="application-list__export-buttons">
+<button class="button button--small" type="button" data-export="sheets">{% include "components/icon.html" with name="sheet" size=18 only %}Google Sheets</button>
+<a class="button button--small" href="/api/admin/applications/export.csv" download data-export="csv">{% include "components/icon.html" with name="download" size=18 only %}CSV 다운로드</a>
+</div>
+<p class="application-list__export-help">내보내려면 접수일이나 연락 가능 날짜의 기간을 지정해야 합니다.</p>
+</section>
+</div>
+<form class="bottom-bar" method="dialog">
+<button class="button" type="button" data-filter-reset>{% include "components/icon.html" with name="reset" size=18 only %}초기화</button>
+<button class="button button--accent" type="submit"><span data-slot="total"></span>건 보기</button>
+</form>
+</dialog>
+
+<template id="application-row">{% include "applications/_application_row.html" with statuses=statuses only %}</template>
+<template id="application-skeleton">{% include "applications/_skeleton_row.html" only %}</template>
+</div>
 {% endblock %}

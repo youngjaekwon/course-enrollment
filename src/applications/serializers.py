@@ -23,6 +23,7 @@ DUPLICATE_APPLICATION_MESSAGE = "이 교육에 이미 신청한 이메일입니�
 INVALID_PHONE_MESSAGE = "전화번호는 010-1234-5678 형식이어야 합니다."
 APPLICATION_NOT_FOUND_MESSAGE = "없는 신청입니다."
 BULK_APPLICATION_LIMIT = 100
+ADMIN_APPLICATION_PAGE_SIZES = (20, 50)
 APPLICATION_ORDERINGS = (
     ("-created_at", "최근 접수순"),
     ("created_at", "오래된 접수순"),
