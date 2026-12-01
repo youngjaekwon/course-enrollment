@@ -16,6 +16,7 @@
 - worker 수는 Gunicorn이 읽는 표준 환경변수 `WEB_CONCURRENCY`로 정합니다. compose의 기본값은 4이고 `.env`나 셸에서 바꿉니다. 처리가 대부분 Python이라 GIL 때문에 스레드를 늘려도 처리량은 조금만 늘므로, 실행 환경의 vCPU 수에 맞춰 worker 수를 정합니다. compose 밖에서 이미지를 띄우는 배포 설정(#20)도 이 값을 정해야 하고, 정하지 않으면 Gunicorn 기본값인 worker 1개로 뜹니다.
 - keep-alive 대기 시간은 75초입니다. 앞단 프록시가 쉬는 연결을 닫는 시간(Nginx upstream 기본 60초, AWS ALB 기본 60초)보다 길어야, Gunicorn이 먼저 닫은 연결에 프록시가 요청을 보내 502가 나는 일이 없습니다.
 - `--preload`는 쓰지 않습니다. 앱은 worker마다 fork 뒤에 불러오고, 계측도 그때 켭니다.
+- Nginx는 web으로 가는 연결을 재사용합니다. upstream에 `keepalive 32`(Nginx worker 프로세스마다 남겨 둘 쉬는 연결 수)를 두고, `proxy_http_version 1.1`과 빈 `Connection` 헤더로 보냅니다.
 
 ## 검토한 대안
 
@@ -25,6 +26,7 @@
 - **CPU 수로 worker 수 계산(`2 × 코어 + 1`)**: Gunicorn 문서의 시작값이지만, 컨테이너 안의 `os.cpu_count()`는 CPU 제한이 아니라 호스트나 VM의 CPU 수를 돌려줘서 worker가 너무 많이 뜰 수 있습니다.
 - **`gunicorn.conf.py`**: 설정을 한곳에 모을 수 있지만, 바꿀 수 있어야 하는 값이 worker 수 하나이고 그것은 `WEB_CONCURRENCY`로 충분합니다.
 - **이미지(`Dockerfile`의 `ENV`)에 기본값 두기**: compose가 값 없이 넘기는 변수(`WEB_CONCURRENCY:`)는 셸과 `.env`에 값이 없으면 컨테이너에서 이미지의 값까지 지웁니다. 기본값을 이미지와 compose 두 곳에 두지 않으려고 compose에만 둡니다.
+- **커널의 임시 포트 범위와 TIME_WAIT 재사용 조정**: 연결을 계속 새로 여는 비용은 그대로 남고, 호스트 sysctl은 Docker VM이나 배포 환경마다 따로 정해야 합니다.
 - **`--preload`**: worker끼리 메모리를 나눠 써서 줄고 뜨는 시간도 짧아지지만, 앱과 계측이 fork 전에 초기화되어 ADR 0025의 순서가 깨집니다.
 
 ## 결과
