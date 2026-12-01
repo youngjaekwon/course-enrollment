@@ -1,7 +1,9 @@
+import re
 from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import reverse
+from pytest_django.asserts import assertInHTML
 
 if TYPE_CHECKING:
     from django.test import Client
@@ -46,9 +48,11 @@ def test_pagination_marks_current_page_and_keeps_other_query(
     page = client.get(reverse("component-catalog"), {"category": "data", "page": "1"})
 
     html = page.content.decode()
-    assert '<span class="pagination__page" aria-current="page" data-slot="number">1</span>' in html
-    assert 'pagination__step--previous" aria-disabled="true"' in html
-    assert 'href="?category=data&amp;page=2" aria-label="2페이지"' in html
+    assertInHTML(
+        '<span class="pagination__page" aria-current="page" data-slot="number">1</span>', html
+    )
+    assert re.search(r'pagination__step--previous"\s+aria-disabled="true"', html)
+    assert re.search(r'href="\?category=data&amp;page=2"\s+aria-label="2페이지"', html)
 
 
 def test_toast_link_opening_new_tab_is_labeled(client: Client, settings: Settings) -> None:
@@ -57,9 +61,10 @@ def test_toast_link_opening_new_tab_is_labeled(client: Client, settings: Setting
     page = client.get(reverse("component-catalog")).content.decode()
 
     assert 'target="_blank" rel="noopener"><span data-slot="action">시트 열기</span>' in page
-    assert (
-        'class="icon toast__new-tab" width="13" height="13" role="img" aria-label="새 창에서 열림"'
-        in page
+    assert re.search(
+        r'class="icon toast__new-tab"\s+width="13"\s+height="13"'
+        r' role="img" aria-label="새 창에서 열림"',
+        page,
     )
 
 
