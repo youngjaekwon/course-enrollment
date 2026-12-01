@@ -644,7 +644,7 @@
   }
 
   .application-list__results {
-    margin: 20px 0 0;
+    margin: var(--space-5) 0 0;
     padding: 0 0 10px;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -687,7 +687,7 @@
   }
 
   .application-list__selection > * {
-    min-height: 44px;
+    min-height: var(--touch-target);
     padding: 0 var(--space-3);
     display: flex;
     flex-wrap: wrap;

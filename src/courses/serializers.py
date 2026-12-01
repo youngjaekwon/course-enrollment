@@ -9,6 +9,7 @@ from courses.models import (
     Category,
     Course,
     CourseLevel,
+    CourseQuerySet,
     CurriculumItem,
     DeliveryMode,
     closing_soon_condition,
@@ -146,6 +147,10 @@ class CourseListFilterSerializer(CourseFilterSerializer):
         required=False,
         help_text="없으면 등록 순서입니다. 값이 같은 교육은 등록 순서로 놓습니다.",
     )
+
+    def courses(self) -> CourseQuerySet:
+        courses = Course.objects.listed().filter(*self.conditions().values())
+        return courses.sorted_by(self.validated_data.get("ordering"))
 
 
 class CourseListPageSerializer(CourseListFilterSerializer):

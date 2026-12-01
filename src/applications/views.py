@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING, Any, override
 
 from django.conf import settings
-from django.core.paginator import Paginator
 from django.shortcuts import render
 from django.utils import timezone
 
@@ -49,6 +48,4 @@ class ApplicationListPageView(ManagePageView):
             courses=Course.objects.order_by("title"),
             orderings=[("", default_ordering_label), *other_orderings],
             page_sizes=[("", default_page_size), *((size, size) for size in other_page_sizes)],
-            page=Paginator([], 1).page(1),
-            skeleton_rows=range(5),
         )

@@ -180,10 +180,6 @@
   text-align: center;
 }
 
-.course-list__empty[hidden] {
-  display: none;
-}
-
 .course-list__empty-title {
   color: var(--color-heading);
   font: var(--text-title-md);
@@ -416,10 +412,6 @@
     background: var(--color-surface-subtle);
   }
 
-  .course-list__conditions[hidden] {
-    display: none;
-  }
-
   .course-list__conditions-title {
     color: var(--color-heading);
     font-weight: 700;
@@ -451,7 +443,7 @@
   }
 
   .course-list__bar {
-    min-height: 44px;
+    min-height: var(--touch-target);
     margin-inline: 0;
     padding: 0 var(--space-1);
     justify-content: space-between;
@@ -462,10 +454,6 @@
 
   .course-list__conditions:not([hidden]) + .course-list__bar {
     border-top: 0;
-  }
-
-  .course-list__bar[hidden] {
-    display: none;
   }
 
   .course-list__sort {

@@ -5,7 +5,9 @@ import structlog
 from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.encoding import uri_to_iri
 from opentelemetry import metrics, trace
 
 if TYPE_CHECKING:
@@ -56,7 +58,8 @@ def send_mail_once(
     recipient = applications.select_related("course").get()
     context = {
         "application": recipient,
-        "course_url": f"{settings.SITE_URL}/courses/{recipient.course.slug}/",
+        "course_url": settings.SITE_URL
+        + uri_to_iri(reverse("courses:detail", args=[recipient.course.slug])),
         "site_url": settings.SITE_URL,
         "contact_email": settings.CONTACT_EMAIL,
         "contact_phone": settings.CONTACT_PHONE,

@@ -40,6 +40,7 @@ class ApplicationCreateView(generics.CreateAPIView[Application]):
 
 
 class AdminApplicationPagination(PageSizeChoicesPagination):
+    page_size = ADMIN_APPLICATION_PAGE_SIZES[0]
     page_size_choices = ADMIN_APPLICATION_PAGE_SIZES
 
 

@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 from pytest_django.asserts import assertInHTML
 
-from config.frontend import korean_date
+from common.frontend import korean_date
 from courses.models import CourseLevel
 from courses.serializers import SEARCH_MAX_LENGTH
 

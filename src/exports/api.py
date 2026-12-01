@@ -92,6 +92,9 @@ class SheetsExportDetailView(mixins.RetrieveModelMixin, AdminAPIView[SheetsExpor
 
 @csv_export_schema
 class CsvExportView(AdminApplicationQueryView):
+    required_permissions: ClassVar[PermissionsByMethod] = {
+        "GET": ("applications.view_application",)
+    }
     filter_serializer_class = ExportFilterSerializer
     content_negotiation_class = IgnoreAcceptHeader
 

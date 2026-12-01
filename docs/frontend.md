@@ -14,7 +14,7 @@
 |---|---|
 | 기본 템플릿, 레이아웃 | `src/templates/base.html`, `src/templates/layouts/` |
 | 공용 컴포넌트 템플릿 | `src/templates/components/<이름>.html` |
-| 오류 페이지 | `src/templates/404.html`, `403.html`, `500.html` |
+| 오류 페이지 | `src/templates/404.html`, `403.html`, `500.html`, CSS·JS는 `src/static/errors/` |
 | 토큰, 기본, 공용 컴포넌트 CSS | `src/static/css/tokens.css`, `base.css`, `components/<이름>.css`, `layouts/<이름>.css` |
 | 공용 JS 모듈 | `src/static/js/<이름>.js` |
 | 아이콘 | `src/static/icons.svg` |

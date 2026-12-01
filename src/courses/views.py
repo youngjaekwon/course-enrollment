@@ -4,7 +4,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
-from courses.models import RELATED_COURSE_LIMIT, Category, Course, CourseLevel, DeliveryMode
+from courses.models import Category, Course, CourseLevel, DeliveryMode
 from courses.serializers import (
     COURSE_ORDERINGS,
     COURSE_PAGE_SIZES,
@@ -60,9 +60,7 @@ def course_list(request: HttpRequest) -> HttpResponse:
     selected = filters.validated_data
     conditions = filters.conditions()
     page_size = selected.get("page_size", COURSE_PAGE_SIZES[0])
-    courses = (
-        Course.objects.listed().filter(*conditions.values()).sorted_by(selected.get("ordering"))
-    )
+    courses = filters.courses()
     if request.GET:
         page = Paginator(range(courses.count()), page_size).get_page(request.GET.get("page"))
         rows = list(courses[(page.number - 1) * page_size : page.number * page_size])
@@ -100,11 +98,10 @@ def course_list(request: HttpRequest) -> HttpResponse:
 
 def course_detail(request: HttpRequest, slug: str) -> HttpResponse:
     course = get_active_course(slug)
-    related = Course.objects.related_to(course).with_category()[:RELATED_COURSE_LIMIT]
     context = {
         "course": course,
         "curriculum": course.curriculum_items.all(),
-        "related_courses": related,
+        "related_courses": Course.objects.related_to(course),
         "categories": Category.objects.all(),
         "page_url": request.build_absolute_uri(request.path),
         "image_url": request.build_absolute_uri(course.image.url) if course.image else "",

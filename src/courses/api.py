@@ -6,7 +6,7 @@ from rest_framework.utils.urls import replace_query_param
 from rest_framework.views import APIView
 
 from common.pagination import PageSizeChoicesPagination
-from courses.models import RELATED_COURSE_LIMIT, Course
+from courses.models import Course
 from courses.schemas import (
     course_detail_schema,
     course_facets_schema,
@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 
 
 class CoursePagination(PageSizeChoicesPagination):
+    page_size = COURSE_PAGE_SIZES[0]
     page_size_choices = COURSE_PAGE_SIZES
 
 
@@ -41,8 +42,7 @@ class CourseListView(generics.ListAPIView[Course]):
     def get_queryset(self) -> QuerySet[Course]:
         filters = CourseListFilterSerializer(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
-        courses = Course.objects.listed().filter(*filters.conditions().values())
-        return courses.sorted_by(filters.validated_data.get("ordering"))
+        return filters.courses()
 
     @override
     def list(self, request: Request, *args: object, **kwargs: object) -> Response:
@@ -90,5 +90,4 @@ class RelatedCourseListView(generics.ListAPIView[Course]):
     @override
     def get_queryset(self) -> QuerySet[Course]:
         course = get_active_course(self.kwargs["slug"])
-        related = Course.objects.related_to(course).with_category().with_curriculum_count()
-        return related[:RELATED_COURSE_LIMIT]
+        return Course.objects.with_curriculum_count().related_to(course)

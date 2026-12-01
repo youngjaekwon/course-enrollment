@@ -93,7 +93,8 @@ class CourseQuerySet(models.QuerySet["Course"]):
             .recruiting()
             .filter(category=course.category_id)
             .exclude(pk=course.pk)
-            .order_by("recruitment_deadline", "id")
+            .with_category()
+            .order_by("recruitment_deadline", "id")[:RELATED_COURSE_LIMIT]
         )
 
     def with_curriculum_count(self) -> Self:
