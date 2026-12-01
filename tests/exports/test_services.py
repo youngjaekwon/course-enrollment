@@ -22,6 +22,7 @@ HEADER = [
     "접수 시각",
     "교육",
     "이름",
+    "전화번호",
     "이메일",
     "우편번호",
     "주소",
@@ -58,6 +59,7 @@ def test_filtered_applications_are_written_to_new_tab_as_plain_text(
             ANY,
             "파이썬 입문",
             "=1+1",
+            "010-1234-5678",
             "a@example.com",
             "06236",
             ANY,
@@ -70,6 +72,7 @@ def test_filtered_applications_are_written_to_new_tab_as_plain_text(
             ANY,
             "파이썬 입문",
             "이영희",
+            "010-1234-5678",
             "b@example.com",
             "06236",
             ANY,
@@ -92,6 +95,6 @@ def test_formula_like_values_are_kept_as_text_in_csv(
     response = staff_client.get(f"{CSV_URL}?{DECEMBER_CONTACTS}")
 
     rows = list(csv.reader(io.StringIO(response.content.decode().removeprefix("\ufeff"))))
-    name_and_memo = {(row[2], row[9]) for row in rows[1:]}
+    name_and_memo = {(row[2], row[10]) for row in rows[1:]}
     expected = {"'=1+1", "'+82 10", "'-1", "'@SUM(A1)", "'\t=1", "'\r=1", "홍길동"}
     assert name_and_memo == {(value, value) for value in expected}

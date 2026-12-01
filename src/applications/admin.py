@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, Any, override
 
 from django.contrib import admin
 from django.utils import timezone
@@ -40,11 +40,13 @@ class ApplicationAdmin(admin.ModelAdmin[Application]):
         "public_id",
         "course",
         "name",
+        "phone",
         "email",
         "postal_code",
         "address",
         "address_detail",
         "contact_date",
+        "admin_memo_updated_at",
         "agreed_at",
         "confirmation_sent_at",
         "reminder_sent_at",
@@ -52,6 +54,12 @@ class ApplicationAdmin(admin.ModelAdmin[Application]):
         "updated_at",
     )
     fields = (*readonly_fields, "status", "admin_memo")
+
+    @override
+    def save_model(self, request: HttpRequest, obj: Application, form: Any, change: bool) -> None:
+        if "admin_memo" in form.changed_data:
+            obj.admin_memo_updated_at = timezone.now()
+        super().save_model(request, obj, form, change)
 
     @override
     def has_add_permission(self, request: HttpRequest) -> bool:

@@ -29,6 +29,7 @@ class Application(PublicIdModel):
         Course, on_delete=models.PROTECT, related_name="applications", db_index=False
     )
     name = models.CharField(max_length=50)
+    phone = models.CharField(max_length=13, blank=True)
     email = models.EmailField()
     postal_code = models.CharField(max_length=5)
     address = models.CharField(max_length=200)
@@ -38,6 +39,7 @@ class Application(PublicIdModel):
         max_length=20, choices=ApplicationStatus, default=ApplicationStatus.RECEIVED
     )
     admin_memo = models.TextField(blank=True)
+    admin_memo_updated_at = models.DateTimeField(null=True, blank=True)
     agreed_at = models.DateTimeField()
     confirmation_sent_at = models.DateTimeField(null=True, blank=True)
     reminder_sent_at = models.DateTimeField(null=True, blank=True)

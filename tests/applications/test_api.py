@@ -1,4 +1,5 @@
 import datetime as dt
+import json
 import uuid
 import zoneinfo
 from typing import TYPE_CHECKING, Any
@@ -23,6 +24,10 @@ if TYPE_CHECKING:
 
 CREATE_URL = reverse("applications:api-create")
 ADMIN_LIST_URL = reverse("applications:api-admin-list")
+STATUS_COUNTS_URL = reverse("applications:api-admin-status-counts")
+BULK_STATUS_URL = reverse("applications:api-admin-bulk-status")
+BULK_DELETE_URL = reverse("applications:api-admin-bulk-delete")
+BULK_APPLICATION_LIMIT = 100
 JSON = "application/json"
 WRITE_ONLY_FIELDS = frozenset({"privacy_agreed", "website"})
 APPLICATIONS_PER_MINUTE = 10
@@ -32,7 +37,7 @@ SEOUL = zoneinfo.ZoneInfo("Asia/Seoul")
 
 def expected_response(payload: dict[str, object]) -> dict[str, object]:
     echoed = {key: value for key, value in payload.items() if key not in WRITE_ONLY_FIELDS}
-    return {"public_id": ANY, **echoed}
+    return {"public_id": ANY, **echoed, "created_at": ANY}
 
 
 def admin_detail_url(application: Application) -> str:
@@ -41,6 +46,14 @@ def admin_detail_url(application: Application) -> str:
 
 def listed_names(body: dict[str, Any]) -> list[str]:
     return [each["name"] for each in body["results"]]
+
+
+def statuses() -> dict[str, str]:
+    return dict(Application.objects.values_list("name", "status"))
+
+
+def selection(*applications: Application, status: str = "COMPLETED") -> dict[str, object]:
+    return {"public_ids": [str(each.public_id) for each in applications], "status": status}
 
 
 @pytest.fixture
@@ -54,6 +67,7 @@ def filterable_applications(
         course,
         "chulsoo@example.com",
         name="김철수",
+        phone="010-2222-3333",
         status="RECEIVED",
         contact_date=dt.date(2026, 12, 1),
     )
@@ -94,6 +108,7 @@ def test_application_is_saved_as_received_with_agreement_time(
     application = Application.objects.get(public_id=response.json()["public_id"])
     assert application.status == "RECEIVED"
     assert requested_at <= application.agreed_at <= timezone.now()
+    assert dt.datetime.fromisoformat(response.json()["created_at"]) == application.created_at
 
 
 @pytest.mark.django_db
@@ -116,7 +131,7 @@ def test_invalid_fields_are_reported_per_field(
         "course": ["신청할 수 없는 교육입니다."],
         "email": [ANY],
         "contact_date": ["지난 날짜는 선택할 수 없습니다."],
-        "privacy_agreed": ["개인정보 수집·이용에 동의해야 신청할 수 있습니다."],
+        "privacy_agreed": ["개인정보 수집 및 이용에 동의해야 신청할 수 있습니다."],
     }
     assert not Application.objects.exists()
 
@@ -140,6 +155,74 @@ def test_postal_code_must_be_five_digits(
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("phone", "saved"),
+    [
+        ("01012345678", "010-1234-5678"),
+        ("010-1234-5678", "010-1234-5678"),
+        ("0111234567", "011-123-4567"),
+        ("021234567", "02-123-4567"),
+        ("02-1234-5678", "02-1234-5678"),
+        ("0311234567", "031-123-4567"),
+        ("07012345678", "070-1234-5678"),
+    ],
+)
+def test_phone_is_saved_with_hyphens(
+    client: Client, course: Course, application_payload: PayloadFactory, phone: str, saved: str
+) -> None:
+    response = client.post(CREATE_URL, application_payload(course, phone=phone), content_type=JSON)
+
+    assert response.status_code == 201
+    assert response.json()["phone"] == saved
+    assert Application.objects.get().phone == saved
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "phone",
+    [
+        "",
+        "1012345678",
+        "010-1234-567",
+        "010-12-345678",
+        "010 1234 5678",
+        "+82-10-1234-5678",
+        "0101234567890",
+        "\uff10\uff11\uff10\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18",
+    ],
+    ids=[
+        "blank",
+        "no-leading-zero",
+        "short-last-part",
+        "hyphen-in-wrong-place",
+        "spaces",
+        "country-code",
+        "too-long",
+        "fullwidth-digits",
+    ],
+)
+def test_phone_must_be_korean_number(
+    client: Client, course: Course, application_payload: PayloadFactory, phone: str
+) -> None:
+    response = client.post(CREATE_URL, application_payload(course, phone=phone), content_type=JSON)
+
+    assert response.status_code == 400
+    assert response.json() == {"phone": [ANY]}
+    assert not Application.objects.exists()
+
+
+@pytest.mark.django_db
+def test_invalid_phone_message_shows_format(
+    client: Client, course: Course, application_payload: PayloadFactory
+) -> None:
+    payload = application_payload(course, phone="010-1234")
+
+    response = client.post(CREATE_URL, payload, content_type=JSON)
+
+    assert response.json() == {"phone": ["전화번호는 010-1234-5678 형식이어야 합니다."]}
+
+
+@pytest.mark.django_db
 def test_duplicate_application_is_rejected_on_email_field_regardless_of_case(
     client: Client, course: Course, application_payload: PayloadFactory
 ) -> None:
@@ -159,11 +242,15 @@ def test_filled_honeypot_is_answered_like_success_but_not_saved(
     client: Client, course: Course, application_payload: PayloadFactory
 ) -> None:
     payload = application_payload(course, website="https://spam.example")
+    requested_at = timezone.now()
 
     response = client.post(CREATE_URL, payload, content_type=JSON)
 
     assert response.status_code == 201
     assert response.json() == expected_response(payload)
+    assert (
+        requested_at <= dt.datetime.fromisoformat(response.json()["created_at"]) <= timezone.now()
+    )
     assert not Application.objects.exists()
 
 
@@ -245,6 +332,7 @@ def test_staff_sees_application_with_course_and_memo(
             "course": "파이썬-입문",
             "course_title": "파이썬 입문",
             "name": "홍길동",
+            "phone": "010-1234-5678",
             "email": "hong@example.com",
             "postal_code": "06236",
             "address": "서울특별시 강남구 테헤란로 152",
@@ -252,6 +340,10 @@ def test_staff_sees_application_with_course_and_memo(
             "contact_date": "2026-12-15",
             "status": "RECEIVED",
             "admin_memo": "오후 통화 희망",
+            "admin_memo_updated_at": None,
+            "agreed_at": ANY,
+            "confirmation_sent_at": None,
+            "reminder_sent_at": None,
             "created_at": ANY,
         }
     ]
@@ -269,6 +361,7 @@ def test_staff_sees_application_with_course_and_memo(
         ({"contact_date_to": "2026-12-01"}, {"김철수", "김지민"}),
         ({"search": "김"}, {"김철수", "김지민"}),
         ({"search": "KIM"}, {"박민수"}),
+        ({"search": "2222-3333"}, {"김철수"}),
         ({"status": "REVIEWING", "course": "파이썬-입문"}, {"이영희"}),
         (
             {
@@ -291,6 +384,62 @@ def test_staff_can_combine_filters_and_search(
     assert response.status_code == 200
     assert set(listed_names(response.json())) == expected_names
     assert response.json()["count"] == len(expected_names)
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("filterable_applications")
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ({}, {"total": 4, "RECEIVED": 1, "REVIEWING": 2, "COMPLETED": 1, "CANCELED": 0}),
+        (
+            {"ordering": "name"},
+            {"total": 4, "RECEIVED": 1, "REVIEWING": 2, "COMPLETED": 1, "CANCELED": 0},
+        ),
+        (
+            {"course": "자바-입문", "status": "COMPLETED", "ordering": "name"},
+            {"total": 2, "RECEIVED": 0, "REVIEWING": 1, "COMPLETED": 1, "CANCELED": 0},
+        ),
+        (
+            {"search": "김"},
+            {"total": 2, "RECEIVED": 1, "REVIEWING": 0, "COMPLETED": 1, "CANCELED": 0},
+        ),
+    ],
+)
+def test_status_counts_apply_list_conditions_except_status(
+    staff_client: Client, query: dict[str, str], expected: dict[str, int]
+) -> None:
+    response = staff_client.get(STATUS_COUNTS_URL, query)
+
+    assert response.status_code == 200
+    assert response.json() == expected
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("page_size", "listed"), [("", 20), ("20", 20), ("50", 50)])
+def test_admin_list_shows_twenty_or_fifty_per_page(
+    staff_client: Client,
+    course: Course,
+    make_application: Callable[..., Application],
+    page_size: str,
+    listed: int,
+) -> None:
+    for index in range(51):
+        make_application(course, f"{index}@example.com")
+
+    response = staff_client.get(ADMIN_LIST_URL, {"page_size": page_size})
+
+    assert response.status_code == 200
+    assert len(response.json()["results"]) == listed
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("page_size", ["30", "0", "100", "abc"])
+def test_admin_list_rejects_other_page_sizes(staff_client: Client, page_size: str) -> None:
+    response = staff_client.get(ADMIN_LIST_URL, {"page_size": page_size})
+
+    assert response.status_code == 400
+    assert response.json() == {"page_size": ["페이지 크기는 20, 50 중 하나여야 합니다."]}
 
 
 @pytest.mark.django_db
@@ -380,6 +529,23 @@ def test_staff_can_change_only_status_and_memo(
 
 
 @pytest.mark.django_db
+def test_only_memo_change_records_memo_time(staff_client: Client, application: Application) -> None:
+    url = admin_detail_url(application)
+
+    status_only = staff_client.patch(url, {"status": "REVIEWING"}, content_type=JSON)
+    before_memo = timezone.now()
+    memo_changed = staff_client.patch(url, {"admin_memo": "오후 통화 희망"}, content_type=JSON)
+    same_memo = staff_client.patch(
+        url, {"status": "COMPLETED", "admin_memo": "오후 통화 희망"}, content_type=JSON
+    )
+
+    assert status_only.json()["admin_memo_updated_at"] is None
+    memo_time = dt.datetime.fromisoformat(memo_changed.json()["admin_memo_updated_at"])
+    assert before_memo <= memo_time <= timezone.now()
+    assert same_memo.json()["admin_memo_updated_at"] == memo_changed.json()["admin_memo_updated_at"]
+
+
+@pytest.mark.django_db
 def test_unknown_status_is_rejected(staff_client: Client, application: Application) -> None:
     response = staff_client.patch(
         admin_detail_url(application), {"status": "DONE"}, content_type=JSON
@@ -407,3 +573,86 @@ def test_unknown_application_is_not_found(staff_client: Client, method: str) -> 
     response = staff_client.generic(method, url, "{}", content_type=JSON)
 
     assert response.status_code == 404
+
+
+@pytest.mark.django_db
+def test_bulk_status_change_changes_only_selected_applications(
+    staff_client: Client, course: Course, make_application: Callable[..., Application]
+) -> None:
+    first, second, _ = (
+        make_application(course, f"{name}@example.com", name=name) for name in ("가", "나", "다")
+    )
+
+    response = staff_client.post(BULK_STATUS_URL, selection(first, second), content_type=JSON)
+
+    assert response.status_code == 204
+    assert statuses() == {"가": "COMPLETED", "나": "COMPLETED", "다": "RECEIVED"}
+
+
+@pytest.mark.django_db
+def test_bulk_delete_removes_only_selected_applications(
+    staff_client: Client, course: Course, make_application: Callable[..., Application]
+) -> None:
+    first, second, _ = (
+        make_application(course, f"{name}@example.com", name=name) for name in ("가", "나", "다")
+    )
+
+    response = staff_client.post(BULK_DELETE_URL, selection(first, second), content_type=JSON)
+
+    assert response.status_code == 204
+    assert statuses() == {"다": "RECEIVED"}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("url", [BULK_STATUS_URL, BULK_DELETE_URL], ids=["status", "delete"])
+def test_bulk_request_with_missing_application_changes_nothing(
+    staff_client: Client, application: Application, url: str
+) -> None:
+    payload = selection(application)
+    payload["public_ids"] = [str(application.public_id), str(uuid.uuid7())]
+
+    response = staff_client.post(url, payload, content_type=JSON)
+
+    assert response.status_code == 400
+    assert response.json() == {"public_ids": {"1": ["없는 신청입니다."]}}
+    assert statuses() == {"홍길동": "RECEIVED"}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("url", [BULK_STATUS_URL, BULK_DELETE_URL], ids=["status", "delete"])
+@pytest.mark.parametrize("count", [0, BULK_APPLICATION_LIMIT + 1], ids=["none", "over-limit"])
+def test_bulk_request_with_none_or_too_many_changes_nothing(
+    staff_client: Client,
+    course: Course,
+    make_application: Callable[..., Application],
+    url: str,
+    count: int,
+) -> None:
+    applications = [
+        make_application(course, f"{index}@example.com", name=str(index)) for index in range(count)
+    ]
+
+    response = staff_client.post(url, selection(*applications), content_type=JSON)
+
+    assert response.status_code == 400
+    assert set(response.json()) == {"public_ids"}
+    assert Application.objects.filter(status="RECEIVED").count() == count
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("method", "url"),
+    [("GET", STATUS_COUNTS_URL), ("POST", BULK_STATUS_URL), ("POST", BULK_DELETE_URL)],
+    ids=["status-counts", "bulk-status", "bulk-delete"],
+)
+def test_anonymous_and_non_staff_users_cannot_count_or_change_in_bulk(
+    client: Client, django_user_model: type[User], application: Application, method: str, url: str
+) -> None:
+    body = json.dumps(selection(application))
+
+    anonymous = client.generic(method, url, body, content_type=JSON)
+    client.force_login(django_user_model.objects.create_user("member"))
+    member = client.generic(method, url, body, content_type=JSON)
+
+    assert (anonymous.status_code, member.status_code) == (403, 403)
+    assert statuses() == {"홍길동": "RECEIVED"}

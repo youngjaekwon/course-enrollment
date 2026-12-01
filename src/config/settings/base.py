@@ -131,6 +131,7 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "SWAGGER_UI_DIST": "SIDECAR",
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "ENUM_NAME_OVERRIDES": {"ApplicationStatusEnum": "applications.models.ApplicationStatus"},
 }
 
 EMAIL_HOST = env.str("EMAIL_HOST", default="localhost")

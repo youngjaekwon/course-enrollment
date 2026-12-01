@@ -1,7 +1,18 @@
-from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
+from drf_spectacular.utils import (
+    OpenApiResponse,
+    extend_schema,
+    extend_schema_view,
+    inline_serializer,
+)
+from rest_framework import serializers
 
+from applications.models import ApplicationStatus
 from applications.serializers import (
+    BULK_APPLICATION_LIMIT,
+    AdminApplicationBulkStatusSerializer,
+    AdminApplicationCountFilterSerializer,
     AdminApplicationFilterSerializer,
+    AdminApplicationSelectionSerializer,
     AdminApplicationSerializer,
     ApplicationSerializer,
 )
@@ -11,6 +22,20 @@ INVALID_ADMIN_FILTER = OpenApiResponse(
     description="필터 값이 잘못됐습니다. 키는 파라미터 이름입니다."
 )
 APPLICATION_NOT_FOUND = OpenApiResponse(description="없는 신청입니다.")
+INVALID_SELECTION = OpenApiResponse(
+    description=(
+        f"값이 잘못됐거나, 신청을 고르지 않았거나 {BULK_APPLICATION_LIMIT}개보다 많이 골랐거나, "
+        "없는 신청이 있습니다. 없는 신청은 `public_ids` 안의 순서(0부터)를 키로 알려 줍니다. "
+        "하나라도 잘못되면 아무것도 바꾸지 않습니다."
+    )
+)
+STATUS_COUNTS = inline_serializer(
+    "ApplicationStatusCounts",
+    fields={
+        "total": serializers.IntegerField(),
+        **{each: serializers.IntegerField() for each in ApplicationStatus.values},
+    },
+)
 
 application_create_schema = extend_schema(
     summary="교육 신청",
@@ -32,8 +57,8 @@ admin_application_list_schema = extend_schema(
     summary="신청 목록(관리자)",
     description=(
         "staff만 씁니다. 상태·교육·접수일·연락 가능 날짜로 거르고, "
-        "`search`로 이름·이메일을 찾습니다. 기본 정렬은 최근 접수 순이고 "
-        "`ordering`으로 바꿉니다. 한 페이지에 20개씩 반환합니다."
+        "`search`로 이름·이메일·전화번호를 찾습니다. 기본 정렬은 최근 접수 순이고 "
+        "`ordering`으로 바꿉니다. 한 페이지에 20개씩 반환하고 `page_size`로 50개를 고릅니다."
     ),
     parameters=[AdminApplicationFilterSerializer],
     responses={
@@ -44,10 +69,37 @@ admin_application_list_schema = extend_schema(
     },
 )
 
+admin_application_status_counts_schema = extend_schema(
+    summary="상태별 신청 건수(관리자)",
+    description=(
+        "staff만 씁니다. 목록 API와 같은 조건(교육·접수일·연락 가능 날짜·`search`)을 적용한 "
+        "상태별 건수와 전체 건수입니다. `status`는 보내도 무시합니다."
+    ),
+    parameters=[AdminApplicationCountFilterSerializer],
+    responses={200: STATUS_COUNTS, 400: INVALID_ADMIN_FILTER, 403: FORBIDDEN_FOR_NON_STAFF},
+)
+
+admin_application_bulk_status_schema = extend_schema(
+    summary="신청 상태 일괄 변경(관리자)",
+    description="staff만 씁니다. 고른 신청을 한꺼번에 같은 상태로 바꿉니다.",
+    request=AdminApplicationBulkStatusSerializer,
+    responses={204: None, 400: INVALID_SELECTION, 403: FORBIDDEN_FOR_NON_STAFF},
+)
+
+admin_application_bulk_delete_schema = extend_schema(
+    summary="신청 일괄 삭제(관리자)",
+    description="staff만 씁니다. 고른 신청을 한꺼번에 지웁니다.",
+    request=AdminApplicationSelectionSerializer,
+    responses={204: None, 400: INVALID_SELECTION, 403: FORBIDDEN_FOR_NON_STAFF},
+)
+
 admin_application_detail_schema = extend_schema_view(
     patch=extend_schema(
         summary="신청 상태·메모 수정(관리자)",
-        description="staff만 씁니다. `status`와 `admin_memo`만 바꿀 수 있습니다.",
+        description=(
+            "staff만 씁니다. `status`와 `admin_memo`만 바꿀 수 있습니다. "
+            "메모가 바뀌면 `admin_memo_updated_at`이 그 시각으로 바뀝니다."
+        ),
         responses={
             200: AdminApplicationSerializer,
             400: OpenApiResponse(description="상태 값이 잘못됐습니다."),

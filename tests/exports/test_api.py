@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 
 EXPORT_URL = reverse("exports:api-sheets")
 CSV_URL = reverse("exports:api-csv")
+HISTORY_URL = reverse("exports:api-sheets-list")
 DECEMBER_CONTACTS = "contact_date_from=2026-12-01&contact_date_to=2026-12-31"
 ADMIN_LIST_URL = reverse("applications:api-admin-list")
 SEOUL = zoneinfo.ZoneInfo("Asia/Seoul")
@@ -86,6 +87,58 @@ def test_export_is_not_kept_when_task_queue_is_down(
 
 
 @pytest.mark.django_db
+def test_history_shows_link_of_succeeded_and_reason_of_failed_newest_first(
+    staff_client: Client,
+) -> None:
+    succeeded = SheetsExport.objects.create(
+        status="SUCCEEDED",
+        application_count=3,
+        worksheet_title="신청 2026-12-01 10:00:00",
+        worksheet_url="https://docs.google.com/spreadsheets/d/sheet/edit#gid=1",
+    )
+    failed = SheetsExport.objects.create(
+        status="FAILED", application_count=2, error="스프레드시트에 편집 권한이 없습니다."
+    )
+
+    response = staff_client.get(HISTORY_URL)
+
+    assert response.status_code == 200
+    assert response.json()["results"] == [
+        {
+            "public_id": str(failed.public_id),
+            "status": "FAILED",
+            "application_count": 2,
+            "worksheet_title": "",
+            "worksheet_url": "",
+            "error": "스프레드시트에 편집 권한이 없습니다.",
+            "created_at": ANY,
+        },
+        {
+            "public_id": str(succeeded.public_id),
+            "status": "SUCCEEDED",
+            "application_count": 3,
+            "worksheet_title": "신청 2026-12-01 10:00:00",
+            "worksheet_url": "https://docs.google.com/spreadsheets/d/sheet/edit#gid=1",
+            "error": "",
+            "created_at": ANY,
+        },
+    ]
+
+
+@pytest.mark.django_db
+def test_history_is_paged_by_twenty(staff_client: Client) -> None:
+    for count in range(21):
+        SheetsExport.objects.create(application_count=count)
+
+    first_page = staff_client.get(HISTORY_URL).json()
+    second_page = staff_client.get(HISTORY_URL, {"page": 2}).json()
+
+    assert first_page["count"] == 21
+    assert [each["application_count"] for each in first_page["results"]] == list(range(20, 0, -1))
+    assert [each["application_count"] for each in second_page["results"]] == [0]
+
+
+@pytest.mark.django_db
 def test_unknown_export_result_is_not_found(staff_client: Client) -> None:
     response = staff_client.get(export_detail_url(uuid.uuid7()))
 
@@ -115,14 +168,19 @@ def test_anonymous_and_non_staff_users_cannot_export_or_see_results(
     csv_url = f"{CSV_URL}?{DECEMBER_CONTACTS}"
 
     def statuses() -> list[int]:
-        responses = [client.post(EXPORT_URL), client.get(result_url), client.get(csv_url)]
+        responses = [
+            client.post(EXPORT_URL),
+            client.get(result_url),
+            client.get(HISTORY_URL),
+            client.get(csv_url),
+        ]
         return [response.status_code for response in responses]
 
     anonymous = statuses()
     client.force_login(django_user_model.objects.create_user("member"))
     member = statuses()
 
-    assert anonymous == member == [403, 403, 403]
+    assert anonymous == member == [403, 403, 403, 403]
     assert google_sheet.worksheets == []
 
 

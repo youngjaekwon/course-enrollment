@@ -11,7 +11,12 @@ from rest_framework.response import Response
 from applications.api import AdminApplicationQueryView
 from common.api import AdminAPIView
 from exports.models import SheetsExport
-from exports.schemas import csv_export_schema, sheets_export_detail_schema, sheets_export_schema
+from exports.schemas import (
+    csv_export_schema,
+    sheets_export_detail_schema,
+    sheets_export_list_schema,
+    sheets_export_schema,
+)
 from exports.serializers import ExportFilterSerializer, SheetsExportSerializer
 from exports.services import SHEETS_EXPORT_ENABLE_HINT, sheets_export_enabled, write_csv
 from exports.tasks import write_sheets_export
@@ -57,6 +62,15 @@ class SheetsExportView(AdminApplicationQueryView):
             status=status.HTTP_202_ACCEPTED,
             headers={"Location": reverse("exports:api-sheets-detail", args=[export.public_id])},
         )
+
+
+@sheets_export_list_schema
+class SheetsExportListView(mixins.ListModelMixin, AdminAPIView[SheetsExport]):
+    serializer_class = SheetsExportSerializer
+    queryset = SheetsExport.objects.all()
+
+    def get(self, request: Request, *args: object, **kwargs: object) -> Response:
+        return self.list(request, *args, **kwargs)
 
 
 @sheets_export_detail_schema

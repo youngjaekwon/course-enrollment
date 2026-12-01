@@ -61,7 +61,7 @@ def test_temporary_google_error_is_retried_until_sheet_is_written(
     export = export_applications(staff_client)
 
     [worksheet] = google_sheet.worksheets
-    assert [row[3] for row in worksheet.rows[1:]] == [application.email]
+    assert [row[4] for row in worksheet.rows[1:]] == [application.email]
     assert (export.status, export.worksheet_url) == (SheetsExportStatus.SUCCEEDED, worksheet.url)
 
 
