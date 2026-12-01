@@ -16,7 +16,7 @@
 | [0008](0008-api-first-development-order.md) | 개발 순서: API 먼저, 화면은 DESIGN.md 이후 | 승인 |
 | [0009](0009-settings-and-secrets.md) | 설정 분리와 비밀값 관리 | 승인 |
 | [0010](0010-static-checks-and-ci.md) | 정적 검사와 CI | 승인 |
-| [0011](0011-external-identifiers.md) | 외부 식별자: 내부 pk는 순차 정수, 교육은 한글 slug | 승인 |
+| [0011](0011-external-identifiers.md) | 외부 식별자: 내부 pk는 순차 정수, 교육은 한글 slug | 승인, 일부 대체됨 (0051) |
 | [0012](0012-media-storage.md) | 업로드 파일 저장소: 개발은 로컬 디스크, 운영은 S3 | 승인 |
 | [0013](0013-model-queries-and-serializers.md) | 앱 내부 레이어: 조회 조건은 모델에 두고 serializers를 나눔 | 승인 |
 | [0014](0014-api-pagination.md) | API 페이지네이션: 페이지 번호 방식을 기본값으로 | 승인, 일부 대체됨 (0016, 0029, 0032) |
@@ -56,6 +56,7 @@
 | [0048](0048-metric-labels-error-log-and-attempt-limits.md) | 메트릭 라벨과 error 로그의 주소 가리기, 로그인과 신청 시도 제한 | 승인 |
 | [0049](0049-celery-task-runtime-buckets.md) | Celery 작업 실행 시간 히스토그램: Celery를 직접 계측하고 초 단위 구간 경계를 씀 | 승인 |
 | [0050](0050-gunicorn-gthread-workers.md) | Gunicorn: gthread worker, worker 수는 `WEB_CONCURRENCY`, fork 뒤 앱 로드 | 승인 |
+| [0051](0051-course-slug-entered-by-operator.md) | 교육 slug: 만들 때 운영자가 정할 수 있고, 비우면 제목으로 만듦 | 승인 |
 
 ## 템플릿
 

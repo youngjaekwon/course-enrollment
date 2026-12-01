@@ -85,6 +85,38 @@ def test_course_created_in_admin_gets_korean_slug_and_ordered_curriculum(
 
 
 @pytest.mark.django_db
+def test_slug_entered_in_admin_is_kept(admin_client: Client, course_form: CourseForm) -> None:
+    form = {**course_form("Django로 시작하는 웹 개발"), "slug": "django-web"}
+
+    course = create_course_in_admin(admin_client, form)
+
+    assert course.slug == "django-web"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("slug", ["Django-web", "django--web", "django-web-", "장고 웹"])
+def test_slug_unlike_one_made_from_title_is_rejected(
+    admin_client: Client, course_form: CourseForm, slug: str
+) -> None:
+    response = admin_client.post(ADD_URL, {**course_form("파이썬 입문"), "slug": slug})
+
+    assert set(response.context["adminform"].form.errors) == {"slug"}
+    assert not Course.objects.exists()
+
+
+@pytest.mark.django_db
+def test_slug_already_taken_is_rejected(
+    admin_client: Client, course_form: CourseForm, make_course: Callable[..., Course]
+) -> None:
+    make_course("파이썬 입문")
+
+    response = admin_client.post(ADD_URL, {**course_form("파이썬 중급"), "slug": "파이썬-입문"})
+
+    assert set(response.context["adminform"].form.errors) == {"slug"}
+    assert Course.objects.count() == 1
+
+
+@pytest.mark.django_db
 def test_slug_cannot_be_changed_in_admin(admin_client: Client, course_form: CourseForm) -> None:
     course = create_course_in_admin(admin_client, course_form("파이썬 입문"))
 

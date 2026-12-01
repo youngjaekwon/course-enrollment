@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, ClassVar, override
 
 from django.contrib import admin
 
@@ -6,6 +6,8 @@ from courses.models import Category, Course, CurriculumItem
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    from django.http import HttpRequest
 
 
 @admin.register(Category)
@@ -35,5 +37,13 @@ class CourseAdmin(admin.ModelAdmin[Course]):
     )
     list_filter = ("is_active", "category", "level", "delivery_mode", "recruitment_deadline")
     search_fields = ("title",)
-    readonly_fields = ("slug", "created_at")
+    readonly_fields = ("created_at",)
     inlines = (CurriculumItemInline,)
+
+    @override
+    def get_readonly_fields(
+        self, request: HttpRequest, obj: Course | None = None
+    ) -> tuple[str, ...]:
+        if obj is None:
+            return self.readonly_fields
+        return ("slug", *self.readonly_fields)
