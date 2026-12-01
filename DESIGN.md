@@ -326,15 +326,25 @@ rounded:
   lg: 8px
   full: 9999px
 spacing:
+  "0-5": 2px
   "1": 4px
+  "1-5": 6px
   "2": 8px
+  "2-5": 10px
   "3": 12px
+  "3-5": 14px
   "4": 16px
   "5": 20px
   "6": 24px
+  "7": 28px
   "8": 32px
+  "9": 36px
+  "10": 40px
   "12": 48px
+  "14": 56px
   "16": 64px
+  "18": 72px
+  "24": 96px
   container: 1060px
   container-manage: 1200px
   sidebar: 180px
@@ -345,6 +355,7 @@ spacing:
   field-height: 48px
   control-height: 36px
   button-height: 52px
+  bottom-bar-height: 76px
   md:
     page-margin: 24px
     gutter: 24px
@@ -553,20 +564,24 @@ components:
     size: 20px
   checkbox-wide:
     size: 14px
+  checkbox-emphasis:
+    size: 22px
+  checkbox-emphasis-wide:
+    size: 18px
   tag:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.muted}"
     typography: "{typography.caption}"
     rounded: "{rounded.none}"
     height: 20px
-    padding: 5px
+    padding: 6px
   badge-urgent:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.primary}"
     typography: "{typography.badge}"
     rounded: "{rounded.none}"
     height: 20px
-    padding: 5px
+    padding: 6px
   status-select:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.body}"
@@ -589,12 +604,12 @@ components:
     backgroundColor: "{colors.surface-subtle}"
     textColor: "{colors.body}"
     typography: "{typography.label}"
-    padding: 13px
+    padding: 14px
   info-table-value:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.body}"
     typography: "{typography.body-sm}"
-    padding: 13px
+    padding: 14px
   table-header:
     backgroundColor: "{colors.surface-muted}"
     textColor: "{colors.muted}"
@@ -783,7 +798,7 @@ components:
 
 ## Layout
 
-**간격**: 4px 단위 단계를 씁니다. 토큰 이름은 4px의 배수입니다(`{spacing.4}` = 16px).
+**간격**: 16px까지는 2px, 그 위는 4px 단위 단계를 씁니다. 토큰 이름은 4px의 배수이고, 반 단계는 `-5`를 붙입니다(`{spacing.4}` = 16px, `{spacing.1-5}` = 6px). 단계 사이의 값은 쓰지 않습니다.
 
 **기준점**: CSS는 모바일을 기본으로 쓰고 `min-width` 미디어 쿼리로 넓혀 갑니다.
 
@@ -950,7 +965,7 @@ components:
 
 - **체크박스와 라디오:** 브라우저 기본 컨트롤에 `accent-color`를 줍니다.
   - 신청자 화면은 `{colors.primary}`, 관리 화면의 행 선택은 `{colors.accent}`입니다.
-  - 크기는 모바일 20px(`checkbox`), 태블릿 이상 14px(`checkbox-wide`)입니다. 개인정보 동의 체크박스는 한 화면의 핵심 동작이라 데스크톱 18px, 모바일 22px로 키웁니다.
+  - 크기는 모바일 20px(`checkbox`), 태블릿 이상 14px(`checkbox-wide`)입니다. 개인정보 동의 체크박스와 모바일 필터 시트의 스위치는 한 화면의 핵심 동작이라 모바일 22px(`checkbox-emphasis`), 태블릿 20px, 데스크톱 18px(`checkbox-emphasis-wide`)로 키웁니다.
   - 레이블 전체를 누를 수 있습니다. 조건 옆에는 건수를 `{colors.subtle}`로 붙입니다("프로그래밍 (8)").
   - 태블릿 이상에서 조건 한 줄은 높이 26px이고, 체크박스와 글자 사이는 6px입니다.
 - **칩:** 모바일 필터와 분야 고르기는 `chip`입니다. 1px `{colors.border-box}` 테두리이고, 선택하면 `chip-selected`에 `aria-pressed="true"`입니다. 관리 화면의 상태 칩은 선택하면 `chip-selected-strong`입니다.
@@ -1005,7 +1020,7 @@ components:
 
 ### Side navigation
 
-관리 화면 왼쪽 메뉴입니다. 위에 `side-nav-title` 제목 줄, 아래에 `side-nav` 목록을 두고 1px `{colors.border-warm}` 테두리로 감쌉니다. 묶음 제목 앞에 작은 사각형 표시(5px, `{colors.accent}`)를 둡니다. 목록 영역은 안쪽 16px, 묶음 사이 18px, 묶음 제목 아래 6px, 메뉴 사이 4px이고, 메뉴는 묶음 제목 글자에 맞춰 11px 들여 씁니다. 현재 메뉴는 `side-nav-current` 굵은 글자와 `aria-current="page"`입니다. 태블릿에서는 머리글 아래 44px 메뉴 탭 줄(`{colors.surface-warm}` 바탕)로 펼치고, 모바일에서는 머리글의 메뉴 버튼으로 여는 시트에 둡니다.
+관리 화면 왼쪽 메뉴입니다. 위에 `side-nav-title` 제목 줄, 아래에 `side-nav` 목록을 두고 1px `{colors.border-warm}` 테두리로 감쌉니다. 묶음 제목 앞에 작은 사각형 표시(5px, `{colors.accent}`)를 둡니다. 목록 영역은 안쪽 16px, 묶음 사이 20px, 묶음 제목 아래 6px, 메뉴 사이 4px이고, 메뉴는 묶음 제목 글자에 맞춰 11px 들여 씁니다. 현재 메뉴는 `side-nav-current` 굵은 글자와 `aria-current="page"`입니다. 태블릿에서는 머리글 아래 44px 메뉴 탭 줄(`{colors.surface-warm}` 바탕)로 펼치고, 모바일에서는 머리글의 메뉴 버튼으로 여는 시트에 둡니다.
 
 ### Loading
 

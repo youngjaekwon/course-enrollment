@@ -4,9 +4,15 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>일시적인 오류 | 아카데미</title>
+        <link rel="icon"
+              href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d22171'/%3E%3Cpath d='M7 10.5c3-1.3 6-1.1 9 .8 3-1.9 6-2.1 9-.8v11.5c-3-1.3-6-1.1-9 .8-3-1.9-6-2.1-9-.8z' fill='%23fff'/%3E%3Cpath d='M16 11.6v11' stroke='%23d22171' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"
+              type="image/svg+xml">
         <style>
 body { margin: 0; background: #fff; color: #333; font: 400 1rem/1.7 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; text-align: center; }
-header { height: 52px; padding: 0 16px; display: flex; align-items: center; border-bottom: 1px solid #e1e1e1; }
+header { border-bottom: 1px solid #e1e1e1; }
+header div { max-width: 1060px; height: 52px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; }
+@media (min-width: 768px) { header div { padding: 0 24px; } }
+@media (min-width: 1024px) { header div { padding: 0 32px; } }
 header a { display: inline-flex; align-items: center; gap: 0.3em; color: #000; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px; text-decoration: none; }
 main { padding: 96px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 main p { margin: 0; }
@@ -18,12 +24,14 @@ h1 { margin: 8px 0 0; color: #000; font-size: 1.375rem; line-height: 1.4; }
     </head>
     <body>
         <header>
-            <a href="/">
-                <svg width="1.15em" height="1.15em" viewBox="0 0 32 32" aria-hidden="true">
-                    <rect width="32" height="32" rx="7" fill="#d22171" />
-                    <path d="M7 10.5c3-1.3 6-1.1 9 .8 3-1.9 6-2.1 9-.8v11.5c-3-1.3-6-1.1-9 .8-3-1.9-6-2.1-9-.8z" fill="#fff" />
-                    <path d="M16 11.6v11" stroke="#d22171" stroke-width="1.6" stroke-linecap="round" />
-                </svg>아카데미</a>
+            <div>
+                <a href="/">
+                    <svg width="1.15em" height="1.15em" viewBox="0 0 32 32" aria-hidden="true">
+                        <rect width="32" height="32" rx="7" fill="#d22171" />
+                        <path d="M7 10.5c3-1.3 6-1.1 9 .8 3-1.9 6-2.1 9-.8v11.5c-3-1.3-6-1.1-9 .8-3-1.9-6-2.1-9-.8z" fill="#fff" />
+                        <path d="M16 11.6v11" stroke="#d22171" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>아카데미</a>
+                </div>
             </header>
             <main>
                 <p class="code" aria-hidden="true">500</p>

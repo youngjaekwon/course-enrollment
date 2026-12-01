@@ -10,7 +10,7 @@
 
 .export-list__summary {
   margin-top: var(--space-4);
-  padding-bottom: 10px;
+  padding-bottom: var(--space-2-5);
   font: var(--text-body-sm);
 }
 
@@ -98,7 +98,7 @@
   }
 
   .export-list__row {
-    padding: 14px var(--page-margin);
+    padding: var(--space-3-5) var(--page-margin);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:

@@ -56,15 +56,25 @@
   --text-button-sm: 400 0.875rem / 1.2 var(--font-family);
   --text-toast: 400 0.9375rem / 1.45 var(--font-family);
 
+  --space-0-5: 2px;
   --space-1: 4px;
+  --space-1-5: 6px;
   --space-2: 8px;
+  --space-2-5: 10px;
   --space-3: 12px;
+  --space-3-5: 14px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
+  --space-7: 28px;
   --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
   --space-12: 48px;
+  --space-14: 56px;
   --space-16: 64px;
+  --space-18: 72px;
+  --space-24: 96px;
   --container: 1060px;
   --container-manage: 1200px;
   --sidebar: 180px;
@@ -75,8 +85,10 @@
   --field-height: 48px;
   --control-height: 36px;
   --button-height: 52px;
+  --bottom-bar-height: 76px;
   --tag-height: 22px;
   --checkbox-size: 20px;
+  --checkbox-size-emphasis: 22px;
   --section-band: 10px;
 
   --radius-none: 0;
@@ -125,6 +137,7 @@
     --button-height: 55px;
     --tag-height: 20px;
     --checkbox-size: 14px;
+    --checkbox-size-emphasis: 20px;
 
     --radius-box: var(--radius-none);
     --radius-field: var(--radius-none);
@@ -145,5 +158,6 @@
     --header-height: 88px;
     --field-height: 36px;
     --control-height: 28px;
+    --checkbox-size-emphasis: 18px;
   }
 }

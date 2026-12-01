@@ -2,8 +2,10 @@ import datetime as dt
 import re
 from typing import TYPE_CHECKING
 
+import pytest
 from django.core.management import call_command
 from django.template import Context, Template
+from django.utils import timezone
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -12,6 +14,10 @@ if TYPE_CHECKING:
 
 MANIFEST_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
 IMPORTMAP = Template("{% load frontend %}{% importmap %}")
+
+
+def weekday(value: dt.date) -> str:
+    return "월화수목금토일"[value.weekday()]
 
 
 def test_importmap_is_empty_without_hashed_static_files() -> None:
@@ -43,9 +49,36 @@ def test_korean_datetime_shows_seoul_date_with_weekday() -> None:
     assert rendered == "2026년 12월 1일(화) 08:05"
 
 
-def test_korean_month_day_leaves_out_year() -> None:
-    rendered = Template("{% load frontend %}{{ value|korean_month_day }}").render(
-        Context({"value": dt.date(2027, 1, 29)})
+def test_short_date_leaves_out_only_current_year() -> None:
+    this_year = timezone.localdate().year
+    dates = {"this_year": dt.date(this_year, 12, 31), "next_year": dt.date(this_year + 1, 1, 4)}
+
+    rendered = Template(
+        "{% load frontend %}{{ this_year|korean_short_date }} / {{ next_year|korean_short_date }}"
+    ).render(Context(dates))
+
+    assert rendered == (
+        f"12월 31일({weekday(dates['this_year'])}) / "
+        f"{this_year + 1}년 1월 4일({weekday(dates['next_year'])})"
     )
 
-    assert rendered == "1월 29일(금)"
+
+@pytest.mark.parametrize(
+    ("end_month", "end_day", "years_later", "end_text"),
+    [(12, 30, 0, "12월 30일"), (1, 8, 1, "{year}년 1월 8일")],
+)
+def test_period_leaves_out_end_year_only_when_it_matches_start(
+    end_month: int, end_day: int, years_later: int, end_text: str
+) -> None:
+    start_year = timezone.localdate().year + 1
+    start = dt.date(start_year, 12, 28)
+    end = dt.date(start_year + years_later, end_month, end_day)
+
+    rendered = Template("{% load frontend %}{{ start|korean_period:end }}").render(
+        Context({"start": start, "end": end})
+    )
+
+    expected_end = end_text.format(year=end.year)
+    assert rendered == (
+        f"{start_year}년 12월 28일({weekday(start)}) ~ {expected_end}({weekday(end)})"
+    )

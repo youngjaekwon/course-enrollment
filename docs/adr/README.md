@@ -52,6 +52,7 @@
 | [0044](0044-local-tls-for-production-form.md) | 운영 형태의 로컬 TLS: Caddy가 ALB 대신 TLS를 끝내고, 주소는 127.0.0.1 | 승인 |
 | [0045](0045-changed-columns-and-unfinished-exports.md) | 신청 저장은 바뀐 열만 쓰고, 내보내기는 탭 이름이 겹치면 재시도하고 30분 뒤 끝냄 | 승인 |
 | [0046](0046-mail-rejection-record.md) | 받는 주소 거절 기록: 메일마다 거절 시각을 두고, 발송 시각은 비움 | 승인 |
+| [0047](0047-spacing-scale-half-steps.md) | 간격 눈금: 16px까지는 2px 단계를 두고, 체크박스 강조 크기를 토큰으로 둠 | 승인 |
 
 ## 템플릿
 

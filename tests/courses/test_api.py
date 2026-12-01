@@ -60,6 +60,7 @@ def test_list_item_shows_classification_schedule_and_curriculum_count(
 
     response = client.get(LIST_URL)
 
+    days_left = (dt.date(2099, 12, 4) - timezone.localdate()).days
     assert response.json() == {
         "count": 1,
         "next": None,
@@ -80,7 +81,8 @@ def test_list_item_shows_classification_schedule_and_curriculum_count(
                 "recruitment_deadline": "2099-12-04",
                 "curriculum_count": 2,
                 "duration_label": "4주",
-                "days_until_deadline": (dt.date(2099, 12, 4) - timezone.localdate()).days,
+                "days_until_deadline": days_left,
+                "d_day_label": f"D-{days_left}",
                 "is_closing_soon": False,
             }
         ],

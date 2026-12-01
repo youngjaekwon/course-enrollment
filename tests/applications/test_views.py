@@ -42,6 +42,13 @@ def test_apply_page_shows_course_summary_and_form_fields_named_like_api(
     assertInHTML('<input id="website" name="website" tabindex="-1" autocomplete="off">', page)
 
 
+def test_apply_page_inputs_stop_at_stored_length(client: Client, course: Course) -> None:
+    page = client.get(apply_url(course)).content.decode()
+
+    for name, max_length in (("name", 50), ("email", 254), ("address_detail", 200)):
+        assert re.search(rf'<input[^>]*\sname="{name}"[^>]*\smaxlength="{max_length}"', page)
+
+
 def test_apply_page_explains_personal_data_use_before_consent(
     client: Client, course: Course
 ) -> None:

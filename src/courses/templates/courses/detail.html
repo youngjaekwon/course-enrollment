@@ -64,8 +64,14 @@
                     <dd>
                         {{ course.get_delivery_mode_display|default:"미정" }}
                     </dd>
-                    <dt>교육 기간</dt><dd>{{ course.duration_label }}, {{ course.start_date|korean_date }} ~ {% if course.start_date.year == course.end_date.year %}{{ course.end_date|korean_month_day }}{% else %}{{ course.end_date|korean_date }}{% endif %}</dd>
-                    <dt>모집 마감</dt><dd>{{ course.recruitment_deadline|korean_date }} <strong class="course-detail__d-day">{% if not course.is_recruiting %}모집 마감{% elif course.days_until_deadline %}D-{{ course.days_until_deadline }}{% else %}D-day{% endif %}</strong></dd>
+                    <dt>교육 기간</dt>
+                    <dd>
+                        {{ course.duration_label }}, {{ course.start_date|korean_period:course.end_date }}
+                    </dd>
+                    <dt>모집 마감</dt>
+                    <dd>
+                        {{ course.recruitment_deadline|korean_short_date }} <strong class="course-detail__d-day">{{ course.d_day_label }}</strong>
+                    </dd>
                     <dt>구성</dt>
                     <dd>
                         {{ curriculum|length }}개 과정

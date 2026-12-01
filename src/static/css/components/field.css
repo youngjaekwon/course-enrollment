@@ -52,7 +52,7 @@ select.input--compact:has(option:checked:not([value=""])) {
 }
 
 .field__required {
-  margin-left: 2px;
+  margin-left: var(--space-0-5);
   color: var(--color-error);
 }
 
@@ -76,24 +76,24 @@ select.input--compact:has(option:checked:not([value=""])) {
 
 @media (min-width: 768px) {
   .field {
-    gap: 6px;
+    gap: var(--space-1-5);
   }
 
   .input {
-    padding-inline: 10px;
+    padding-inline: var(--space-2-5);
   }
 
   .input[aria-invalid="true"] {
-    padding-inline: 9px;
+    padding-inline: calc(var(--space-2-5) - 1px);
   }
 
   .input--compact {
     min-height: var(--control-height);
-    padding-inline: 6px;
+    padding-inline: var(--space-1-5);
     font: var(--text-body-md);
   }
 
   .input--compact[aria-invalid="true"] {
-    padding-inline: 5px;
+    padding-inline: calc(var(--space-1-5) - 1px);
   }
 }

@@ -53,7 +53,7 @@
 
 @media (min-width: 768px) {
   .error-page {
-    padding-block: 96px;
+    padding-block: var(--space-24);
   }
 
   .error-page__code {

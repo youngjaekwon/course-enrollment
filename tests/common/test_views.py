@@ -97,3 +97,19 @@ def test_menu_links_course_admin_to_staff_who_manage_courses(
     assert not re.search(r'class="manage-nav__link"\s+href="/manage/applications/"', page)
     assert 'href="/manage/exports/" aria-current="page">내보내기 기록</a>' in page
     assert re.search(r'href="/admin/courses/course/"\s+target="_blank"', page)
+
+
+@pytest.mark.django_db
+def test_logging_out_from_manage_page_returns_to_course_list(
+    client: Client, django_user_model: type[User]
+) -> None:
+    client.force_login(user_with_permissions(django_user_model, "view_application"))
+    page = client.get(reverse("applications:manage-list")).content.decode()
+    logout_next = re.findall(r'<input type="hidden" name="next" value="([^"]+)">', page)
+
+    response = client.post(reverse("admin:logout"), {"next": logout_next[0]})
+
+    assert logout_next == ["/", "/"]
+    assert response.status_code == 302
+    assert response["Location"] == "/"
+    assert client.get(reverse("applications:manage-list")).status_code == 302

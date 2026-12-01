@@ -43,7 +43,6 @@ def elided_pages(page: Page[object]) -> list[int | str]:
     return list(page.paginator.get_elided_page_range(page.number))
 
 
-@register.filter
 def korean_month_day(value: dt.date) -> str:
     return f"{value.month}월 {value.day}일({WEEKDAYS[value.weekday()]})"
 
@@ -51,6 +50,19 @@ def korean_month_day(value: dt.date) -> str:
 @register.filter
 def korean_date(value: dt.date) -> str:
     return f"{value.year}년 {korean_month_day(value)}"
+
+
+@register.filter
+def korean_short_date(value: dt.date) -> str:
+    if value.year == timezone.localdate().year:
+        return korean_month_day(value)
+    return korean_date(value)
+
+
+@register.filter
+def korean_period(start: dt.date, end: dt.date) -> str:
+    end_text = korean_month_day(end) if end.year == start.year else korean_date(end)
+    return f"{korean_short_date(start)} ~ {end_text}"
 
 
 @register.filter

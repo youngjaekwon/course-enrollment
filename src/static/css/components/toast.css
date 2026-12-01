@@ -8,10 +8,10 @@
 }
 
 .toast {
-  padding: 14px var(--space-1) 14px 14px;
+  padding: var(--space-3-5) var(--space-1) var(--space-3-5) var(--space-3-5);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2-5);
   border-radius: var(--radius-toast);
   background: var(--color-inverse);
   color: var(--color-on-inverse);
@@ -63,14 +63,14 @@
 @media (min-width: 768px) {
   .toast-region {
     right: auto;
-    bottom: 40px;
+    bottom: var(--space-10);
     left: 50%;
     width: 460px;
     transform: translateX(-50%);
   }
 
   .toast {
-    padding: 14px var(--space-2) 14px var(--space-4);
+    padding: var(--space-3-5) var(--space-2) var(--space-3-5) var(--space-4);
   }
 
   .toast__close {

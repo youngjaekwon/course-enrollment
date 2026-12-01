@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 from pytest_django.asserts import assertInHTML
 
-from common.frontend import korean_date
+from common.frontend import korean_date, korean_period
 from courses.models import CourseLevel
 from courses.serializers import SEARCH_MAX_LENGTH
 
@@ -64,7 +64,7 @@ def test_detail_page_shows_course_information(
     assertInHTML('<span class="tag">프로그래밍</span><span class="tag">온라인</span>', page)
     assertInHTML('<span class="tag tag--urgent">마감 임박</span>', page)
     assertInHTML("<dt>난이도</dt><dd>초급</dd>", page)
-    assert f"<dd>4주, {korean_date(start)} ~ " in page
+    assertInHTML(f"<dd>4주, {korean_period(start, course.end_date)}</dd>", page)
     assertInHTML('<strong class="course-detail__d-day">D-3</strong>', page)
     assertInHTML("<dt>구성</dt><dd>2개 과정</dd>", page)
     assert '<span class="course-detail__lesson-number">02</span>변수와 자료형' in page
@@ -84,7 +84,34 @@ def test_course_shorter_than_a_week_shows_duration_in_days(
 
     page = detail_page(client, course)
 
-    assert f"<dd>3일, {korean_date(start)} ~ " in page
+    assertInHTML(f"<dd>3일, {korean_period(start, course.end_date)}</dd>", page)
+
+
+def test_deadline_and_period_across_years_read_the_same_on_list_detail_and_apply_pages(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    next_year = timezone.localdate().year + 1
+    deadline = dt.date(next_year, 1, 4)
+    start = dt.date(next_year, 12, 28)
+    end = dt.date(next_year + 1, 1, 8)
+    course = make_course(
+        "파이썬 기초", recruitment_deadline=deadline, start_date=start, end_date=end
+    )
+
+    pages = {
+        "list": list_page(client),
+        "detail": detail_page(client, course),
+        "apply": client.get(
+            reverse("applications:apply", kwargs={"slug": course.slug})
+        ).content.decode(),
+    }
+
+    d_day = f"D-{(deadline - timezone.localdate()).days}"
+    for page in pages.values():
+        assert korean_date(deadline) in page
+        assert f">{d_day}</strong>" in page
+    for name in ("detail", "apply"):
+        assert f"{korean_date(start)} ~ {korean_date(end)}" in pages[name]
 
 
 def test_detail_page_links_to_category_and_apply_page(

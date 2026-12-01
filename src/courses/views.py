@@ -2,7 +2,6 @@ from typing import TYPE_CHECKING, cast
 
 from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
-from django.utils import timezone
 
 from courses.models import Category, Course, CourseLevel, DeliveryMode
 from courses.serializers import (
@@ -91,7 +90,6 @@ def course_list(request: HttpRequest) -> HttpResponse:
         "categories": categories,
         "orderings": COURSE_ORDERINGS,
         "page_sizes": COURSE_PAGE_SIZES,
-        "today": timezone.localdate(),
     }
     return render(request, "courses/list.html", context)
 

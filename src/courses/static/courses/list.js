@@ -86,7 +86,7 @@ function courseRow(course, number) {
     meta: [course.level_label, course.duration_label, `${course.curriculum_count}개 과정`].filter(Boolean).join(" | "),
     summary: course.summary,
     deadline: koreanDate(course.recruitment_deadline, { omitCurrentYear: true }),
-    d_day: course.days_until_deadline ? `D-${course.days_until_deadline}` : "D-day",
+    d_day: course.d_day_label,
     category: course.category?.name ?? "",
     delivery_mode: course.delivery_mode_label,
   });

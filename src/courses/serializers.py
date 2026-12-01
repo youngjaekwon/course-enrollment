@@ -48,6 +48,10 @@ class CourseSummarySerializer(serializers.ModelSerializer[Course]):
     days_until_deadline = serializers.IntegerField(
         read_only=True, help_text="오늘부터 모집 마감일까지 남은 날수입니다. 마감 당일은 0입니다."
     )
+    d_day_label = serializers.CharField(
+        read_only=True,
+        help_text="모집 마감까지 남은 날을 D-3, 마감 당일은 D-day로 적은 문구입니다.",
+    )
     is_closing_soon = serializers.BooleanField(
         read_only=True, help_text=f"모집 마감까지 {CLOSING_SOON_DAYS}일 이하로 남았는지입니다."
     )
@@ -70,6 +74,7 @@ class CourseSummarySerializer(serializers.ModelSerializer[Course]):
             "curriculum_count",
             "duration_label",
             "days_until_deadline",
+            "d_day_label",
             "is_closing_soon",
         )
 
