@@ -41,3 +41,11 @@ def test_korean_datetime_shows_seoul_date_with_weekday() -> None:
     )
 
     assert rendered == "2026년 12월 1일(화) 08:05"
+
+
+def test_korean_month_day_leaves_out_year() -> None:
+    rendered = Template("{% load frontend %}{{ value|korean_month_day }}").render(
+        Context({"value": dt.date(2027, 1, 29)})
+    )
+
+    assert rendered == "1월 29일(금)"
