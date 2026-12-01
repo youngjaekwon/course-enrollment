@@ -1,7 +1,7 @@
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 
-from common.schemas import FORBIDDEN_FOR_NON_STAFF
+from common.schemas import FORBIDDEN_FOR_NON_STAFF, PAGE_OUT_OF_RANGE
 from exports.serializers import ExportFilterSerializer, SheetsExportSerializer
 
 EXPORT_PARAMETERS: list[OpenApiParameter | type[ExportFilterSerializer]] = [
@@ -40,6 +40,19 @@ sheets_export_schema = extend_schema(
         400: INVALID_EXPORT_FILTER,
         403: FORBIDDEN_FOR_NON_STAFF,
         404: OpenApiResponse(description="Google Sheets 연동이 설정되지 않았습니다."),
+    },
+)
+
+sheets_export_list_schema = extend_schema(
+    summary="Google Sheets 내보내기 기록(관리자)",
+    description=(
+        "staff만 씁니다. 최근 내보내기 순으로 한 페이지에 20개씩 반환합니다. "
+        "각 항목은 내보내기 결과 API의 응답과 같습니다."
+    ),
+    responses={
+        200: SheetsExportSerializer,
+        403: FORBIDDEN_FOR_NON_STAFF,
+        404: PAGE_OUT_OF_RANGE,
     },
 )
 
