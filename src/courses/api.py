@@ -48,7 +48,7 @@ class CourseListView(generics.ListAPIView[Course]):
     def list(self, request: Request, *args: object, **kwargs: object) -> Response:
         if request.query_params:
             return super().list(request, *args, **kwargs)
-        courses, count = first_course_page(self.get_queryset(), CoursePagination.page_size)
+        courses, count = first_course_page(self.get_queryset, CoursePagination.page_size)
         has_next_page = count > len(courses)
         next_url = replace_query_param(
             request.build_absolute_uri(), CoursePagination.page_query_param, 2

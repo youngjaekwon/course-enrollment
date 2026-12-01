@@ -59,12 +59,12 @@ def course_list(request: HttpRequest) -> HttpResponse:
     selected = filters.validated_data
     conditions = filters.conditions()
     page_size = selected.get("page_size", COURSE_PAGE_SIZES[0])
-    courses = filters.courses()
     if request.GET:
+        courses = filters.courses()
         page = Paginator(range(courses.count()), page_size).get_page(request.GET.get("page"))
         rows = list(courses[(page.number - 1) * page_size : page.number * page_size])
     else:
-        rows, count = first_course_page(courses, page_size)
+        rows, count = first_course_page(filters.courses, page_size)
         page = Paginator(range(count), page_size).get_page(1)
     chosen = {
         "category": {category.slug for category in selected.get("category", ())},
