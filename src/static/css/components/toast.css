@@ -29,14 +29,14 @@
   display: none;
 }
 
+.toast__icon--error {
+  color: var(--color-on-inverse-error);
+}
+
 .toast[data-kind="success"] .toast__icon--success,
 .toast[data-kind="progress"] .toast__icon--progress,
 .toast[data-kind="error"] .toast__icon--error {
   display: block;
-}
-
-.toast__icon--error {
-  color: var(--color-on-inverse-error);
 }
 
 .toast__message {

@@ -3,5 +3,17 @@
   "formatter": {
     "indentStyle": "space",
     "lineWidth": 120
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/static/css/base.css"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noImportantStyles": "off"
+          }
+        }
+      }
+    }
+  ]
 }

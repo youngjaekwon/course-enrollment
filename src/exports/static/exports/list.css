@@ -109,6 +109,10 @@
     border-bottom: 1px solid var(--color-border-subtle);
   }
 
+  .export-list__row--skeleton > td {
+    min-width: 64px;
+  }
+
   .export-list__table .export-list__row > td {
     height: auto;
     padding: 0;
@@ -142,10 +146,6 @@
 
   .export-list__row > .export-list__error:empty {
     display: none;
-  }
-
-  .export-list__row--skeleton > td {
-    min-width: 64px;
   }
 }
 

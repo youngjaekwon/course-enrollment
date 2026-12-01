@@ -360,12 +360,6 @@
     font: var(--text-label);
   }
 
-  .course-filters__group--category,
-  .course-filters__group--help,
-  .course-filters__group:has([name="closing_soon"]) .course-filters__title {
-    display: none;
-  }
-
   .course-filters__group--search {
     order: 1;
     flex: 1;
@@ -382,6 +376,12 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  .course-filters__group--category,
+  .course-filters__group--help,
+  .course-filters__group:has([name="closing_soon"]) .course-filters__title {
+    display: none;
   }
 
   .course-list__heading {
@@ -596,12 +596,6 @@
     clear: both;
   }
 
-  .course-filters__group--category,
-  .course-filters__group--help,
-  .course-filters__group:has([name="closing_soon"]) .course-filters__title {
-    display: block;
-  }
-
   .course-filters__group--search {
     order: 0;
   }
@@ -614,6 +608,12 @@
     clip-path: none;
     white-space: normal;
     margin-bottom: var(--space-2);
+  }
+
+  .course-filters__group--category,
+  .course-filters__group--help,
+  .course-filters__group:has([name="closing_soon"]) .course-filters__title {
+    display: block;
   }
 
   .course-filters__group--help {

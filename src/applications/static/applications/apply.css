@@ -1,8 +1,6 @@
 .apply__heading,
 .apply-course__meta,
-.apply-course__link,
-.apply-course__facts dt:first-of-type,
-.apply-course__facts dd:first-of-type {
+.apply-course__link {
   display: none;
 }
 
@@ -215,6 +213,11 @@
   display: flex;
   flex-direction: column-reverse;
   gap: var(--space-2);
+}
+
+.apply-course__facts dt:first-of-type,
+.apply-course__facts dd:first-of-type {
+  display: none;
 }
 
 @media (min-width: 768px) {
