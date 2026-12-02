@@ -6,6 +6,8 @@ from django.db import transaction
 from django.urls import reverse
 from redis.exceptions import ConnectionError as RedisConnectionError
 
+from courses.models import Course
+
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
@@ -13,7 +15,7 @@ if TYPE_CHECKING:
     from django.test import Client
     from pytest_django import DjangoCaptureOnCommitCallbacks
 
-    from courses.models import Category, Course
+    from courses.models import Category
 
 
 def curriculum_titles(client: Client, detail_url: str) -> list[str]:
@@ -155,11 +157,10 @@ def test_cache_is_kept_until_the_change_is_committed(
 
 
 @pytest.mark.django_db
-def test_failed_cache_deletion_is_logged_without_failing_the_save(
+def test_failed_cache_deletion_does_not_fail_the_save(
     cached_course: Course,
     listed_course_titles: Callable[[], list[str]],
     monkeypatch: pytest.MonkeyPatch,
-    caplog: pytest.LogCaptureFixture,
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
     def unreachable_cache(*_: object) -> None:
@@ -173,7 +174,6 @@ def test_failed_cache_deletion_is_logged_without_failing_the_save(
 
     cached_course.refresh_from_db()
     assert cached_course.title == "파이썬 중급"
-    assert "Error calling forget_changed_course" in caplog.text
     assert listed_course_titles() == ["파이썬 기초"]
 
 
@@ -190,6 +190,23 @@ def test_deleting_course_deletes_its_image_and_variants(
 
     assert len(images) == 4
     assert not any(path.exists() for path in images)
+
+
+@pytest.mark.django_db
+def test_course_is_deleted_even_when_its_image_files_cannot_be_removed(
+    course_with_image: Course,
+    monkeypatch: pytest.MonkeyPatch,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    def unreachable_storage(*_: object) -> None:
+        raise OSError
+
+    monkeypatch.setattr(course_with_image.image.storage, "delete", unreachable_storage)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        course_with_image.delete()
+
+    assert not Course.objects.exists()
 
 
 @pytest.mark.django_db

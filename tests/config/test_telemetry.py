@@ -18,7 +18,7 @@ from django.urls import reverse
 from opentelemetry import trace
 from opentelemetry.instrumentation.celery import CeleryInstrumentor
 from opentelemetry.sdk.metrics import MeterProvider
-from opentelemetry.sdk.metrics.export import Histogram, HistogramDataPoint, InMemoryMetricReader
+from opentelemetry.sdk.metrics.export import HistogramDataPoint, InMemoryMetricReader
 from opentelemetry.sdk.trace import TracerProvider
 from structlog import get_logger
 from structlog.testing import capture_logs
@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
     from django.test import Client
+    from opentelemetry.sdk.metrics.export import DataPointT
     from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
     from sentry_sdk.envelope import Envelope
     from sentry_sdk.types import Event
@@ -61,30 +62,15 @@ REJECTED_ROW_MESSAGE = (
 APPLICANT_NAME = "홍길동"
 APPLICANT_EMAIL = "hong@example.com"
 APPLICANT_PHONE = "010-1234-5678"
+REQUEST_DURATION = "http.server.duration"
 
 
-def request_counts_by_metric_target(metric_reader: InMemoryMetricReader) -> Counter[object]:
+def request_counts_by_target(points: list[DataPointT]) -> Counter[object]:
     counts: Counter[object] = Counter()
-    data = metric_reader.get_metrics_data()
-    for resource_metrics in data.resource_metrics if data else []:
-        for scope_metrics in resource_metrics.scope_metrics:
-            for metric in scope_metrics.metrics:
-                if metric.name == "http.server.duration" and isinstance(metric.data, Histogram):
-                    for point in metric.data.data_points:
-                        counts[(point.attributes or {}).get("http.target")] += point.count
+    for point in points:
+        assert isinstance(point, HistogramDataPoint)
+        counts[(point.attributes or {}).get("http.target")] += point.count
     return counts
-
-
-def task_runtime_points(metric_reader: InMemoryMetricReader) -> list[HistogramDataPoint]:
-    data = metric_reader.get_metrics_data()
-    return [
-        point
-        for resource_metrics in (data.resource_metrics if data else [])
-        for scope_metrics in resource_metrics.scope_metrics
-        for metric in scope_metrics.metrics
-        if metric.name == "flower.task.runtime.seconds" and isinstance(metric.data, Histogram)
-        for point in metric.data.data_points
-    ]
 
 
 def wsgi_request(method: str, url: str, *, body: bytes = b"", cookie: str = "") -> str:
@@ -259,23 +245,26 @@ def test_request_span_hides_search_term_but_keeps_path(
 def test_request_metric_is_labeled_with_route_instead_of_address(
     client: Client,
     metric_reader: InMemoryMetricReader,
+    metric_points: Callable[..., list[DataPointT]],
     url: str,
     target: str | None,
 ) -> None:
-    before = request_counts_by_metric_target(metric_reader)
+    before = request_counts_by_target(metric_points(metric_reader, REQUEST_DURATION))
 
     client.get(url, RAW_URI=url)
 
-    assert request_counts_by_metric_target(metric_reader) - before == Counter({target: 1})
+    after = request_counts_by_target(metric_points(metric_reader, REQUEST_DURATION))
+    assert after - before == Counter({target: 1})
 
 
 @pytest.mark.django_db
 def test_fast_task_runtime_is_counted_in_a_bucket_below_one_second(
-    task_metric_reader: InMemoryMetricReader,
+    task_metric_reader: InMemoryMetricReader, metric_points: Callable[..., list[DataPointT]]
 ) -> None:
     resend_unsent_confirmation_mails.delay()
 
-    [point] = task_runtime_points(task_metric_reader)
+    [point] = metric_points(task_metric_reader, "flower.task.runtime.seconds")
+    assert isinstance(point, HistogramDataPoint)
     filled_bucket = next(index for index, count in enumerate(point.bucket_counts) if count)
     assert point.explicit_bounds[filled_bucket] < 1
 

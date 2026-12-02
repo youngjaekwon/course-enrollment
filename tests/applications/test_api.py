@@ -72,7 +72,7 @@ def filterable_applications(
     make_course: Callable[..., Course],
     make_application: Callable[..., Application],
 ) -> None:
-    java = make_course("자바 입문")
+    java = make_course("자바 입문", is_active=False)
     make_application(
         course,
         "chulsoo@example.com",
@@ -374,6 +374,17 @@ def test_requests_over_rate_limit_are_rejected_until_the_minute_ends(client: Cli
     assert response["Retry-After"] == "45"
 
 
+@pytest.mark.usefixtures("fifteen_seconds_into_a_minute")
+def test_rate_limit_of_one_client_does_not_block_another(client: Client) -> None:
+    for _ in range(APPLICATIONS_PER_MINUTE):
+        client.post(CREATE_URL, {}, content_type=JSON, REMOTE_ADDR="203.0.113.1")
+
+    other = client.post(CREATE_URL, {}, content_type=JSON, REMOTE_ADDR="203.0.113.2")
+    same = client.post(CREATE_URL, {}, content_type=JSON, REMOTE_ADDR="203.0.113.1")
+
+    assert (other.status_code, same.status_code) == (400, 429)
+
+
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     ("method", "url"),
@@ -505,6 +516,7 @@ def test_staff_sees_application_with_course_and_memo(
         ({"search": "KIM"}, {"박민수"}),
         ({"search": "2222-3333"}, {"김철수"}),
         ({"search": "01022223333"}, {"김철수"}),
+        ({"search": "김 chulsoo"}, {"김철수"}),
         ({"status": "REVIEWING", "course": "파이썬-입문"}, {"이영희"}),
         (
             {

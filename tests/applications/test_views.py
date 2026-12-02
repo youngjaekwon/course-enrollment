@@ -43,8 +43,11 @@ def test_apply_page_shows_course_summary_and_form_fields_named_like_api(
     for name in ("name", "phone", "email", "postal_code", "address", "address_detail"):
         assert f'name="{name}"' in page
     today = timezone.localdate().isoformat()
-    assert 'name="contact_date" aria-describedby="contact_date-help contact_date-error"' in page
-    assert f'required min="{today}" max="{course.start_date.isoformat()}"' in page
+    assert re.search(
+        r'name="contact_date"\s+aria-describedby="contact_date-help contact_date-error"\s+'
+        rf'required\s+min="{today}"\s+max="{course.start_date.isoformat()}"',
+        page,
+    )
     assert re.search(
         r'id="privacy_agreed"\s+name="privacy_agreed"\s+type="checkbox"\s+required', page
     )
@@ -154,4 +157,4 @@ def test_list_page_waits_for_api_with_busy_table(staff_client: Client) -> None:
 
     assert re.search(r'aria-label="신청 목록"\s+aria-busy="true"', page)
     assert '<template id="application-row">' in page
-    assert '<option value="">최근 접수순</option><option value="created_at">' in page
+    assert re.search(r'<option value="">최근 접수순</option>\s*<option value="created_at">', page)

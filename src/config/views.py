@@ -32,6 +32,6 @@ def component_catalog(request: HttpRequest, layout: str) -> HttpResponse:
 @login_required
 def first_manage_page(request: HttpRequest) -> HttpResponse:
     for url_name, page in MANAGE_PAGES:
-        if request.user.is_staff and request.user.has_perms(page.permission_required):
+        if page(request=request).has_permission():
             return redirect(url_name)
     raise PermissionDenied

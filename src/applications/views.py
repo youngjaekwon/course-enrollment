@@ -9,6 +9,7 @@ from applications.models import (
     EMAIL_MAX_LENGTH,
     NAME_MAX_LENGTH,
     ApplicationStatus,
+    toward,
 )
 from applications.serializers import ADMIN_APPLICATION_PAGE_SIZES, APPLICATION_ORDERINGS
 from common.views import ManagePageView
@@ -17,15 +18,6 @@ from courses.services import get_active_course
 
 if TYPE_CHECKING:
     from django.http import HttpRequest, HttpResponse
-
-HANGUL_SYLLABLE_START = ord("가")
-FINAL_CONSONANT_COUNT = 28
-FINALS_TAKING_RO = (0, 8)
-
-
-def toward(word: str) -> str:
-    final = (ord(word[-1]) - HANGUL_SYLLABLE_START) % FINAL_CONSONANT_COUNT
-    return f"{word}로" if final in FINALS_TAKING_RO else f"{word}으로"
 
 
 def apply_page(request: HttpRequest, slug: str, *, submitted: bool = False) -> HttpResponse:

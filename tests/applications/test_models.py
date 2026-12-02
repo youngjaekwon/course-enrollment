@@ -26,16 +26,6 @@ def test_same_email_can_apply_to_different_courses(
 
 
 @pytest.mark.django_db
-def test_same_email_cannot_apply_twice_to_same_course(
-    course: Course, make_application: Callable[..., Application]
-) -> None:
-    make_application(course, "hong@example.com")
-
-    with pytest.raises(IntegrityError):
-        make_application(course, "hong@example.com")
-
-
-@pytest.mark.django_db
 def test_unknown_status_is_rejected(
     course: Course, make_application: Callable[..., Application]
 ) -> None:

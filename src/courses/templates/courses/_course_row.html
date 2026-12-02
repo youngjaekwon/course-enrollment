@@ -2,29 +2,29 @@
 {% if course %}
     {% url 'courses:detail' course.slug as detail_url %}{% url 'applications:apply' course.slug as apply_url %}
 {% endif %}
-<li class="course-row">
-    <span class="course-row__number" data-slot="number">{{ number }}.</span>
-    <a class="course-row__thumbnail"
+<li class="course-list-row">
+    <span class="course-list-row__number" data-slot="number">{{ number }}.</span>
+    <a class="course-list-row__thumbnail"
        href="{{ detail_url }}"
        tabindex="-1"
        aria-hidden="true"
        data-detail-link>
-        {% include "components/thumbnail.html" with src=course.image_src srcset=course.image_srcset sizes="(min-width: 1024px) 200px, (min-width: 768px) 160px, 120px" lazy=lazy only %}
+        {% include "courses/_course_thumbnail.html" with src=course.image_src srcset=course.image_srcset lazy=lazy only %}
     </a>
-    <div class="course-row__body">
-        <div class="tags course-row__tags">{% if not course or course.category %}<span class="tag" data-slot="category">{{ course.category.name }}</span>{% endif %}{% if not course or course.delivery_mode %}<span class="tag" data-slot="delivery_mode">{{ course.get_delivery_mode_display }}</span>{% endif %}{% if not course or course.is_closing_soon %}<span class="tag tag--urgent" data-closing-soon>마감 임박</span>{% endif %}</div>
-        <a class="course-row__title"
+    <div class="course-list-row__body">
+        <div class="tags course-list-row__tags">{% if not course or course.category %}<span class="tag" data-slot="category">{{ course.category.name }}</span>{% endif %}{% if not course or course.delivery_mode %}<span class="tag" data-slot="delivery_mode">{{ course.get_delivery_mode_display }}</span>{% endif %}{% if not course or course.is_closing_soon %}<span class="tag tag--urgent" data-closing-soon>마감 임박</span>{% endif %}</div>
+        <a class="course-list-row__title"
            href="{{ detail_url }}"
            data-slot="title"
            data-detail-link>{{ course.title }}</a>
-        <p class="course-row__meta" data-slot="meta">{% if course %}{% if course.level %}{{ course.get_level_display }} | {% endif %}{{ course.duration_label }} | {{ course.curriculum_count }}개 과정{% endif %}</p>
-        <p class="course-row__summary" data-slot="summary">{{ course.summary }}</p>
-        <p class="course-row__deadline"><span class="course-row__deadline-label">모집 마감 </span><span data-slot="deadline">{% if course %}{{ course.recruitment_deadline|korean_short_date }}{% endif %}</span><span class="course-row__deadline-suffix"> 마감</span> <strong class="course-row__d-day" data-slot="d_day">{{ course.d_day_label }}</strong></p>
+        <p class="course-list-row__meta" data-slot="meta">{% if course %}{% if course.level %}{{ course.get_level_display }} | {% endif %}{{ course.duration_label }} | {{ course.curriculum_count }}개 과정{% endif %}</p>
+        <p class="course-list-row__summary" data-slot="summary">{{ course.summary }}</p>
+        <p class="course-list-row__deadline"><span class="course-list-row__deadline-label">모집 마감 </span><span data-slot="deadline">{% if course %}{{ course.recruitment_deadline|korean_short_date }}{% endif %}</span><span class="course-list-row__deadline-suffix"> 마감</span> <strong class="course-list-row__d-day" data-slot="d_day">{{ course.d_day_label }}</strong></p>
     </div>
-    <div class="course-row__actions">
+    <div class="course-list-row__actions">
         <a class="button button--primary button--small"
            href="{{ apply_url }}"
-           data-apply-link>신청하기</a>
+           data-apply-link>신청하기<span class="visually-hidden">: <span data-slot="title">{{ course.title }}</span></span></a>
         <a class="button button--outline button--small"
            href="{{ detail_url }}"
            data-detail-link>자세히 보기<span class="visually-hidden">: <span data-slot="title">{{ course.title }}</span></span></a>

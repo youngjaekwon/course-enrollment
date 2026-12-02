@@ -29,7 +29,7 @@ export function hideToast() {
   }
   current = null;
   clearTimeout(dismissTimer);
-  toast.classList.add("toast--leaving");
+  toast.dataset.leaving = "";
   Promise.all(toast.getAnimations().map((animation) => animation.finished)).then(() => toast.remove());
 }
 

@@ -29,17 +29,13 @@ def related_url(slug: str) -> str:
 
 @pytest.mark.django_db
 def test_list_returns_only_active_courses_in_creation_order(
-    client: Client, make_course: Callable[..., Course]
+    listed_course_titles: Callable[..., list[str]], make_course: Callable[..., Course]
 ) -> None:
     make_course("파이썬 기초")
     make_course("숨긴 교육", is_active=False)
     make_course("Django 입문")
 
-    response = client.get(LIST_URL)
-
-    assert response.status_code == 200
-    titles = [course["title"] for course in response.json()["results"]]
-    assert titles == ["파이썬 기초", "Django 입문"]
+    assert listed_course_titles() == ["파이썬 기초", "Django 입문"]
 
 
 @pytest.mark.django_db
@@ -514,25 +510,15 @@ def test_detail_query_count_does_not_grow_with_curriculum(
 
 
 @pytest.mark.django_db
-def test_detail_of_inactive_course_is_not_found(
+def test_detail_of_hidden_or_unknown_course_is_not_found(
     client: Client,
     make_course: Callable[..., Course],
     course_detail_url: Callable[[str], str],
 ) -> None:
-    course = make_course("숨긴 교육", is_active=False)
+    hidden = make_course("숨긴 교육", is_active=False)
 
-    response = client.get(course_detail_url(course.slug))
-
-    assert response.status_code == 404
-
-
-@pytest.mark.django_db
-def test_detail_of_unknown_slug_is_not_found(
-    client: Client, course_detail_url: Callable[[str], str]
-) -> None:
-    response = client.get(course_detail_url("없는-교육"))
-
-    assert response.status_code == 404
+    assert client.get(course_detail_url(hidden.slug)).status_code == 404
+    assert client.get(course_detail_url("없는-교육")).status_code == 404
 
 
 @pytest.mark.django_db

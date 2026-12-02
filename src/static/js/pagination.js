@@ -52,3 +52,24 @@ function stepItem(direction, enabled, href) {
 function range(start, end) {
   return Array.from({ length: Math.max(end - start + 1, 0) }, (_, index) => start + index);
 }
+
+export function withPage(query, number) {
+  const next = new URLSearchParams(query);
+  if (number > 1) {
+    next.set("page", number);
+  } else {
+    next.delete("page");
+  }
+  return next;
+}
+
+export function onPageLinkClick(nav, go) {
+  nav.addEventListener("click", (event) => {
+    const link = event.target.closest("a[href]");
+    if (!link) {
+      return;
+    }
+    event.preventDefault();
+    go(new URLSearchParams(new URL(link.href).search));
+  });
+}

@@ -1,7 +1,8 @@
 import { isAborted, request } from "../js/api.js";
-import { seoulToday } from "../js/date.js";
-import { renderPagination } from "../js/pagination.js";
+import { numericDateTime, seoulToday } from "../js/date.js";
+import { onPageLinkClick, renderPagination, withPage } from "../js/pagination.js";
 import { fillForm, formToQuery, onQueryChange, readQuery, writeQuery } from "../js/query.js";
+import { showEmpty } from "../js/table.js";
 import { cloneTemplate } from "../js/template.js";
 import { showToast } from "../js/toast.js";
 
@@ -10,10 +11,7 @@ const COUNTS_URL = "/api/admin/applications/status-counts/";
 const BULK_STATUS_URL = "/api/admin/applications/bulk-status/";
 const BULK_DELETE_URL = "/api/admin/applications/bulk-delete/";
 const SHEETS_EXPORT_URL = "/api/admin/applications/export/";
-const CSV_EXPORT_URL = "/api/admin/applications/export.csv";
 const EXPORTS_PAGE_URL = "/manage/exports/";
-const DEFAULT_PAGE_SIZE = 20;
-const SKELETON_ROWS = 5;
 const SEARCH_DELAY_MS = 400;
 const EXPORT_POLL_MS = 2000;
 const EXPORT_POLL_LIMIT = 60;
@@ -46,9 +44,10 @@ const pagination = document.querySelector("[data-pagination]");
 const emptyState = document.querySelector("[data-empty]");
 const selectPage = table.querySelector("[data-select-page]");
 const selection = document.querySelector("[data-selection]");
+const defaultPageSize = Number(document.querySelector("[data-default-page-size]").dataset.defaultPageSize);
+const skeletonRows = table.querySelectorAll(".application-list__item--skeleton").length;
 
 let loadedQuery = null;
-let retryLoad = null;
 let searchTimer = 0;
 
 function slots(name) {
@@ -61,15 +60,11 @@ function setSlots(name, value) {
   }
 }
 
-function dateTime(value) {
-  return value ? `${value.slice(0, 10)} ${value.slice(11, 16)}` : "";
-}
-
 function sentAt(sent, failed) {
   if (failed) {
-    return `${dateTime(failed)} 받는 주소 거절`;
+    return `${numericDateTime(failed)} 받는 주소 거절`;
   }
-  return sent ? `${dateTime(sent)} 발송` : "발송 전";
+  return sent ? `${numericDateTime(sent)} 발송` : "발송 전";
 }
 
 function address(application) {
@@ -152,13 +147,13 @@ function syncControls(query) {
     }
   }
   for (const link of document.querySelectorAll('[data-export="csv"]')) {
-    link.href = `${CSV_EXPORT_URL}?${query}`;
+    link.search = query;
   }
 }
 
 function showLoading() {
   setState(table, "aria-busy", true);
-  replaceRows(Array.from({ length: SKELETON_ROWS }, () => cloneTemplate("application-skeleton")));
+  replaceRows(Array.from({ length: skeletonRows }, () => cloneTemplate("application-skeleton")));
   emptyState.hidden = true;
   document.querySelector("[data-loading]").hidden = false;
   document.querySelector("[data-loaded]").hidden = true;
@@ -186,14 +181,14 @@ function replaceRows(items) {
 
 function rowFor(application) {
   const item = cloneTemplate("application-row", {
-    created: dateTime(application.created_at),
+    created: numericDateTime(application.created_at),
     name: application.name,
     phone: application.phone,
     email: application.email,
     course: application.course_title,
     contact: application.contact_date,
     address: address(application),
-    agreed: dateTime(application.agreed_at),
+    agreed: numericDateTime(application.agreed_at),
     confirmation: sentAt(application.confirmation_sent_at, application.confirmation_failed_at),
     reminder: sentAt(application.reminder_sent_at, application.reminder_failed_at),
     "memo-status": memoSavedLabel(application.admin_memo_updated_at),
@@ -226,7 +221,7 @@ function rowFor(application) {
 }
 
 function memoSavedLabel(value) {
-  return value ? `마지막 저장 ${dateTime(value)}` : "";
+  return value ? `마지막 저장 ${numericDateTime(value)}` : "";
 }
 
 function renderCounts(counts) {
@@ -240,7 +235,7 @@ function resultCount(counts, query) {
 }
 
 function pageSizeOf(query) {
-  return Number(query.get("page_size")) || DEFAULT_PAGE_SIZE;
+  return Number(query.get("page_size")) || defaultPageSize;
 }
 
 function pageCountOf(count, query) {
@@ -262,23 +257,6 @@ function renderPages(count, page, query) {
     pageCount: pageCountOf(count, query),
     hrefFor: (number) => `?${withPage(query, number)}`,
   });
-}
-
-function withPage(query, number) {
-  const next = new URLSearchParams(query);
-  if (number > 1) {
-    next.set("page", number);
-  } else {
-    next.delete("page");
-  }
-  return next;
-}
-
-function showEmpty(message, retry = null) {
-  setSlots("empty", message);
-  retryLoad = retry;
-  emptyState.querySelector("[data-retry]").hidden = !retry;
-  emptyState.hidden = false;
 }
 
 async function fetchList(query, counting) {
@@ -308,7 +286,7 @@ async function load(query, { replace = true } = {}) {
     renderSummary(list.count, page, shown);
     renderPages(list.count, page, shown);
     if (!list.count) {
-      showEmpty("조건에 맞는 신청이 없습니다.");
+      showEmpty(emptyState, "조건에 맞는 신청이 없습니다.");
     }
     loadedQuery = shown.toString();
     showLoaded();
@@ -328,10 +306,10 @@ function showLoadError(error, retry) {
   if (error.kind === "invalid") {
     const messages = Object.values(error.fields).flat().join(" ");
     showToast(`조건을 확인해 주세요. ${messages}`, { kind: "error" });
-    showEmpty("조건을 확인해 주세요.");
+    showEmpty(emptyState, "조건을 확인해 주세요.");
     return;
   }
-  showEmpty("목록을 불러오지 못했습니다.", retry);
+  showEmpty(emptyState, "목록을 불러오지 못했습니다.", retry);
 }
 
 function go(query, { replace = false } = {}) {
@@ -596,20 +574,10 @@ document.addEventListener("click", (event) => {
     resetFilters();
     return;
   }
-  if (target.closest("[data-retry]")) {
-    retryLoad();
-    return;
-  }
   const exportControl = target.closest("[data-export]");
   if (exportControl) {
     handleExportClick(event, exportControl);
     return;
-  }
-  const pageLink = target.closest("[data-pagination] a");
-  if (pageLink) {
-    event.preventDefault();
-    go(new URLSearchParams(new URL(pageLink.href).search));
-    table.scrollIntoView({ block: "start" });
   }
 });
 
@@ -627,6 +595,11 @@ function handleExportClick(event, control) {
 }
 
 sheet.addEventListener("close", () => filterHome.append(form));
+
+onPageLinkClick(pagination, (query) => {
+  go(query);
+  table.scrollIntoView({ block: "start" });
+});
 
 table.addEventListener("change", (event) => {
   const target = event.target;

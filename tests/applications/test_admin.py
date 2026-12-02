@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.contrib.admin.models import DELETION, LogEntry
-from django.contrib.auth.models import Permission
 from django.urls import reverse
 from django.utils import timezone
 
@@ -74,14 +73,12 @@ def test_bulk_status_action_changes_every_selected_application(
 @pytest.mark.django_db
 def test_view_only_staff_cannot_change_status_in_bulk(
     client: Client,
-    django_user_model: type[User],
+    make_manager: Callable[..., User],
     course: Course,
     make_application: ApplicationFactory,
     application_statuses: Callable[[], dict[str, str]],
 ) -> None:
-    viewer = django_user_model.objects.create_user(username="viewer", is_staff=True)
-    viewer.user_permissions.add(Permission.objects.get(codename="view_application"))
-    client.force_login(viewer)
+    client.force_login(make_manager("view_application"))
     application = make_application(course, "hong@example.com", name="홍길동")
 
     client.post(CHANGELIST_URL, bulk_status_action([application], ApplicationStatus.CANCELED))
@@ -185,27 +182,14 @@ def test_applications_cannot_be_added_in_admin(admin_client: Client) -> None:
 
 
 @pytest.mark.django_db
-def test_admin_search_finds_application_by_email(
-    admin_client: Client, course: Course, make_application: ApplicationFactory
-) -> None:
-    make_application(course, "hong@example.com", name="홍길동")
-    make_application(course, "kim@example.com", name="김철수")
-
-    response = admin_client.get(CHANGELIST_URL, {"q": "hong@"})
-
-    content = response.content.decode()
-    assert "홍길동" in content
-    assert "김철수" not in content
-
-
-@pytest.mark.django_db
-def test_admin_search_finds_application_by_phone_without_hyphens(
-    admin_client: Client, course: Course, make_application: ApplicationFactory
+@pytest.mark.parametrize("query", ["hong@", "01022223333"], ids=["email", "phone-without-hyphens"])
+def test_admin_search_finds_application_by_email_or_phone(
+    admin_client: Client, course: Course, make_application: ApplicationFactory, query: str
 ) -> None:
     make_application(course, "hong@example.com", name="홍길동", phone="010-2222-3333")
     make_application(course, "kim@example.com", name="김철수")
 
-    response = admin_client.get(CHANGELIST_URL, {"q": "01022223333"})
+    response = admin_client.get(CHANGELIST_URL, {"q": query})
 
     content = response.content.decode()
     assert "홍길동" in content

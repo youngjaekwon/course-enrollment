@@ -1,36 +1,27 @@
 import datetime as dt
-from io import BytesIO
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
-from PIL import Image
 
 from courses.models import Course, CourseLevel, DeliveryMode
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from django.core.files.base import ContentFile
     from django.test import Client
     from pytest_django import DjangoCaptureOnCommitCallbacks
-    from pytest_django.fixtures import Settings
 
     from courses.models import Category
 
 ADD_URL = reverse("admin:courses_course_add")
 CHANGELIST_URL = reverse("admin:courses_course_changelist")
 
-type FormData = dict[str, str | SimpleUploadedFile]
+type FormData = dict[str, str | ContentFile[bytes]]
 type CourseForm = Callable[..., FormData]
-
-
-def png_upload() -> SimpleUploadedFile:
-    buffer = BytesIO()
-    Image.new("RGB", (1, 1)).save(buffer, format="PNG")
-    return SimpleUploadedFile("cover.png", buffer.getvalue(), content_type="image/png")
 
 
 def create_course_in_admin(client: Client, data: FormData) -> Course:
@@ -44,8 +35,12 @@ def change_url(course: Course) -> str:
 
 
 @pytest.fixture
-def course_form(make_category: Callable[[str], Category]) -> CourseForm:
-    def form(title: str, curriculum: list[tuple[int, str]] | None = None) -> FormData:
+def course_form(
+    make_category: Callable[[str], Category], image_file: Callable[..., ContentFile[bytes]]
+) -> CourseForm:
+    def form(
+        title: str, curriculum: list[tuple[int, str]] | None = None, *, image: bool = False
+    ) -> FormData:
         items = curriculum or []
         today = timezone.localdate()
         data: FormData = {
@@ -67,6 +62,8 @@ def course_form(make_category: Callable[[str], Category]) -> CourseForm:
         for index, (order, item_title) in enumerate(items):
             data[f"curriculum_items-{index}-order"] = str(order)
             data[f"curriculum_items-{index}-title"] = item_title
+        if image:
+            data["image"] = image_file((1, 1), "PNG")
         return data
 
     return form
@@ -173,17 +170,15 @@ def test_schedule_out_of_order_is_rejected(admin_client: Client, course_form: Co
 
 @pytest.mark.django_db
 def test_uploaded_image_is_stored_under_media_root(
-    admin_client: Client, course_form: CourseForm, settings: Settings, tmp_path: Path
+    admin_client: Client, course_form: CourseForm, media_root: Path
 ) -> None:
-    settings.MEDIA_ROOT = tmp_path
-    form = course_form("이미지가 있는 교육")
-    form["image"] = png_upload()
+    form = course_form("이미지가 있는 교육", image=True)
 
     course = create_course_in_admin(admin_client, form)
 
     stored = Path(course.image.path)
     assert stored.is_file()
-    assert stored.parent == tmp_path / "courses"
+    assert stored.parent == media_root / "courses"
 
 
 @pytest.mark.django_db
@@ -195,8 +190,7 @@ def test_replacing_image_in_admin_deletes_previous_files(
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
     previous_images = stored_image_paths(course_with_image)
-    form = course_form("파이썬 기초")
-    form["image"] = png_upload()
+    form = course_form("파이썬 기초", image=True)
 
     with django_capture_on_commit_callbacks(execute=True):
         admin_client.post(change_url(course_with_image), form)

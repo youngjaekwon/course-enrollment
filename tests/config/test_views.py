@@ -41,7 +41,7 @@ def test_public_catalog_renders_field_error_state(client: Client, settings: Sett
 
     page = client.get(reverse("component-catalog")).content.decode()
 
-    assert 'aria-describedby="c-error-error" aria-invalid="true"' in page
+    assert re.search(r'aria-describedby="c-error-error"\s+aria-invalid="true"', page)
     assert "지난 날짜는 선택할 수 없습니다." in page
 
 
@@ -68,10 +68,12 @@ def test_toast_link_opening_new_tab_is_labeled(client: Client, settings: Setting
 
     page = client.get(reverse("component-catalog")).content.decode()
 
-    assert 'target="_blank" rel="noopener"><span data-slot="action">시트 열기</span>' in page
+    assert re.search(
+        r'target="_blank"\s+rel="noopener"><span data-slot="action">시트 열기</span>', page
+    )
     assert re.search(
         r'class="icon toast__new-tab"\s+width="13"\s+height="13"'
-        r' role="img" aria-label="새 창에서 열림"',
+        r'\s+role="img"\s+aria-label="새 창에서 열림"',
         page,
     )
 
@@ -84,7 +86,7 @@ def test_manage_layout_shows_menu_to_staff(staff_client: Client, settings: Setti
 
     assert 'aria-label="관리 메뉴"' in page
     assert "staff</strong>님" in page
-    assert 'name="login-url" content="/admin/login/"' in page
+    assert re.search(r'name="login-url"\s+content="/admin/login/"', page)
 
 
 def test_manage_layout_hides_menu_from_anonymous_user(client: Client, settings: Settings) -> None:

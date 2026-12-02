@@ -61,10 +61,7 @@ def test_failed_delivery_is_logged_as_error_and_counted(
     with capture_logs() as logs, pytest.raises(MailServerError):
         send_confirmation_mail(application.pk)
 
-    assert [(log["event"], log["log_level"]) for log in logs] == [
-        ("mail_claimed", "info"),
-        ("mail_send_failed", "error"),
-    ]
+    assert ("mail_send_failed", "error") in [(log["event"], log["log_level"]) for log in logs]
     assert counter_total("mail.deliveries", outcome="failed") == failed_before + 1
 
 

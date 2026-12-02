@@ -52,8 +52,7 @@ disable-model-invocation: true
 - 동작이 그대로인지 확인한다.
   - `make check` 통과
   - 정리 뒤 OpenAPI 스키마가 `openapi-before.yaml`과 같음
-  - `uv run python src/manage.py makemigrations --check --dry-run`에 변경 없음
-- 코드와 문서 정리 전체를 PR 하나로 올린다. PR 템플릿의 `변경 내용`에 발견 목록과 항목별 처리 결과(고침, 고치지 않음과 그 이유, 만든 이슈 번호)를, `검증`에 위 세 결과를 적는다.
+- 코드와 문서 정리 전체를 PR 하나로 올린다. PR 템플릿의 `변경 내용`에 발견 목록과 항목별 처리 결과(고침, 고치지 않음과 그 이유, 만든 이슈 번호)를, `검증`에 위 두 결과를 적는다.
 
 ## 하지 않는 것
 

@@ -1,6 +1,6 @@
 import { isAborted, request } from "../js/api.js";
 import { koreanDate } from "../js/date.js";
-import { renderPagination } from "../js/pagination.js";
+import { onPageLinkClick, renderPagination } from "../js/pagination.js";
 import { fillForm, formToQuery, onQueryChange, readQuery, writeQuery } from "../js/query.js";
 import { cloneTemplate } from "../js/template.js";
 import { showToast } from "../js/toast.js";
@@ -73,13 +73,12 @@ function relativeUrl(url) {
   return pathname + search;
 }
 
-const THUMBNAIL_SIZES = "(min-width: 1024px) 200px, (min-width: 768px) 160px, 120px";
-
 function thumbnailImage(course) {
-  const image = document.createElement("img");
-  Object.assign(image, { className: "thumbnail", width: 320, height: 180, alt: "", loading: "lazy" });
+  const image = cloneTemplate("course-thumbnail");
   if (course.image_srcset) {
-    Object.assign(image, { srcset: course.image_srcset, sizes: THUMBNAIL_SIZES });
+    image.srcset = course.image_srcset;
+  } else {
+    image.removeAttribute("srcset");
   }
   image.src = course.image;
   return image;
@@ -331,13 +330,8 @@ orderingSelect.addEventListener("change", () => {
 pageSizeSelect.addEventListener("change", () => {
   apply(withParams(query, { page_size: pageSizeSelect.value, page: null }));
 });
-pagination.addEventListener("click", (event) => {
-  const link = event.target.closest("a[href]");
-  if (!link) {
-    return;
-  }
-  event.preventDefault();
-  apply(withParams(query, { page: new URL(link.href).searchParams.get("page") }));
+onPageLinkClick(pagination, (linkQuery) => {
+  apply(withParams(query, { page: linkQuery.get("page") }));
   results.scrollIntoView({ block: "start" });
 });
 conditionChips.addEventListener("click", (event) => {

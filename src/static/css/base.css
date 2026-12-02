@@ -113,6 +113,11 @@ input[type="radio"] {
   cursor: pointer;
 }
 
+.check--emphasis input {
+  width: var(--checkbox-size-emphasis);
+  height: var(--checkbox-size-emphasis);
+}
+
 .check__count {
   color: var(--color-subtle);
 }
@@ -123,11 +128,6 @@ input[type="radio"] {
   background: none;
   color: inherit;
   text-decoration: underline;
-}
-
-.section-band {
-  height: var(--section-band);
-  background: var(--color-surface-muted);
 }
 
 @media (min-width: 768px) {

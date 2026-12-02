@@ -14,6 +14,9 @@ PHONE_PATTERN = re.compile(r"(01[016789]|02|0[3-6][1-5]|070)-?([0-9]{3,4})-?([0-
 NAME_MAX_LENGTH = 50
 EMAIL_MAX_LENGTH = 254
 ADDRESS_MAX_LENGTH = 200
+HANGUL_SYLLABLE_START = ord("가")
+FINAL_CONSONANT_COUNT = 28
+FINALS_TAKING_RO = (0, 8)
 
 
 class ApplicationStatus(models.TextChoices):
@@ -26,6 +29,11 @@ class ApplicationStatus(models.TextChoices):
 def hyphenated_phone(value: str) -> str | None:
     match = PHONE_PATTERN.fullmatch(value)
     return "-".join(match.groups()) if match else None
+
+
+def toward(word: str) -> str:
+    final = (ord(word[-1]) - HANGUL_SYLLABLE_START) % FINAL_CONSONANT_COUNT
+    return f"{word}로" if final in FINALS_TAKING_RO else f"{word}으로"
 
 
 def search_condition(terms: Iterable[str]) -> models.Q:

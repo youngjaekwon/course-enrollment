@@ -2,8 +2,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import reverse
+from kombu.exceptions import OperationalError
 
 from applications.models import Application
+from notifications.tasks import send_confirmation_mail
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -55,6 +57,27 @@ def test_application_succeeds_while_mail_server_is_down(
 
     assert response.status_code == 201
     assert Application.objects.get().confirmation_sent_at is None
+
+
+@pytest.mark.django_db
+def test_application_succeeds_while_task_queue_is_down(
+    client: Client,
+    course: Course,
+    application_payload: PayloadFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    def queue_down(*_args: object) -> None:
+        message = "Error 111 connecting to redis:6379. Connection refused."
+        raise OperationalError(message)
+
+    monkeypatch.setattr(send_confirmation_mail, "delay", queue_down)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        response = client.post(CREATE_URL, application_payload(course), content_type=JSON)
+
+    assert response.status_code == 201
+    assert Application.objects.filter(email="hong@example.com").exists()
 
 
 @pytest.mark.django_db

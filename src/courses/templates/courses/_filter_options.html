@@ -1,10 +1,10 @@
 {% for value, label, count, checked in options %}
     {% if chip %}
-        <label class="chip course-filters__chip"><input class="visually-hidden"
-                                                        type="checkbox"
-                                                        name="{{ name }}"
-                                                        value="{{ value }}"
-                                                        data-label="{{ label }}"{% if checked %} checked{% endif %}>{{ label }} <span data-count="{{ name }}:{{ value }}">{{ count }}</span></label>
+        <label class="chip"><input class="visually-hidden"
+                                   type="checkbox"
+                                   name="{{ name }}"
+                                   value="{{ value }}"
+                                   data-label="{{ label }}"{% if checked %} checked{% endif %}>{{ label }} <span data-count="{{ name }}:{{ value }}">{{ count }}</span></label>
     {% else %}
         <label class="check"><input type="checkbox"
                                     name="{{ name }}"

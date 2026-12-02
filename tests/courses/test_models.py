@@ -4,14 +4,13 @@ from typing import TYPE_CHECKING
 import pytest
 from django.core.files.base import ContentFile
 from django.db import transaction
-from PIL import ExifTags, Image
+from PIL import ExifTags, Image, ImageCms
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
     from pytest_django import DjangoCaptureOnCommitCallbacks
-    from pytest_django.fixtures import Settings
 
     from courses.models import Course
 
@@ -40,12 +39,6 @@ def brightness(image: Image.Image, x: int, y: int) -> int:
     value = image.convert("L").getpixel((x, y))
     assert isinstance(value, int)
     return value
-
-
-@pytest.fixture
-def course_in_media_root(course: Course, settings: Settings, tmp_path: Path) -> Course:
-    settings.MEDIA_ROOT = tmp_path
-    return course
 
 
 @pytest.mark.django_db
@@ -84,30 +77,33 @@ def test_editing_title_keeps_existing_slug(make_course: Callable[..., Course]) -
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("media_root")
 def test_large_image_is_cropped_to_16_9_at_each_width(
-    course_in_media_root: Course, image_file: Callable[..., ContentFile[bytes]]
+    course: Course, image_file: Callable[..., ContentFile[bytes]]
 ) -> None:
-    course_in_media_root.image.save("photo.jpg", image_file((4000, 3000)))
+    course.image.save("photo.jpg", image_file((4000, 3000)))
 
-    sizes = [variant.size for variant in variant_images(course_in_media_root)]
+    sizes = [variant.size for variant in variant_images(course)]
     assert sizes == [(480, 270), (960, 540), (1280, 720)]
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("media_root")
 def test_image_narrower_than_largest_width_is_not_enlarged(
-    course_in_media_root: Course, image_file: Callable[..., ContentFile[bytes]]
+    course: Course, image_file: Callable[..., ContentFile[bytes]]
 ) -> None:
-    course_in_media_root.image.save("photo.jpg", image_file((800, 600)))
+    course.image.save("photo.jpg", image_file((800, 600)))
 
-    sizes = [variant.size for variant in variant_images(course_in_media_root)]
+    sizes = [variant.size for variant in variant_images(course)]
     assert sizes == [(480, 270), (800, 450)]
 
 
 @pytest.mark.django_db
-def test_rotated_photo_is_resized_upright_without_exif(course_in_media_root: Course) -> None:
-    course_in_media_root.image.save("photo.jpg", photo_taken_sideways())
+@pytest.mark.usefixtures("media_root")
+def test_rotated_photo_is_resized_upright_without_exif(course: Course) -> None:
+    course.image.save("photo.jpg", photo_taken_sideways())
 
-    variants = variant_images(course_in_media_root)
+    variants = variant_images(course)
     assert [variant.size for variant in variants] == [(480, 270), (640, 360)]
     largest = variants[-1]
     assert brightness(largest, 0, 0) > 200
@@ -116,13 +112,27 @@ def test_rotated_photo_is_resized_upright_without_exif(course_in_media_root: Cou
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("media_root")
 def test_transparent_image_keeps_transparency(
-    course_in_media_root: Course, image_file: Callable[..., ContentFile[bytes]]
+    course: Course, image_file: Callable[..., ContentFile[bytes]]
 ) -> None:
-    course_in_media_root.image.save("logo.png", image_file((600, 300), "PNG", mode="RGBA"))
+    course.image.save("logo.png", image_file((600, 300), "PNG", mode="RGBA"))
 
-    variants = variant_images(course_in_media_root)
+    variants = variant_images(course)
     assert [(variant.format, variant.mode) for variant in variants] == [("PNG", "RGBA")] * 2
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("media_root")
+def test_color_profile_is_kept_in_resized_images(
+    course: Course, image_file: Callable[..., ContentFile[bytes]]
+) -> None:
+    profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+
+    course.image.save("photo.jpg", image_file((1600, 900), icc_profile=profile))
+
+    profiles = [variant.info.get("icc_profile") for variant in variant_images(course)]
+    assert profiles == [profile] * 3
 
 
 @pytest.mark.django_db

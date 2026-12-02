@@ -3,7 +3,7 @@
          src="{{ src }}"{% if srcset %} srcset="{{ srcset }}" sizes="{{ sizes }}"{% endif %}
          width="320"
          height="180"
-         alt="{{ alt|default:'' }}"{% if lazy %} loading="lazy"{% endif %}>
+         alt=""{% if lazy %} loading="lazy"{% endif %}>
 {% else %}
     <span class="thumbnail" aria-hidden="true"></span>
 {% endif %}
