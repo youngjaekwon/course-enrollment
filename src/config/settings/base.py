@@ -7,7 +7,7 @@ import structlog
 from redis.backoff import ExponentialBackoff
 from redis.retry import Retry
 
-from config.telemetry import add_trace_ids, redact_logged_urls
+from config.telemetry import add_trace_ids, hide_database_values_in_log, redact_logged_urls
 
 django_stubs_ext.monkeypatch()
 
@@ -177,7 +177,7 @@ LOGGING = {
             "foreign_pre_chain": shared_log_processors,
             "processors": [
                 structlog.stdlib.ProcessorFormatter.remove_processors_meta,
-                structlog.processors.format_exc_info,
+                hide_database_values_in_log,
                 structlog.processors.JSONRenderer(ensure_ascii=False),
             ],
         },

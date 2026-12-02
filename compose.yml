@@ -43,6 +43,7 @@ x-celery-dependencies: &celery-dependencies
 services:
   db:
     image: postgres:18-alpine
+    command: ["postgres", "-c", "log_error_verbosity=terse", "-c", "log_min_error_statement=panic"]
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?}
       POSTGRES_USER: ${POSTGRES_USER:?}
@@ -182,7 +183,12 @@ services:
 
   loki:
     image: grafana/loki:3.7.11
-    command: ["-config.file=/etc/loki/local-config.yaml", "-querier.max-query-series=100000"]
+    command:
+      - -config.file=/etc/loki/local-config.yaml
+      - -querier.max-query-series=100000
+      - -compactor.retention-enabled=true
+      - -compactor.delete-request-store=filesystem
+      - -store.retention=30d
 
   alloy:
     image: grafana/alloy:v1.22.0

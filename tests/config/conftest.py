@@ -8,7 +8,7 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-from config.telemetry import hide_search_and_unrouted_address
+from config.telemetry import SpanExporterWithoutExceptionMessages, hide_search_and_unrouted_address
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 def exported_spans() -> Iterator[InMemorySpanExporter]:
     exporter = InMemorySpanExporter()
     provider = TracerProvider()
-    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    provider.add_span_processor(SimpleSpanProcessor(SpanExporterWithoutExceptionMessages(exporter)))
     DjangoInstrumentor().instrument(
         tracer_provider=provider, request_hook=hide_search_and_unrouted_address
     )
