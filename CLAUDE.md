@@ -12,7 +12,7 @@
 | `uv run python src/manage.py <cmd>` | Django 관리 명령 |
 | `docker compose -f compose.yml up` | 운영 형태(Caddy → Nginx → Gunicorn, production 설정)로 실행. 주소는 `https://127.0.0.1:<HTTP_PORT>/`, 개발 스택으로 돌아가기 전에 `docker compose -f compose.yml down` |
 
-- `.env`는 사용자가 `.env.example`을 복사해 채운다. 없으면 compose가 실행되지 않는다.
+- `.env`는 사용자가 `scripts/create-env.sh`로 만든다. 없으면 compose가 실행되지 않는다.
 - 의존성은 `uv add <pkg>` / `uv add --dev <pkg>`로 추가한다. `pyproject.toml`을 직접 고치지 않는다.
 
 ## 구조
