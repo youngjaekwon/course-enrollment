@@ -156,6 +156,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 GOOGLE_SERVICE_ACCOUNT_KEY = env.str("GOOGLE_SERVICE_ACCOUNT_JSON", default="")
 GOOGLE_SHEETS_SPREADSHEET_ID = env.str("GOOGLE_SHEETS_SPREADSHEET_ID", default="")
 
+SENTRY_DSN = env.str("SENTRY_DSN", default="")
+
 
 shared_log_processors: list[structlog.typing.Processor] = [
     structlog.contextvars.merge_contextvars,

@@ -1,4 +1,5 @@
 from config.settings.base import *
+from config.telemetry import start_error_reporting
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
@@ -32,3 +33,5 @@ SPECTACULAR_SETTINGS = {
     **SPECTACULAR_SETTINGS,
     "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAdminUser"],
 }
+
+start_error_reporting(SENTRY_DSN, environment="production")
