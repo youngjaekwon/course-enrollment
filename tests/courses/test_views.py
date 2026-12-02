@@ -70,6 +70,34 @@ def test_detail_page_shows_course_information(
     assert '<span class="course-detail__lesson-number">02</span>변수와 자료형' in page
 
 
+def test_detail_page_shows_resized_image_and_shares_largest(
+    client: Client, course_with_image: Course
+) -> None:
+    page = detail_page(client, course_with_image)
+
+    assert re.search(
+        r'src="/media/courses/cover-1280w\.jpg"\s+'
+        r'srcset="/media/courses/cover-480w\.jpg 480w, [^"]+ 1280w"\s+'
+        r'sizes="\(min-width: 1024px\) 480px, \(min-width: 768px\) 340px, 100vw"',
+        page,
+    )
+    assertInHTML(
+        '<meta property="og:image" content="http://testserver/media/courses/cover-1280w.jpg">',
+        page,
+    )
+
+
+@pytest.mark.usefixtures("course_with_image")
+def test_list_row_shows_resized_image(client: Client) -> None:
+    page = list_page(client)
+
+    assert re.search(
+        r'srcset="/media/courses/cover-480w\.jpg 480w, [^"]+"\s+'
+        r'sizes="\(min-width: 1024px\) 200px, \(min-width: 768px\) 160px, 120px"',
+        page,
+    )
+
+
 def test_course_shorter_than_a_week_shows_duration_in_days(
     client: Client, make_course: Callable[..., Course]
 ) -> None:

@@ -1,4 +1,3 @@
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -9,6 +8,7 @@ from redis.exceptions import ConnectionError as RedisConnectionError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
     from django.test import Client
     from pytest_django import DjangoCaptureOnCommitCallbacks
@@ -178,27 +178,30 @@ def test_failed_cache_deletion_is_logged_without_failing_the_save(
 
 
 @pytest.mark.django_db
-def test_deleting_course_deletes_its_image(
+def test_deleting_course_deletes_its_image_and_variants(
     course_with_image: Course,
+    stored_image_paths: Callable[[Course], list[Path]],
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
-    image = Path(course_with_image.image.path)
+    images = stored_image_paths(course_with_image)
 
     with django_capture_on_commit_callbacks(execute=True):
         course_with_image.delete()
 
-    assert not image.exists()
+    assert len(images) == 4
+    assert not any(path.exists() for path in images)
 
 
 @pytest.mark.django_db
-def test_image_is_kept_when_course_deletion_is_rolled_back(
+def test_image_files_are_kept_when_course_deletion_is_rolled_back(
     course_with_image: Course,
+    stored_image_paths: Callable[[Course], list[Path]],
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
-    image = Path(course_with_image.image.path)
+    images = stored_image_paths(course_with_image)
 
     with django_capture_on_commit_callbacks(execute=True), transaction.atomic():
         course_with_image.delete()
         transaction.set_rollback(True)
 
-    assert image.is_file()
+    assert all(path.is_file() for path in images)

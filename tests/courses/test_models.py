@@ -1,15 +1,51 @@
-from pathlib import Path
+from io import BytesIO
 from typing import TYPE_CHECKING
 
 import pytest
+from django.core.files.base import ContentFile
 from django.db import transaction
+from PIL import ExifTags, Image
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
     from pytest_django import DjangoCaptureOnCommitCallbacks
+    from pytest_django.fixtures import Settings
 
     from courses.models import Course
+
+
+def variant_images(course: Course) -> list[Image.Image]:
+    images: list[Image.Image] = []
+    for _, name in course.image_variants:
+        with Image.open(course.image.storage.path(name)) as variant:
+            variant.load()
+            images.append(variant)
+    return images
+
+
+def photo_taken_sideways() -> ContentFile[bytes]:
+    photo = Image.new("RGB", (1000, 640), "white")
+    photo.paste("black", (500, 0, 1000, 640))
+    exif = Image.Exif()
+    exif[ExifTags.Base.Orientation] = 6
+    exif[ExifTags.Base.Make] = "Phone"
+    buffer = BytesIO()
+    photo.save(buffer, "JPEG", exif=exif)
+    return ContentFile(buffer.getvalue())
+
+
+def brightness(image: Image.Image, x: int, y: int) -> int:
+    value = image.convert("L").getpixel((x, y))
+    assert isinstance(value, int)
+    return value
+
+
+@pytest.fixture
+def course_in_media_root(course: Course, settings: Settings, tmp_path: Path) -> Course:
+    settings.MEDIA_ROOT = tmp_path
+    return course
 
 
 @pytest.mark.django_db
@@ -48,27 +84,88 @@ def test_editing_title_keeps_existing_slug(make_course: Callable[..., Course]) -
 
 
 @pytest.mark.django_db
-def test_editing_other_fields_keeps_image_file(
+def test_large_image_is_cropped_to_16_9_at_each_width(
+    course_in_media_root: Course, image_file: Callable[..., ContentFile[bytes]]
+) -> None:
+    course_in_media_root.image.save("photo.jpg", image_file((4000, 3000)))
+
+    sizes = [variant.size for variant in variant_images(course_in_media_root)]
+    assert sizes == [(480, 270), (960, 540), (1280, 720)]
+
+
+@pytest.mark.django_db
+def test_image_narrower_than_largest_width_is_not_enlarged(
+    course_in_media_root: Course, image_file: Callable[..., ContentFile[bytes]]
+) -> None:
+    course_in_media_root.image.save("photo.jpg", image_file((800, 600)))
+
+    sizes = [variant.size for variant in variant_images(course_in_media_root)]
+    assert sizes == [(480, 270), (800, 450)]
+
+
+@pytest.mark.django_db
+def test_rotated_photo_is_resized_upright_without_exif(course_in_media_root: Course) -> None:
+    course_in_media_root.image.save("photo.jpg", photo_taken_sideways())
+
+    variants = variant_images(course_in_media_root)
+    assert [variant.size for variant in variants] == [(480, 270), (640, 360)]
+    largest = variants[-1]
+    assert brightness(largest, 0, 0) > 200
+    assert brightness(largest, 0, largest.height - 1) < 50
+    assert not any(variant.getexif() for variant in variants)
+
+
+@pytest.mark.django_db
+def test_transparent_image_keeps_transparency(
+    course_in_media_root: Course, image_file: Callable[..., ContentFile[bytes]]
+) -> None:
+    course_in_media_root.image.save("logo.png", image_file((600, 300), "PNG", mode="RGBA"))
+
+    variants = variant_images(course_in_media_root)
+    assert [(variant.format, variant.mode) for variant in variants] == [("PNG", "RGBA")] * 2
+
+
+@pytest.mark.django_db
+def test_editing_other_fields_keeps_image_files(
     course_with_image: Course,
+    stored_image_paths: Callable[[Course], list[Path]],
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
     with django_capture_on_commit_callbacks(execute=True):
         course_with_image.title = "파이썬 중급"
         course_with_image.save()
 
-    assert Path(course_with_image.image.path).is_file()
+    assert all(path.is_file() for path in stored_image_paths(course_with_image))
 
 
 @pytest.mark.django_db
-def test_cleared_image_file_is_kept_when_save_is_rolled_back(
+def test_replacing_image_deletes_previous_original_and_variants(
     course_with_image: Course,
+    image_file: Callable[..., ContentFile[bytes]],
+    stored_image_paths: Callable[[Course], list[Path]],
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
-    previous_image = Path(course_with_image.image.path)
+    previous_images = stored_image_paths(course_with_image)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        course_with_image.image.save("new-cover.png", image_file((1600, 900), "PNG"))
+
+    assert len(previous_images) == 4
+    assert not any(path.exists() for path in previous_images)
+    assert all(path.is_file() for path in stored_image_paths(course_with_image))
+
+
+@pytest.mark.django_db
+def test_cleared_image_files_are_kept_when_save_is_rolled_back(
+    course_with_image: Course,
+    stored_image_paths: Callable[[Course], list[Path]],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    previous_images = stored_image_paths(course_with_image)
 
     with django_capture_on_commit_callbacks(execute=True), transaction.atomic():
         course_with_image.image = ""
         course_with_image.save()
         transaction.set_rollback(True)
 
-    assert previous_image.is_file()
+    assert all(path.is_file() for path in previous_images)

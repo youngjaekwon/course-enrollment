@@ -187,13 +187,14 @@ def test_uploaded_image_is_stored_under_media_root(
 
 
 @pytest.mark.django_db
-def test_replacing_image_in_admin_deletes_previous_file(
+def test_replacing_image_in_admin_deletes_previous_files(
     admin_client: Client,
     course_form: CourseForm,
     course_with_image: Course,
+    stored_image_paths: Callable[[Course], list[Path]],
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
-    previous_image = Path(course_with_image.image.path)
+    previous_images = stored_image_paths(course_with_image)
     form = course_form("파이썬 기초")
     form["image"] = png_upload()
 
@@ -201,18 +202,19 @@ def test_replacing_image_in_admin_deletes_previous_file(
         admin_client.post(change_url(course_with_image), form)
 
     course_with_image.refresh_from_db()
-    assert Path(course_with_image.image.path).is_file()
-    assert not previous_image.exists()
+    assert all(path.is_file() for path in stored_image_paths(course_with_image))
+    assert not any(path.exists() for path in previous_images)
 
 
 @pytest.mark.django_db
-def test_clearing_image_in_admin_deletes_file(
+def test_clearing_image_in_admin_deletes_files(
     admin_client: Client,
     course_form: CourseForm,
     course_with_image: Course,
+    stored_image_paths: Callable[[Course], list[Path]],
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
-    previous_image = Path(course_with_image.image.path)
+    previous_images = stored_image_paths(course_with_image)
 
     with django_capture_on_commit_callbacks(execute=True):
         admin_client.post(
@@ -221,7 +223,8 @@ def test_clearing_image_in_admin_deletes_file(
 
     course_with_image.refresh_from_db()
     assert not course_with_image.image
-    assert not previous_image.exists()
+    assert course_with_image.image_variants == []
+    assert not any(path.exists() for path in previous_images)
 
 
 @pytest.mark.django_db

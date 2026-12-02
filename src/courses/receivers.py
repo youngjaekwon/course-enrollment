@@ -26,5 +26,4 @@ def forget_courses_of_changed_category(instance: Category, **_: object) -> None:
 
 @receiver(post_delete, sender=Course)
 def delete_image_of_deleted_course(instance: Course, **_: object) -> None:
-    image = instance.image
-    transaction.on_commit(lambda: image.delete(save=False), robust=True)
+    instance.delete_image_files_on_commit()
