@@ -18,10 +18,19 @@ if TYPE_CHECKING:
 pytestmark = pytest.mark.django_db
 
 LIST_PAGE_URL = reverse("applications:manage-list")
+LIST_URL = reverse("courses:list")
 
 
 def apply_url(course: Course) -> str:
     return reverse("applications:apply", kwargs={"slug": course.slug})
+
+
+def done_url(course: Course) -> str:
+    return reverse("applications:apply-done", kwargs={"slug": course.slug})
+
+
+def detail_url(course: Course) -> str:
+    return reverse("courses:detail", kwargs={"slug": course.slug})
 
 
 def test_apply_page_shows_course_summary_and_form_fields_named_like_api(
@@ -35,7 +44,7 @@ def test_apply_page_shows_course_summary_and_form_fields_named_like_api(
         assert f'name="{name}"' in page
     today = timezone.localdate().isoformat()
     assert 'name="contact_date" aria-describedby="contact_date-help contact_date-error"' in page
-    assert f'required min="{today}"' in page
+    assert f'required min="{today}" max="{course.start_date.isoformat()}"' in page
     assert re.search(
         r'id="privacy_agreed"\s+name="privacy_agreed"\s+type="checkbox"\s+required', page
     )
@@ -80,6 +89,28 @@ def test_closed_course_apply_page_shows_notice_instead_of_form(
 
     assert "data-apply-form" not in page
     assert "모집이 마감된 교육입니다." in page
+
+
+@pytest.mark.parametrize("days_until_deadline", [30, -1], ids=["recruiting", "closed"])
+def test_done_page_shows_receipt_notice_without_form(
+    client: Client, make_course: Callable[..., Course], days_until_deadline: int
+) -> None:
+    deadline = timezone.localdate() + dt.timedelta(days=days_until_deadline)
+    course = make_course("파이썬 입문", recruitment_deadline=deadline)
+
+    page = client.get(done_url(course)).content.decode()
+
+    assertInHTML('<p class="apply-done__lead">확인 메일을 확인해 주세요.</p>', page)
+    assertInHTML(f'<a class="button" href="{detail_url(course)}">교육 소개로</a>', page)
+    assertInHTML(f'<a class="button button--primary" href="{LIST_URL}">다른 교육 보기</a>', page)
+    assert "data-apply-form" not in page
+    assert "모집이 마감된 교육입니다." not in page
+
+
+def test_apply_form_names_done_page_address(client: Client, course: Course) -> None:
+    page = client.get(apply_url(course)).content.decode()
+
+    assert f'data-done-url="{done_url(course)}"' in page
 
 
 def test_apply_page_of_inactive_course_is_not_found(

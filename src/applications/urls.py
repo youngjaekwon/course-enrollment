@@ -14,6 +14,12 @@ app_name = "applications"
 
 urlpatterns = [
     path("courses/<str:slug>/apply/", apply_page, name="apply"),
+    path(
+        "courses/<str:slug>/apply/done/",
+        apply_page,
+        {"submitted": True},
+        name="apply-done",
+    ),
     path("manage/applications/", ApplicationListPageView.as_view(), name="manage-list"),
     path("api/applications/", ApplicationCreateView.as_view(), name="api-create"),
     path("api/admin/applications/", AdminApplicationListView.as_view(), name="api-admin-list"),

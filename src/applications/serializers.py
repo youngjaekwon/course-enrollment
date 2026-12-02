@@ -14,6 +14,7 @@ from applications.models import (
     save_edits,
     search_condition,
 )
+from common.frontend import korean_short_date
 from common.serializers import QueryFilterSerializer
 from courses.models import Course
 
@@ -96,6 +97,14 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
             message = "지난 날짜는 선택할 수 없습니다."
             raise serializers.ValidationError(message)
         return contact_date
+
+    @override
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        start_date = attrs["course"].start_date
+        if attrs["contact_date"] > start_date:
+            message = f"교육 시작일인 {korean_short_date(start_date)}까지 선택할 수 있습니다."
+            raise serializers.ValidationError({"contact_date": [message]})
+        return attrs
 
     @override
     def create(self, validated_data: dict[str, object]) -> Application:
