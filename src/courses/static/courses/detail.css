@@ -52,6 +52,7 @@
 
 .course-detail__info {
   margin-top: var(--space-4);
+  padding: var(--space-3-5) var(--space-4);
   display: grid;
   gap: var(--space-2);
 }
@@ -159,8 +160,8 @@
 
 .course-detail__step-number {
   grid-row: span 2;
-  width: 28px;
-  height: 28px;
+  width: var(--space-7);
+  height: var(--space-7);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -177,13 +178,7 @@
 }
 
 .course-detail__rules {
-  margin: var(--space-3) 0 0;
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-7);
-  display: grid;
-  gap: var(--space-1);
-  background: var(--color-surface-muted);
-  color: var(--color-muted);
-  font: var(--text-body-sm);
+  margin-top: var(--space-3);
 }
 
 .course-detail__related {
@@ -435,8 +430,6 @@
 
   .course-detail__rules {
     margin-top: var(--space-5);
-    padding: 0 0 0 var(--space-4);
-    background: none;
   }
 
   .course-detail__related {

@@ -18,3 +18,7 @@ export function koreanDate(isoDate, { omitCurrentYear = false } = {}) {
 export function koreanDateTime(seoulIsoDateTime) {
   return `${koreanDate(seoulIsoDateTime)} ${seoulIsoDateTime.slice(11, 16)}`;
 }
+
+export function numericDateTime(seoulIsoDateTime) {
+  return seoulIsoDateTime ? `${seoulIsoDateTime.slice(0, 10)} ${seoulIsoDateTime.slice(11, 16)}` : "";
+}

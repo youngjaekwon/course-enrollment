@@ -11,7 +11,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from django.test import Client
-    from pytest_django.fixtures import Settings
 
     from courses.models import Course
 
@@ -52,7 +51,7 @@ def image_file() -> Callable[..., ContentFile[bytes]]:
     ) -> ContentFile[bytes]:
         buffer = BytesIO()
         Image.new(mode, size).save(buffer, image_format, **options)
-        return ContentFile(buffer.getvalue())
+        return ContentFile(buffer.getvalue(), name=f"cover.{image_format.lower()}")
 
     return make
 
@@ -68,12 +67,11 @@ def stored_image_paths() -> Callable[[Course], list[Path]]:
 
 @pytest.fixture
 def course_with_image(
+    request: pytest.FixtureRequest,
     make_course: Callable[..., Course],
     image_file: Callable[..., ContentFile[bytes]],
-    settings: Settings,
-    tmp_path: Path,
 ) -> Course:
-    settings.MEDIA_ROOT = tmp_path
+    request.getfixturevalue("media_root")
     course = make_course("파이썬 기초")
     course.image.save("cover.png", image_file((1600, 900), "PNG"))
     return course

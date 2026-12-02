@@ -20,7 +20,8 @@
 - `src/`: Django 코드. `config/`, 앱들, 앱이 함께 쓰는 `common/`, 공용 `templates/`·`static/`
 - 화면(템플릿, CSS, JS)은 [docs/frontend.md](docs/frontend.md)와 DEBUG에서 열리는 컴포넌트 목록 페이지(`/_components/`)를 따른다
 - `tests/`: pytest
-- `nginx/`, compose 파일, `Dockerfile`: 실행 환경
+- `nginx/`, `caddy/`, `observability/`, compose 파일, `Dockerfile`: 실행 환경
+- `loadtest/`: k6 부하 테스트
 - `docs/adr/`: 결정 기록
 
 의존 방향과 앱 내부 레이어는 [ADR 0003](docs/adr/0003-app-structure-and-data-model.md), [ADR 0013](docs/adr/0013-model-queries-and-serializers.md), [ADR 0027](docs/adr/0027-shared-common-package.md)을 따르고 import-linter가 강제한다.
@@ -50,10 +51,10 @@
 
 ## 작업 흐름
 
-1. GitHub 이슈 하나를 맡는다. 이슈에 없는 기능은 만들지 않는다.
+1. GitHub 이슈 하나(이어진 이슈 묶음이면 묶음 전체)를 맡는다. 이슈에 없는 기능은 만들지 않는다.
 2. 브랜치: `<type>/<이슈번호>-<짧은-설명>` (예: `feat/12-course-api`)
 3. 커밋: Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`)
-4. PR 본문에 `Closes #N`, 실제로 동작을 확인한 증거를 남긴다.
+4. PR 본문에 `Closes #N`(묶음이면 모두), 실제로 동작을 확인한 증거를 남긴다.
 5. CI가 통과하면 squash merge한다.
 
 - git 훅을 우회하지 않는다(`--no-verify`, `-n`, `SKIP=`). 훅으로 막혀 있다.

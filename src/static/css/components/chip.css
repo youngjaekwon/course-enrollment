@@ -22,11 +22,16 @@
     border-color var(--motion-state-change);
 }
 
-.chip:is([aria-pressed="true"], [aria-checked="true"], [aria-current="page"], [aria-current="true"]) {
+.chip:is([aria-pressed="true"], [aria-checked="true"], [aria-current="page"], [aria-current="true"], :has(:checked)) {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 700;
+}
+
+.chip:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .chip--strong:is([aria-pressed="true"], [aria-checked="true"], [aria-current="page"], [aria-current="true"]) {

@@ -5,7 +5,6 @@
 }
 
 .apply-course {
-  padding: var(--space-3);
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr);
   grid-template-areas:
@@ -15,8 +14,6 @@
   align-content: start;
   column-gap: var(--space-3);
   row-gap: var(--space-0-5);
-  border: 1px solid var(--color-border-box);
-  border-radius: var(--radius-box);
 }
 
 .apply-course__label {
@@ -124,11 +121,6 @@
   font: var(--text-body-md);
 }
 
-.apply-form__agree input {
-  width: var(--checkbox-size-emphasis);
-  height: var(--checkbox-size-emphasis);
-}
-
 .apply-form__agree-mark {
   color: var(--color-primary);
 }
@@ -193,13 +185,7 @@
 
 .apply-done__notes {
   width: 100%;
-  margin: var(--space-1) 0 0;
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-7);
-  display: grid;
-  gap: var(--space-1);
-  background: var(--color-surface-muted);
-  color: var(--color-muted);
-  font: var(--text-body-sm);
+  margin-top: var(--space-1);
   text-align: left;
 }
 
@@ -380,11 +366,6 @@
 
   .apply-done__summary {
     margin-top: var(--space-5);
-  }
-
-  .apply-done__notes {
-    padding: 0 0 0 var(--space-4);
-    background: none;
   }
 
   .apply-done__actions,

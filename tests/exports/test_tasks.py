@@ -15,12 +15,13 @@ from exports.models import SheetsExport, SheetsExportStatus
 from exports.tasks import fail_unfinished_sheets_exports, write_sheets_export
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
     from django.test import Client
     from pytest_django.fixtures import Settings
 
     from applications.models import Application
+    from courses.models import Course
     from tests.exports.fakes import FakeSpreadsheet
 
 EXPORT_URL = reverse("exports:api-sheets")
@@ -102,6 +103,26 @@ def test_exports_in_same_second_are_written_to_separate_tabs(
         "신청 2026-12-01 10:00:00",
         "신청 2026-12-01 10:00:01",
     ]
+
+
+@pytest.mark.django_db
+def test_application_deleted_while_export_was_queued_is_skipped(
+    course: Course,
+    application: Application,
+    make_application: Callable[..., Application],
+    google_sheet: FakeSpreadsheet,
+) -> None:
+    deleted = make_application(course, "kim@example.com")
+    export = SheetsExport.objects.create(application_count=2)
+    application_ids = [application.pk, deleted.pk]
+    deleted.delete()
+
+    write_sheets_export.delay(export.pk, application_ids)
+
+    export.refresh_from_db()
+    [worksheet] = google_sheet.worksheets
+    assert [row[4] for row in worksheet.rows[1:]] == [application.email]
+    assert (export.status, export.application_count) == (SheetsExportStatus.SUCCEEDED, 1)
 
 
 @pytest.mark.django_db

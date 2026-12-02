@@ -26,36 +26,36 @@
                                                       data-status="{{ value }}"><span>{{ label }}</span><strong data-count="{{ value }}"></strong></button>{% endfor %}
         </div>
         <div class="application-list__filter-home" data-filter-home>
-            <form class="application-filter"
+            <form class="application-list-filter"
                   id="application-filter"
                   role="search"
                   aria-label="신청 검색 조건">
-                <div class="application-filter__fields">
-                    <div class="application-filter__row"
+                <div class="application-list-filter__fields">
+                    <div class="application-list-filter__row"
                          role="group"
                          aria-labelledby="filter-created-label">
-                        <span class="application-filter__label" id="filter-created-label">접수일</span>
-                        <div class="application-filter__controls">
-                            <div class="application-filter__presets"
+                        <span class="application-list-filter__label" id="filter-created-label">접수일</span>
+                        <div class="application-list-filter__controls">
+                            <div class="application-list-filter__presets"
                                  role="group"
                                  aria-label="접수일 빠른 선택">
-                                <button class="application-filter__preset"
+                                <button class="application-list-filter__preset"
                                         type="button"
                                         data-created-preset="">전체</button>
-                                <button class="application-filter__preset"
+                                <button class="application-list-filter__preset"
                                         type="button"
                                         data-created-preset="today">오늘</button>
-                                <button class="application-filter__preset"
+                                <button class="application-list-filter__preset"
                                         type="button"
                                         data-created-preset="week">1주일</button>
-                                <button class="application-filter__preset"
+                                <button class="application-list-filter__preset"
                                         type="button"
                                         data-created-preset="month">1개월</button>
-                                <button class="application-filter__preset"
+                                <button class="application-list-filter__preset"
                                         type="button"
                                         data-created-preset="quarter">3개월</button>
                             </div>
-                            <span class="application-filter__range">
+                            <span class="application-list-filter__range">
                                 <input class="input input--compact"
                                        type="date"
                                        name="created_from"
@@ -70,11 +70,11 @@
                             </span>
                         </div>
                     </div>
-                    <div class="application-filter__row"
+                    <div class="application-list-filter__row"
                          role="group"
                          aria-labelledby="filter-contact-label">
-                        <span class="application-filter__label" id="filter-contact-label">연락 가능 날짜</span>
-                        <span class="application-filter__range">
+                        <span class="application-list-filter__label" id="filter-contact-label">연락 가능 날짜</span>
+                        <span class="application-list-filter__range">
                             <input class="input input--compact"
                                    type="date"
                                    name="contact_date_from"
@@ -88,19 +88,19 @@
                                    aria-label="연락 가능 날짜 끝">
                         </span>
                     </div>
-                    <div class="application-filter__row application-filter__row--choices"
+                    <div class="application-list-filter__row application-list-filter__row--choices"
                          role="group"
                          aria-labelledby="filter-choices-label">
-                        <span class="application-filter__label"
-                              id="filter-choices-label"><span class="application-filter__status-part">상태와 </span>교육</span>
-                        <div class="application-filter__controls">
-                            <select class="input input--compact application-filter__status"
+                        <span class="application-list-filter__label"
+                              id="filter-choices-label"><span class="application-list-filter__status-part">상태와 </span>교육</span>
+                        <div class="application-list-filter__controls">
+                            <select class="input input--compact application-list-filter__status"
                                     name="status"
                                     aria-label="상태">
                                 <option value="">전체 상태</option>
                                 {% for value, label in statuses %}<option value="{{ value }}"{% if request.GET.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
                             </select>
-                            <select class="input input--compact application-filter__course"
+                            <select class="input input--compact application-list-filter__course"
                                     name="course"
                                     aria-label="교육">
                                 <option value="">전체 교육</option>
@@ -108,11 +108,11 @@
                             </select>
                         </div>
                     </div>
-                    <div class="application-filter__row"
+                    <div class="application-list-filter__row"
                          role="group"
                          aria-labelledby="filter-search-label">
-                        <span class="application-filter__label" id="filter-search-label">검색어</span>
-                        <input class="input input--compact application-filter__search"
+                        <span class="application-list-filter__label" id="filter-search-label">검색어</span>
+                        <input class="input input--compact application-list-filter__search"
                                type="search"
                                name="search"
                                value="{{ request.GET.search }}"
@@ -120,11 +120,11 @@
                                aria-label="검색어">
                     </div>
                 </div>
-                <div class="application-filter__aside">
-                    <button class="link-button application-filter__reset"
+                <div class="application-list-filter__aside">
+                    <button class="link-button application-list-filter__reset"
                             type="button"
                             data-filter-reset>조건 초기화</button>
-                    <p class="application-filter__note">조건을 바꾸면 바로 반영됩니다</p>
+                    <p class="application-list-filter__note">조건을 바꾸면 바로 반영됩니다</p>
                 </div>
             </form>
         </div>
@@ -136,16 +136,17 @@
                                                                                       data-slot="range"></span></span>
             </p>
             <div class="application-list__tools">
-                <select class="application-list__tool"
+                <select class="toolbar-select application-list__tool"
                         name="ordering"
                         form="application-filter"
                         aria-label="정렬">
                     {% for value, label in orderings %}<option value="{{ value }}"{% if request.GET.ordering == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
                 </select>
-                <select class="application-list__tool application-list__page-size"
+                <select class="toolbar-select application-list__tool application-list__page-size"
                         name="page_size"
                         form="application-filter"
-                        aria-label="페이지당 개수">
+                        aria-label="페이지당 개수"
+                        data-default-page-size="{{ page_sizes.0.1 }}">
                     {% for value, size in page_sizes %}<option value="{{ value }}"{% if request.GET.page_size == value|stringformat:"s" %} selected{% endif %}>{{ size }}개씩</option>{% endfor %}
                 </select>
                 <span class="application-list__divider" aria-hidden="true"></span>
@@ -156,7 +157,7 @@
                    href="{% url 'exports:api-csv' %}"
                    download
                    data-export="csv">{% include "components/icon.html" with name="download" size=14 only %}CSV 다운로드</a>
-                <button class="application-list__filter-open"
+                <button class="filter-button application-list__filter-open"
                         type="button"
                         aria-haspopup="dialog"
                         data-dialog-open="application-filter-sheet">{% include "components/icon.html" with name="filter" only %}필터<span class="application-list__filter-count" data-filter-count hidden></span></button>
@@ -171,7 +172,9 @@
                  hidden>
                 <strong class="application-list__selection-count"><span data-slot="selected"></span>건 선택됨</strong>
                 <span class="application-list__divider" aria-hidden="true"></span>
-                <select class="application-list__tool" aria-label="바꿀 상태" data-bulk-status>
+                <select class="toolbar-select application-list__tool"
+                        aria-label="바꿀 상태"
+                        data-bulk-status>
                     {% for value, label in status_targets %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
                 </select>
                 <button class="button button--accent button--compact"
@@ -196,7 +199,7 @@
                         data-bulk="cancel-delete">취소</button>
             </div>
         </div>
-        <div class="table-scroll application-list__table-scroll">
+        <div class="table-scroll table-scroll--stacked application-list__table-scroll">
             <table class="table application-list__table"
                    aria-label="신청 목록"
                    aria-busy="true"
@@ -225,7 +228,7 @@
                 {% endfor %}
             </table>
         </div>
-        <div class="application-list__empty" data-empty hidden>
+        <div class="table-empty" data-empty hidden>
             <p data-slot="empty">조건에 맞는 신청이 없습니다.</p>
             <button class="button button--compact" type="button" data-filter-reset>조건 초기화</button>
             <button class="button button--compact" type="button" data-retry hidden>다시 불러오기</button>

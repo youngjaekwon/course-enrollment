@@ -2,21 +2,11 @@
     <label class="field__label"
            for="{{ id }}">{{ label }}{% if required %}<span class="field__required"
                                                             aria-hidden="true">*</span>{% endif %}</label>
-    {% if type == "select" %}
-        <select class="input{% if compact %} input--compact{% endif %}"
-                {% include "components/field_attributes.html" %}>
-            {% for option_value, option_label in options %}<option value="{{ option_value }}"{% if option_value == value %} selected{% endif %}>{{ option_label }}</option>{% endfor %}
-        </select>
-    {% elif type == "textarea" %}
-        <textarea class="input{% if compact %} input--compact{% endif %}"
-                  rows="{{ rows|default:4 }}"
-                  {% include "components/field_attributes.html" %}>{{ value|default:"" }}</textarea>
-    {% else %}
-        <input class="input{% if compact %} input--compact{% endif %}"
-               type="{{ type|default:'text' }}"{% if value %} value="{{ value }}"{% endif %}
-               {% include "components/field_attributes.html" %}>
-    {% endif %}
+    <input class="input"
+           type="{{ type|default:'text' }}"{% if value %} value="{{ value }}"{% endif %}
+           id="{{ id }}"
+           name="{{ id }}"
+           aria-describedby="{% if help %}{{ id }}-help {% endif %}{{ id }}-error"{% if error %} aria-invalid="true"{% endif %}{% if required %} required{% endif %}{% if readonly %} readonly{% endif %}{% if disabled %} disabled{% endif %}{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if inputmode %} inputmode="{{ inputmode }}"{% endif %}{% if min %} min="{{ min }}"{% endif %}{% if max %} max="{{ max }}"{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}>
     {% if help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
-    <p class="field__error"
-       id="{{ id }}-error"{% if not error %} hidden{% endif %}>{% include "components/icon.html" with name="alert" size=14 only %}<span data-slot="error">{{ error|default:"" }}</span></p>
+    {% include "components/field_error.html" with id=id error=error only %}
 </div>

@@ -215,7 +215,8 @@ def build_application(
     index: int, course: Course, now: dt.datetime, rng: random.Random, fake: Faker
 ) -> Application:
     agreed_at = submitted_at(course, now, rng)
-    contact_date = agreed_at.date() + dt.timedelta(days=rng.randint(0, CONTACT_WITHIN_DAYS))
+    wished_contact_date = agreed_at.date() + dt.timedelta(days=rng.randint(0, CONTACT_WITHIN_DAYS))
+    contact_date = min(wished_contact_date, course.start_date)
     memo_lines = rng.choices(MEMO_LINE_COUNTS, weights=MEMO_LINE_WEIGHTS)[0]
     memo = "\n".join(rng.sample(MEMO_LINES, k=memo_lines))
     return Application(

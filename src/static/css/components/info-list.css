@@ -13,7 +13,7 @@
   color: var(--color-body);
 }
 
-.info-list:is(.info-list--card, .info-list--table) {
+.info-list--table {
   padding: var(--space-3-5) var(--space-4);
   border: 1px solid var(--color-border-box);
   border-radius: var(--radius-md);
@@ -23,11 +23,6 @@
   .info-list {
     gap: var(--space-2-5) var(--space-4);
     font: var(--text-body-sm);
-  }
-
-  .info-list.info-list--card {
-    padding: 0;
-    border: 0;
   }
 
   .info-list.info-list--table {

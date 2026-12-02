@@ -71,7 +71,7 @@ def test_menu_shows_only_pages_the_staff_can_open(
 
     page = client.get(reverse("applications:manage-list")).content.decode()
 
-    assert 'href="/manage/applications/" aria-current="page">신청 목록</a>' in page
+    assert re.search(r'href="/manage/applications/"\s+aria-current="page">신청 목록</a>', page)
     assert "내보내기 기록" not in page
     assert "교육 관리" not in page
     assert "API 문서" in page
@@ -86,7 +86,7 @@ def test_menu_links_course_admin_to_staff_who_manage_courses(
     page = client.get(reverse("exports:manage-list")).content.decode()
 
     assert not re.search(r'class="manage-nav__link"\s+href="/manage/applications/"', page)
-    assert 'href="/manage/exports/" aria-current="page">내보내기 기록</a>' in page
+    assert re.search(r'href="/manage/exports/"\s+aria-current="page">내보내기 기록</a>', page)
     assert re.search(r'href="/admin/courses/course/"\s+target="_blank"', page)
 
 
@@ -96,7 +96,7 @@ def test_logging_out_from_manage_page_returns_to_course_list(
 ) -> None:
     client.force_login(make_manager("view_application"))
     page = client.get(reverse("applications:manage-list")).content.decode()
-    logout_next = re.findall(r'<input type="hidden" name="next" value="([^"]+)">', page)
+    logout_next = re.findall(r'<input type="hidden"\s+name="next"\s+value="([^"]+)">', page)
 
     response = client.post(reverse("admin:logout"), {"next": logout_next[0]})
 

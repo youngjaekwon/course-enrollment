@@ -1,6 +1,6 @@
 # 0011. 외부 식별자: 내부 pk는 순차 정수, 교육은 한글 slug
 
-- 상태: 승인, 교육 slug를 제목으로만 만드는 방식은 대체됨 ([0051](0051-course-slug-entered-by-operator.md))
+- 상태: 승인, 교육 slug를 제목으로만 만드는 방식은 대체됨 ([0051](0051-course-slug-entered-by-operator.md)), fixture에 slug를 직접 적는 방식은 대체됨 ([0052](0052-dummy-data-command.md))
 - 날짜: 2026-11-30
 
 ## 맥락

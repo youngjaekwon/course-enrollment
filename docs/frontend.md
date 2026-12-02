@@ -57,6 +57,8 @@
 | 교육 목록 | `/` |
 | 교육 소개 | `/courses/<slug>/` |
 | 신청 | `/courses/<slug>/apply/` |
+| 신청 완료 | `/courses/<slug>/apply/done/` |
+| 관리 첫 화면 | `/manage/`. 권한이 있는 첫 관리 화면으로 보냅니다 |
 | 신청 관리 | `/manage/applications/` |
 | 내보내기 기록 | `/manage/exports/` |
 
@@ -101,7 +103,8 @@
 - 색, 글자, 간격, 반경은 `tokens.css`의 변수(`var(--color-primary)`, `font: var(--text-label)`, `var(--space-4)`)로만 씁니다. hex 값, 임의의 px 값, 인라인 `style`을 쓰지 않습니다.
   - 예외: `500.html`은 다른 템플릿과 정적 파일 없이 떠야 하므로 `<style>`과 SVG에 값을 직접 씁니다. 색은 `tokens.css`의 같은 값으로 맞추고, 토큰 값을 바꾸면 이 파일도 함께 고칩니다.
 - 모바일 스타일을 기본으로 쓰고, `@media (min-width: 768px)`와 `@media (min-width: 1024px)`에서 넓힙니다. 폭마다 달라지는 값은 대부분 변수가 이미 바꿔 줍니다.
-- 클래스 이름은 BEM입니다. 페이지 CSS의 블록 이름은 페이지 이름으로 시작합니다(`.course-list__row`).
+  - 예외: 표를 모바일에서 줄로 쌓는 규칙(`.table-scroll--stacked`)과 그 행의 칸 배치는 `@media (max-width: 767px)`에 둡니다. 모바일을 기본으로 쓰면 태블릿에서 표 모양으로 되돌릴 값이 칸마다 생기기 때문입니다.
+- 클래스 이름은 BEM입니다. 페이지 CSS의 블록 이름은 페이지 이름으로 시작합니다(`.course-list`, `.course-list-row`).
 - 공용 컴포넌트 CSS를 새로 만들면 `base.html`에 `<link>`를 한 줄 추가합니다. 페이지 CSS는 `styles` 블록에서 불러옵니다.
 
 ## JS
@@ -124,8 +127,9 @@
 | `form.js` | `showFieldErrors(form, fields)`, `setFieldError(control, message)`, `clearFieldErrors(form)` |
 | `query.js` | `readQuery()`, `formToQuery(form)`, `fillForm(form, query)`, `writeQuery(query, {replace})`, `onQueryChange(callback)` |
 | `template.js` | `cloneTemplate(id, slots)` |
-| `pagination.js` | `renderPagination(nav, {page, pageCount, hrefFor})` |
-| `date.js` | `koreanDate(isoDate, {omitCurrentYear})`, `koreanDateTime(seoulIsoDateTime)`. 템플릿의 `korean_date`(`omitCurrentYear`이면 `korean_short_date`), `korean_datetime`과 같은 모양입니다 |
+| `pagination.js` | `renderPagination(nav, {page, pageCount, hrefFor})`, `withPage(query, number)`, `onPageLinkClick(nav, go)` |
+| `table.js` | `showEmpty(emptyState, message, retry)`. 표의 빈 화면(`.table-empty`)에 문구를 쓰고, `retry`가 있으면 다시 불러오기 버튼을 보여 줍니다 |
+| `date.js` | `seoulToday()`, `numericDateTime(seoulIsoDateTime)`, `koreanDate(isoDate, {omitCurrentYear})`, `koreanDateTime(seoulIsoDateTime)`. 템플릿의 `korean_date`(`omitCurrentYear`이면 `korean_short_date`), `korean_datetime`과 같은 모양입니다 |
 | `dialog.js` | 모든 페이지에서 자동으로 불러옵니다. `data-dialog-open`을 처리합니다 |
 
 **토스트**
@@ -149,7 +153,7 @@
 | `unauthenticated` | 401 | 오류 토스트. 관리 화면은 로그인이 만료됐다고 알리고 다시 로그인 링크를 붙입니다 | 바꿔 둔 화면을 되돌립니다 |
 | `forbidden` | 403 | 오류 토스트. 관리 화면은 그 작업을 할 권한이 없다고 알립니다 | 바꿔 둔 화면을 되돌립니다 |
 | `network` | 연결 실패 | 오류 토스트 | 바꿔 둔 화면을 되돌립니다 |
-| `failed` | 그 밖의 응답 | 오류 토스트. `handlesNotFound: true`면 404에는 띄우지 않습니다 | 바꿔 둔 화면을 되돌립니다. 범위를 넘은 페이지처럼 404를 화면이 처리하면 `handlesNotFound: true`로 부르고 토스트 없이 다른 페이지로 보냅니다 |
+| `failed` | 그 밖의 응답 | 오류 토스트. `handlesNotFound: true`면 404에는 띄우지 않습니다 | 바꿔 둔 화면을 되돌립니다. 범위를 넘은 페이지처럼 404를 화면이 처리하면 `handlesNotFound: true`로 부르고 토스트 없이 다른 페이지로 보냅니다. 범위를 넘은 페이지는 마지막 페이지로 보냅니다 |
 
 같은 `key`로 새 요청을 보내면 이전 요청은 취소되고 `AbortError`로 끝납니다. 취소된 요청은 무시합니다.
 
@@ -176,7 +180,7 @@ try {
 
 ```js
 const row = cloneTemplate("course-row", { title: course.title, summary: course.summary });
-row.querySelector("a").href = course.url;
+row.querySelector("[data-detail-link]").href = `/courses/${encodeURIComponent(course.slug)}/`;
 ```
 
 `cloneTemplate`은 `textContent`만 채웁니다. 링크, 이미지 주소, 속성은 복제한 뒤 직접 바꿉니다. `innerHTML`은 쓰지 않습니다.

@@ -19,11 +19,12 @@ from notifications.tasks import resend_unsent_confirmation_mails, send_due_remin
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from pathlib import Path
 
     from celery import Task
     from django.test import Client
-    from pytest_django.fixtures import DjangoCaptureOnCommitCallbacks, Settings
+    from pytest_django.fixtures import DjangoCaptureOnCommitCallbacks
+
+pytestmark = pytest.mark.usefixtures("media_root")
 
 SMALL = {"courses": 12, "applications": 1000}
 COURSE_PAGE_SIZE = 40
@@ -37,11 +38,6 @@ def create_dummy_data(**options: int) -> str:
 
 def days_from_today(days: int) -> dt.date:
     return timezone.localdate() + dt.timedelta(days=days)
-
-
-@pytest.fixture(autouse=True)
-def media_root(settings: Settings, tmp_path: Path) -> None:
-    settings.MEDIA_ROOT = tmp_path
 
 
 @pytest.fixture
@@ -95,6 +91,7 @@ def test_creates_applications_for_every_case() -> None:
     assert {days_from_today(-days) for days in range(8)} <= submitted_dates
     assert min(submitted_dates) <= today - dt.timedelta(days=60)
     assert not applications.filter(created_at__date__gt=F("course__recruitment_deadline"))
+    assert not applications.filter(contact_date__gt=F("course__start_date"))
     assert applications.filter(admin_memo="").exists()
     assert applications.filter(admin_memo__contains="\n").exists()
     assert any(len(each.name) == 50 and " " not in each.name for each in applications)

@@ -63,6 +63,15 @@
     width: 36px;
     height: 36px;
   }
+
+  .search-field--muted {
+    border-color: var(--color-primary);
+    background: var(--color-surface);
+  }
+
+  .search-field--muted .search-field__submit {
+    color: var(--color-primary);
+  }
 }
 
 @media (min-width: 1024px) {

@@ -7,21 +7,30 @@ from django.core.cache import cache
 from django.utils import timezone
 from opentelemetry import metrics
 from opentelemetry.sdk.metrics import MeterProvider
-from opentelemetry.sdk.metrics.export import InMemoryMetricReader, Sum
+from opentelemetry.sdk.metrics.export import InMemoryMetricReader, NumberDataPoint
 
 from applications.models import Application
 from courses.models import Category, Course, CourseLevel, DeliveryMode, slugify_title
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
     from django.contrib.auth.models import User
     from django.test import Client
+    from opentelemetry.sdk.metrics.export import DataPointT
+    from pytest_django.fixtures import Settings
 
 
 @pytest.fixture(autouse=True)
 def empty_cache() -> None:
     cache.clear()
+
+
+@pytest.fixture
+def media_root(settings: Settings, tmp_path: Path) -> Path:
+    settings.MEDIA_ROOT = tmp_path
+    return tmp_path
 
 
 @pytest.fixture(scope="session")
@@ -32,19 +41,30 @@ def metric_reader() -> InMemoryMetricReader:
 
 
 @pytest.fixture
-def counter_total(metric_reader: InMemoryMetricReader) -> Callable[..., int]:
-    def total(name: str, **attributes: str) -> int:
-        data = metric_reader.get_metrics_data()
-        if data is None:
-            return 0
-        return sum(
-            int(point.value)
-            for resource_metrics in data.resource_metrics
+def metric_points() -> Callable[[InMemoryMetricReader, str], list[DataPointT]]:
+    def points(reader: InMemoryMetricReader, name: str) -> list[DataPointT]:
+        data = reader.get_metrics_data()
+        return [
+            point
+            for resource_metrics in (data.resource_metrics if data else [])
             for scope_metrics in resource_metrics.scope_metrics
             for metric in scope_metrics.metrics
-            if metric.name == name and isinstance(metric.data, Sum)
+            if metric.name == name
             for point in metric.data.data_points
-            if point.attributes == attributes
+        ]
+
+    return points
+
+
+@pytest.fixture
+def counter_total(
+    metric_reader: InMemoryMetricReader, metric_points: Callable[..., list[DataPointT]]
+) -> Callable[..., int]:
+    def total(name: str, **attributes: str) -> int:
+        return sum(
+            int(point.value)
+            for point in metric_points(metric_reader, name)
+            if isinstance(point, NumberDataPoint) and point.attributes == attributes
         )
 
     return total

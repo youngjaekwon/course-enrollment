@@ -1,0 +1,2 @@
+<p class="field__error"
+   id="{{ id }}-error"{% if not error %} hidden{% endif %}>{% include "components/icon.html" with name="alert" size=14 only %}<span data-slot="error">{{ error|default:"" }}</span></p>

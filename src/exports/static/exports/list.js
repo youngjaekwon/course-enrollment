@@ -1,11 +1,11 @@
 import { isAborted, request } from "../js/api.js";
-import { renderPagination } from "../js/pagination.js";
+import { numericDateTime } from "../js/date.js";
+import { onPageLinkClick, renderPagination, withPage } from "../js/pagination.js";
 import { onQueryChange, readQuery, writeQuery } from "../js/query.js";
+import { showEmpty } from "../js/table.js";
 import { cloneTemplate } from "../js/template.js";
 
 const HISTORY_URL = "/api/admin/applications/export/history/";
-const PAGE_SIZE = 20;
-const SKELETON_ROWS = 5;
 
 const statusLabels = JSON.parse(document.getElementById("export-status-labels").textContent);
 const table = document.querySelector("[data-table]");
@@ -14,27 +14,16 @@ const pagination = document.querySelector("[data-pagination]");
 const emptyState = document.querySelector("[data-empty]");
 const loading = document.querySelector("[data-loading]");
 const loaded = document.querySelector("[data-loaded]");
-const retry = emptyState.querySelector("[data-retry]");
+const pageSize = Number(table.dataset.pageSize);
+const skeletonRows = rows.children.length;
 
-let retryLoad = null;
-
-function dateTime(value) {
-  return `${value.slice(0, 10)} ${value.slice(11, 16)}`;
-}
-
-function withPage(query, number) {
-  const next = new URLSearchParams(query);
-  if (number > 1) {
-    next.set("page", number);
-  } else {
-    next.delete("page");
-  }
-  return next;
+function pageCountOf(count) {
+  return Math.max(Math.ceil(count / pageSize), 1);
 }
 
 function rowFor(record) {
   const row = cloneTemplate("export-row", {
-    created: dateTime(record.created_at),
+    created: numericDateTime(record.created_at),
     status: statusLabels[record.status],
     count: record.application_count,
     sheet: record.worksheet_title || "시트 열기",
@@ -61,60 +50,58 @@ function setLoading(busy) {
   }
 }
 
-function showEmpty(message, retryWith = null) {
-  emptyState.querySelector('[data-slot="empty"]').textContent = message;
-  retryLoad = retryWith;
-  retry.hidden = !retryWith;
-  emptyState.hidden = false;
+async function fetchPage(query) {
+  try {
+    return [query, await request(`${HISTORY_URL}?${query}`, { key: "exports", handlesNotFound: true })];
+  } catch (error) {
+    if (error.status !== 404 || !query.has("page")) {
+      throw error;
+    }
+    const firstPage = await request(`${HISTORY_URL}?${withPage(query, 1)}`, { key: "exports" });
+    const lastPage = withPage(query, pageCountOf(firstPage.count));
+    return [
+      lastPage,
+      lastPage.has("page") ? await request(`${HISTORY_URL}?${lastPage}`, { key: "exports" }) : firstPage,
+    ];
+  }
 }
 
 async function load(query, { replace = true } = {}) {
   setLoading(true);
   emptyState.hidden = true;
-  rows.replaceChildren(...Array.from({ length: SKELETON_ROWS }, () => cloneTemplate("export-skeleton")));
+  rows.replaceChildren(...Array.from({ length: skeletonRows }, () => cloneTemplate("export-skeleton")));
   try {
-    const page = await request(`${HISTORY_URL}?${query}`, { key: "exports", handlesNotFound: true });
+    const [shown, page] = await fetchPage(query);
     rows.replaceChildren(...page.results.map(rowFor));
     loaded.querySelector('[data-slot="total"]').textContent = page.count;
     loaded.hidden = false;
-    if (query.toString() !== readQuery().toString()) {
-      writeQuery(query, { replace });
+    if (shown.toString() !== readQuery().toString()) {
+      writeQuery(shown, { replace });
     }
     renderPagination(pagination, {
-      page: Number(query.get("page")) || 1,
-      pageCount: Math.max(Math.ceil(page.count / PAGE_SIZE), 1),
-      hrefFor: (number) => `?${withPage(query, number)}`,
+      page: Number(shown.get("page")) || 1,
+      pageCount: pageCountOf(page.count),
+      hrefFor: (number) => `?${withPage(shown, number)}`,
     });
     if (!page.count) {
-      showEmpty("아직 내보낸 기록이 없습니다.");
+      showEmpty(emptyState, "아직 내보낸 기록이 없습니다.");
     }
     setLoading(false);
   } catch (error) {
     if (isAborted(error)) {
       return;
     }
-    if (error.status === 404 && query.has("page")) {
-      load(withPage(query, 1), { replace });
-      return;
-    }
     rows.replaceChildren();
     pagination.hidden = true;
     setLoading(false);
-    showEmpty("기록을 불러오지 못했습니다.", () => load(query, { replace }));
+    showEmpty(emptyState, "기록을 불러오지 못했습니다.", () => load(query, { replace }));
   }
 }
 
-pagination.addEventListener("click", (event) => {
-  const link = event.target.closest("a");
-  if (!link) {
-    return;
-  }
-  event.preventDefault();
-  load(new URLSearchParams(new URL(link.href).search), { replace: false });
+onPageLinkClick(pagination, (query) => {
+  load(query, { replace: false });
   table.scrollIntoView({ block: "start" });
 });
-
-retry.addEventListener("click", () => retryLoad());
 
 onQueryChange(load);
 load(readQuery());

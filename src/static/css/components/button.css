@@ -17,6 +17,18 @@
     border-color var(--motion-state-change);
 }
 
+.filter-button {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-body);
+  font: var(--text-body-sm);
+}
+
 @media (min-width: 768px) {
   .button {
     border-color: var(--color-border-control);

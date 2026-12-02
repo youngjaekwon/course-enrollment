@@ -1,4 +1,5 @@
 import pytest
+from django.db import OperationalError, connection
 from django.test import Client, override_settings
 from structlog.testing import capture_logs
 
@@ -28,3 +29,18 @@ def test_healthz_returns_503_names_the_failing_dependency_and_logs_it(client: Cl
     assert response.json() == {"status": "error", "checks": {"database": "ok", "cache": "error"}}
     events = [(log["event"], log["log_level"]) for log in logs]
     assert ("cache_health_check_failed", "error") in events
+
+
+@pytest.mark.django_db
+def test_healthz_returns_503_when_database_is_unreachable(
+    client: Client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unreachable_database() -> None:
+        raise OperationalError
+
+    monkeypatch.setattr(connection, "cursor", unreachable_database)
+
+    response = client.get("/healthz")
+
+    assert response.status_code == 503
+    assert response.json() == {"status": "error", "checks": {"database": "error", "cache": "ok"}}

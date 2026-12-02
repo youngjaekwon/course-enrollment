@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from django.test import Client
+    from pytest_django import DjangoAssertNumQueries
 
     from courses.models import Course
 
@@ -31,7 +32,7 @@ def list_page(client: Client, params: dict[str, str] | None = None) -> str:
 
 def listed_titles(page: str) -> list[str]:
     return re.findall(
-        r'class="course-row__title"\s+href="[^"]*"\s+data-slot="title"\s+data-detail-link>([^<]+)<',
+        r'class="course-list-row__title"\s+href="[^"]*"\s+data-slot="title"\s+data-detail-link>([^<]+)<',
         page,
     )
 
@@ -206,20 +207,13 @@ def test_detail_page_hides_related_section_without_related_courses(
     assert 'href="#related"' not in page
 
 
-def test_inactive_course_page_is_not_found(
+def test_hidden_or_unknown_course_page_is_not_found(
     client: Client, make_course: Callable[..., Course]
 ) -> None:
-    course = make_course("파이썬 기초", is_active=False)
+    hidden = make_course("파이썬 기초", is_active=False)
 
-    response = client.get(reverse("courses:detail", kwargs={"slug": course.slug}))
-
-    assert response.status_code == 404
-
-
-def test_unknown_course_page_is_not_found(client: Client) -> None:
-    response = client.get(reverse("courses:detail", kwargs={"slug": "없는-교육"}))
-
-    assert response.status_code == 404
+    for slug in (hidden.slug, "없는-교육"):
+        assert client.get(reverse("courses:detail", kwargs={"slug": slug})).status_code == 404
 
 
 def test_list_page_shows_only_public_recruiting_courses(
@@ -244,23 +238,32 @@ def test_list_row_links_to_course_and_apply_pages(
 
     page = list_page(client)
 
-    assert re.search(rf'class="course-row__title"\s+href="{course_url}"', page)
-    assert re.search(rf'href="{course_url}apply/"\s+data-apply-link>신청하기</a>', page)
-    assertInHTML('<p class="course-row__meta" data-slot="meta">입문 | 5주 | 2개 과정</p>', page)
+    assert re.search(rf'class="course-list-row__title"\s+href="{course_url}"', page)
+    assert re.search(rf'href="{course_url}apply/"\s+data-apply-link>신청하기<', page)
+    assertInHTML(
+        '<p class="course-list-row__meta" data-slot="meta">입문 | 5주 | 2개 과정</p>', page
+    )
 
 
-def test_list_row_detail_link_names_its_course(
+def test_list_row_links_name_their_course(
     client: Client, make_course: Callable[..., Course]
 ) -> None:
     course = make_course("파이썬 기초")
     course_url = reverse("courses:detail", kwargs={"slug": course.slug})
+    course_title = (
+        '<span class="visually-hidden">: <span data-slot="title">파이썬 기초</span></span>'
+    )
 
     page = list_page(client)
 
     assertInHTML(
+        f'<a class="button button--primary button--small" href="{course_url}apply/"'
+        f" data-apply-link>신청하기{course_title}</a>",
+        page,
+    )
+    assertInHTML(
         f'<a class="button button--outline button--small" href="{course_url}" data-detail-link>'
-        '자세히 보기<span class="visually-hidden">: '
-        '<span data-slot="title">파이썬 기초</span></span></a>',
+        f"자세히 보기{course_title}</a>",
         page,
     )
 
@@ -276,11 +279,13 @@ def test_list_page_renders_conditions_from_query(
 
     assert listed_titles(page) == ["파이썬 기초"]
     assertInHTML(
-        '<h1 class="course-list__title" data-title>\u2018파이썬\u2019 검색 결과</h1>', page
+        '<h1 class="course-list__title visually-hidden" data-title>'
+        "\u2018파이썬\u2019 검색 결과</h1>",
+        page,
     )
     assert re.search(r'value="INTRODUCTORY"\s+data-label="입문" checked>', page)
     assertInHTML('<span data-slot="label">난이도: 입문</span>', page)
-    assert 'data-ordering="title" aria-current="true">이름순</a>' in page
+    assert re.search(r'data-ordering="title"\s+aria-current="true">이름순</a>', page)
     assert re.search(r'name="search"\s+value="파이썬"\s+maxlength="100"', page)
 
 
@@ -322,13 +327,15 @@ def test_list_page_splits_courses_into_pages(
 
 
 def test_list_page_without_query_uses_cached_first_page(
-    client: Client, make_course: Callable[..., Course]
+    client: Client,
+    make_course: Callable[..., Course],
+    django_assert_num_queries: DjangoAssertNumQueries,
 ) -> None:
     make_course("파이썬 기초")
-    client.get(reverse("courses:api-list"))
-    make_course("Django 입문")
+    list_page(client)
 
-    page = list_page(client)
+    with django_assert_num_queries(3):
+        page = list_page(client)
 
     assert listed_titles(page) == ["파이썬 기초"]
 

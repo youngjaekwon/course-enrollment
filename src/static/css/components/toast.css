@@ -21,7 +21,7 @@
   animation: toast-enter var(--motion-surface-enter);
 }
 
-.toast--leaving {
+.toast[data-leaving] {
   animation: toast-exit var(--motion-surface-exit) forwards;
 }
 

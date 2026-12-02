@@ -1,6 +1,5 @@
 import datetime as dt
 import math
-from functools import partial
 from io import BytesIO
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Self
@@ -267,9 +266,12 @@ class Course(models.Model):
     def delete_image_files_on_commit(self) -> None:
         if not self.image:
             return
-        storage = self.image.storage
         for name in (self.image.name, *(name for _, name in self.image_variants)):
-            transaction.on_commit(partial(storage.delete, name), robust=True)
+            self._delete_image_file_on_commit(name)
+
+    def _delete_image_file_on_commit(self, name: str) -> None:
+        storage = self.image.storage
+        transaction.on_commit(lambda: storage.delete(name), robust=True)
 
     def _save_image_variants(self) -> list[tuple[int, str]]:
         stem = PurePosixPath(str(self.image)).stem

@@ -8,6 +8,7 @@ from applications.models import (
     change_status,
     save_edits,
     search_condition,
+    toward,
 )
 
 if TYPE_CHECKING:
@@ -22,14 +23,14 @@ if TYPE_CHECKING:
 
 
 def change_status_action(status: ApplicationStatus) -> StatusAction:
-    @admin.action(permissions=("change",), description=f"선택한 신청을 '{status.label}'(으)로 변경")
+    @admin.action(permissions=("change",), description=f"선택한 신청을 {toward(status.label)} 변경")
     def action(
         modeladmin: admin.ModelAdmin[Application],
         request: HttpRequest,
         queryset: QuerySet[Application],
     ) -> None:
         changed = change_status(queryset, status)
-        modeladmin.message_user(request, f"신청 {changed}건을 '{status.label}'(으)로 바꿨습니다.")
+        modeladmin.message_user(request, f"신청 {changed}건을 {toward(status.label)} 바꿨습니다.")
 
     action.__name__ = f"change_status_to_{status.value.lower()}"
     return action
