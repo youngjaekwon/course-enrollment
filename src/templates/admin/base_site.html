@@ -1,0 +1,7 @@
+{% extends "admin/base_site.html" %}
+{% block userlinks %}
+    {% if perms.applications.view_application or perms.exports.view_sheetsexport %}
+        <a href="{% url 'manage' %}">신청 관리</a> /
+    {% endif %}
+    {{ block.super }}
+{% endblock %}

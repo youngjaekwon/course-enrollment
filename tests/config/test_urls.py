@@ -1,6 +1,7 @@
 from io import StringIO
 from typing import TYPE_CHECKING, Any
 
+import pytest
 from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
@@ -87,6 +88,15 @@ def test_course_search_documents_its_max_length(client: Client) -> None:
         search = documented_parameters(client, reverse(name), "get")["search"]
 
         assert search["schema"]["maxLength"] == 100
+
+
+@pytest.mark.django_db
+def test_admin_login_is_named_after_service(client: Client) -> None:
+    page = client.get(reverse("admin:login")).content.decode()
+
+    assert "<title>로그인 | 아카데미 관리자</title>" in page
+    assert '<a href="/admin/">아카데미 관리자</a>' in page
+    assert "Django" not in page
 
 
 def test_unknown_address_shows_not_found_page(client: Client) -> None:

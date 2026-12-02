@@ -33,7 +33,7 @@ docker compose exec web python manage.py createsuperuser
 
 ## Google Sheets 내보내기 (선택)
 
-관리자는 `POST /api/admin/applications/export/`로 현재 필터 조건의 신청 목록을 스프레드시트의 새 탭에 내보냅니다. 접수일이나 연락 가능 날짜 중 한 기간을 꼭 정해야 합니다. 시트에는 worker가 쓰고, 결과(시트 링크나 실패 이유)는 응답의 `Location` 주소나 Django admin의 Sheets exports에서 봅니다. 설정하지 않으면 이 기능만 꺼진 채로 실행되고, 내보내기 요청은 404를 받습니다. 켜는 방법은 다음과 같습니다.
+관리자는 `POST /api/admin/applications/export/`로 현재 필터 조건의 신청 목록을 스프레드시트의 새 탭에 내보냅니다. 접수일이나 연락 가능 날짜 중 한 기간을 꼭 정해야 합니다. 시트에는 worker가 쓰고, 결과(시트 링크나 실패 이유)는 응답의 `Location` 주소나 Django admin의 내보내기 기록에서 봅니다. 설정하지 않으면 이 기능만 꺼진 채로 실행되고, 내보내기 요청은 404를 받습니다. 켜는 방법은 다음과 같습니다.
 
 1. [Google Cloud 콘솔](https://console.cloud.google.com/)에서 프로젝트를 고르고 **Google Sheets API**를 사용 설정합니다.
 2. **IAM 및 관리자 → 서비스 계정**에서 서비스 계정을 만듭니다. 역할은 주지 않아도 됩니다.

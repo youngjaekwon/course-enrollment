@@ -55,32 +55,38 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
 
 class Application(PublicIdModel):
     course = models.ForeignKey(
-        Course, on_delete=models.PROTECT, related_name="applications", db_index=False
+        Course,
+        on_delete=models.PROTECT,
+        related_name="applications",
+        db_index=False,
+        verbose_name="교육",
     )
-    name = models.CharField(max_length=NAME_MAX_LENGTH)
-    phone = models.CharField(max_length=13, blank=True)
-    email = models.EmailField(max_length=EMAIL_MAX_LENGTH)
-    postal_code = models.CharField(max_length=5)
-    address = models.CharField(max_length=ADDRESS_MAX_LENGTH)
-    address_detail = models.CharField(max_length=ADDRESS_MAX_LENGTH, blank=True)
-    contact_date = models.DateField()
+    name = models.CharField("이름", max_length=NAME_MAX_LENGTH)
+    phone = models.CharField("전화번호", max_length=13, blank=True)
+    email = models.EmailField("이메일", max_length=EMAIL_MAX_LENGTH)
+    postal_code = models.CharField("우편번호", max_length=5)
+    address = models.CharField("주소", max_length=ADDRESS_MAX_LENGTH)
+    address_detail = models.CharField("상세 주소", max_length=ADDRESS_MAX_LENGTH, blank=True)
+    contact_date = models.DateField("연락 가능 날짜")
     status = models.CharField(
-        max_length=20, choices=ApplicationStatus, default=ApplicationStatus.RECEIVED
+        "상태", max_length=20, choices=ApplicationStatus, default=ApplicationStatus.RECEIVED
     )
-    admin_memo = models.TextField(blank=True)
-    admin_memo_updated_at = models.DateTimeField(null=True, blank=True)
-    agreed_at = models.DateTimeField()
-    confirmation_sent_at = models.DateTimeField(null=True, blank=True)
-    confirmation_failed_at = models.DateTimeField(null=True, blank=True)
-    reminder_sent_at = models.DateTimeField(null=True, blank=True)
-    reminder_failed_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    admin_memo = models.TextField("관리자 메모", blank=True)
+    admin_memo_updated_at = models.DateTimeField("메모 저장일시", null=True, blank=True)
+    agreed_at = models.DateTimeField("개인정보 동의 일시")
+    confirmation_sent_at = models.DateTimeField("확인 메일 발송일시", null=True, blank=True)
+    confirmation_failed_at = models.DateTimeField("확인 메일 거절일시", null=True, blank=True)
+    reminder_sent_at = models.DateTimeField("안내 메일 발송일시", null=True, blank=True)
+    reminder_failed_at = models.DateTimeField("안내 메일 거절일시", null=True, blank=True)
+    created_at = models.DateTimeField("접수일시", auto_now_add=True)
+    updated_at = models.DateTimeField("수정일시", auto_now=True)
 
     objects = ApplicationQuerySet.as_manager()
 
     class Meta:
         ordering = ("-created_at", "-id")
+        verbose_name = "신청"
+        verbose_name_plural = "신청"
         constraints = (
             models.UniqueConstraint(
                 fields=("course", "email"), name="application_unique_course_email"

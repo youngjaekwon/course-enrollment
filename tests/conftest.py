@@ -144,6 +144,16 @@ def staff_user(django_user_model: type[User]) -> User:
 
 
 @pytest.fixture
+def make_manager(django_user_model: type[User]) -> Callable[..., User]:
+    def make(*codenames: str, is_staff: bool = True) -> User:
+        user = django_user_model.objects.create_user("manager", is_staff=is_staff)
+        user.user_permissions.set(Permission.objects.filter(codename__in=codenames))
+        return user
+
+    return make
+
+
+@pytest.fixture
 def staff_client(client: Client, staff_user: User) -> Client:
     client.force_login(staff_user)
     return client
