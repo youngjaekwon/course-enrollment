@@ -112,6 +112,10 @@ class Application(PublicIdModel):
     def __str__(self) -> str:
         return str(self.public_id)
 
+    @property
+    def contact_date_is_submission_day(self) -> bool:
+        return self.contact_date == timezone.localdate(self.created_at)
+
 
 def change_status(applications: models.QuerySet[Application], status: str) -> int:
     return applications.update(status=status, updated_at=timezone.now())

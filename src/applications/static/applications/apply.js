@@ -1,5 +1,5 @@
 import { request } from "../js/api.js";
-import { koreanDate, koreanDateTime } from "../js/date.js";
+import { koreanDate, koreanDateTime, seoulToday } from "../js/date.js";
 import { setFieldError, showFieldErrors } from "../js/form.js";
 import { cloneTemplate } from "../js/template.js";
 import { hideToast, showToast } from "../js/toast.js";
@@ -104,6 +104,9 @@ function setUpApplyForm() {
       contact_date: koreanDate(application.contact_date),
       created_at: koreanDateTime(application.created_at),
     });
+    if (application.contact_date === seoulToday()) {
+      done.querySelector("[data-reminder-note]").remove();
+    }
     history.replaceState(null, "", form.dataset.doneUrl);
     form.replaceWith(done);
     document.querySelector("[data-course-label]").textContent = "신청한 교육";
