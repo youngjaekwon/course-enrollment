@@ -17,6 +17,8 @@ const MISSING_MESSAGES = {
 };
 const INVALID_EMAIL_MESSAGE = "이메일 형식이 올바르지 않습니다. name@example.com처럼 입력해 주세요.";
 const PAST_DATE_MESSAGE = "지난 날짜는 선택할 수 없습니다.";
+const FORM_HEADING = "신청서 작성";
+const DONE_HEADING = "신청 완료";
 
 const form = document.querySelector("[data-apply-form]");
 
@@ -110,6 +112,10 @@ function setUpApplyForm() {
     history.replaceState(null, "", form.dataset.doneUrl);
     form.replaceWith(done);
     document.querySelector("[data-course-label]").textContent = "신청한 교육";
+    document.title = document.title.replace(FORM_HEADING, DONE_HEADING);
+    for (const heading of document.querySelectorAll("[data-page-heading]")) {
+      heading.textContent = DONE_HEADING;
+    }
     done.querySelector("#apply-done-title").focus();
   }
 
