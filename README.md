@@ -65,7 +65,7 @@ docker compose -f compose.yml exec web python manage.py create_dummy_data
 
 ## 배포 계획
 
-AWS 서울 리전의 ECS Fargate를 기준으로 설계했습니다. 상세 내용은 [ADR 0056](docs/adr/0056-aws-deployment-architecture.md)을 참고하세요.
+AWS ECS Fargate를 기준으로 설계했습니다. 상세 내용은 [ADR 0012](docs/adr/0012-aws-deployment.md)를 참고하세요.
 
 ```mermaid
 flowchart LR
