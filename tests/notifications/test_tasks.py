@@ -64,7 +64,7 @@ def test_confirmation_mail_summarizes_application_and_how_to_change_it(
     settings.SITE_URL = "https://academy.example"
     application = make_application(course, "hong@example.com", address_detail="3층")
     Application.objects.filter(pk=application.pk).update(created_at=SUBMITTED_AT)
-    course_url = f"https://academy.example/courses/{course.slug}/"
+    course_url = iri_to_uri(f"https://academy.example/courses/{course.slug}/")
 
     send_confirmation_mail.delay(application.pk)
 
@@ -79,8 +79,8 @@ def test_confirmation_mail_summarizes_application_and_how_to_change_it(
         assert "2026년 12월 1일(화) 14:05" in body
         assert settings.CONTACT_EMAIL in body
         assert settings.CONTACT_PHONE in body
-    assert course_url in mail.body
-    assert f'href="{iri_to_uri(course_url)}"' in html
+    assert f"교육 소개 보기: {course_url}\n" in mail.body
+    assert f'href="{course_url}"' in html
 
 
 @pytest.mark.django_db
