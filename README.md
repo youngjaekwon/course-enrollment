@@ -14,12 +14,14 @@ make up
 
 `.env`의 `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `S3_SECRET_ACCESS_KEY`는 비어 있으므로 직접 채워야 합니다. 예를 들어 `openssl rand -hex 32`로 만든 값을 넣습니다. `.env`가 없거나 값이 비어 있으면 compose가 실행되지 않습니다.
 
-처음 실행했다면 샘플 교육을 불러오고 관리자 계정을 만듭니다.
+처음 실행했다면 더미 교육과 신청을 넣고 관리자 계정을 만듭니다.
 
 ```bash
-docker compose exec web python manage.py loaddata sample_courses
+docker compose exec web python manage.py create_dummy_data
 docker compose exec web python manage.py createsuperuser
 ```
+
+`create_dummy_data`는 교육이 하나도 없을 때만 실행한 날을 기준으로 교육 약 160개와 신청 약 5,000건을 넣습니다. 개수는 `--courses`, `--applications`로 바꾸고 그 값의 ±10% 안에서 정해집니다. 같은 `--seed`로 실행하면 같은 데이터가 나옵니다. 더미 신청에는 확인 메일과 연락일 안내 메일이 나가지 않습니다.
 
 실행 후 확인할 주소:
 

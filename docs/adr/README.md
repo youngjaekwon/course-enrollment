@@ -57,6 +57,7 @@
 | [0049](0049-celery-task-runtime-buckets.md) | Celery 작업 실행 시간 히스토그램: Celery를 직접 계측하고 초 단위 구간 경계를 씀 | 승인 |
 | [0050](0050-gunicorn-gthread-workers.md) | Gunicorn: gthread worker, worker 수는 `WEB_CONCURRENCY`, fork 뒤 앱 로드 | 승인 |
 | [0051](0051-course-slug-entered-by-operator.md) | 교육 slug: 만들 때 운영자가 정할 수 있고, 비우면 제목으로 만듦 | 승인 |
+| [0052](0052-dummy-data-command.md) | 더미 데이터: 실행한 날 기준으로 만드는 관리 명령, 가짜 값은 Faker | 승인 |
 
 ## 템플릿
 

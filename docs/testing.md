@@ -18,7 +18,7 @@
 |---|---|
 | `src/courses/api.py` | `tests/courses/test_api.py` |
 | `src/config/health.py` | `tests/config/test_health.py` |
-| `src/courses/fixtures/sample_courses.json` | `tests/courses/fixtures/test_sample_courses.py` |
+| `src/applications/management/commands/create_dummy_data.py` | `tests/applications/management/commands/test_create_dummy_data.py` |
 
 여러 파일이 함께 만드는 동작은 핵심 로직이 있는 파일을 기준으로 둡니다. 캐시 무효화는 `receivers.py`에 있으므로 `test_receivers.py`에 두고, admin에서 저장했을 때 캐시가 갱신되는지는 admin 동작이므로 `test_admin.py`에 둡니다.
 

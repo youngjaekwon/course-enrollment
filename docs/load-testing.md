@@ -4,11 +4,11 @@ k6로 운영 형태(Nginx → Gunicorn, production 설정)에 부하를 겁니�
 
 ## 실행
 
-운영 형태로 띄우고 샘플 교육을 넣습니다.
+운영 형태로 띄우고 더미 교육과 신청을 넣습니다.
 
 ```bash
 docker compose -f compose.yml up --detach --build --wait
-docker compose -f compose.yml exec web python manage.py loaddata sample_courses
+docker compose -f compose.yml exec web python manage.py create_dummy_data
 ```
 
 | 시나리오 | 명령 |
