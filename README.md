@@ -55,6 +55,7 @@ docker compose -f compose.yml exec web python manage.py create_dummy_data
 | Redis | 캐시, 요청 제한, 작업 큐를 하나의 저장소로 처리합니다. |
 | S3, SeaweedFS(로컬) | 서버를 증설하거나 교체해도 파일이 유지되며, 로컬에서도 동일한 S3 API를 사용합니다. |
 | Nginx + Gunicorn | 정적 파일 서빙과 로그인 시도 제한을 Nginx에서 처리합니다. |
+| Caddy(로컬) | 로컬 운영 구성에서 ALB 대신 TLS를 처리해 운영과 같은 HTTPS 환경을 만듭니다. |
 | OpenTelemetry + Grafana 스택 | 표준 계측 방식으로 로그, 트레이스, 메트릭을 한곳에서 확인합니다. |
 | k6 | 시나리오와 성공 기준을 스크립트로 정의하고, 적은 자원으로 높은 부하를 생성합니다. |
 
@@ -132,7 +133,7 @@ AI는 코드를 빠르게 작성하지만, 세션마다 맥락이 초기화되�
 | 세션마다 반복되는 규칙 설명 | 세션 시작 시 읽는 규칙 문서: [CLAUDE.md](CLAUDE.md)(작업 규칙), [docs/frontend.md](docs/frontend.md)(화면), [docs/testing.md](docs/testing.md)(테스트), [DESIGN.md](DESIGN.md)(디자인), [docs/adr](docs/adr/README.md)(결정) |
 | 동시 작업 시 개발 스택과 DB 충돌 | [`/worktree`](.claude/skills/worktree/SKILL.md) skill: 이슈별 worktree, 개발 스택, 포트, DB 분리 |
 | 린트 위반, 검사 우회, 검사 없는 작업 종료 | [Claude Code 훅](.claude/hooks/): 수정 후 ruff 실행, git 훅 우회 차단, 작업 종료 전 `make check` |
-| 사람이 모든 코드를 직접 검토하기 어려움 | [pre-commit](.pre-commit-config.yaml), [`make check`](Makefile)(린트, 타입, 의존 방향, 테스트, Django 검사), [CI](.github/workflows/ci.yml) |
+| 사람이 모든 코드를 직접 검토하기 어려움 | [pre-commit](.pre-commit-config.yaml)(ruff, Biome, djLint, gitleaks), [`make check`](Makefile)(린트, 타입, 의존 방향, 테스트, Django 검사), [CI](.github/workflows/ci.yml) |
 | 테스트 통과만으로는 실제 동작을 보장할 수 없음 | [PR 템플릿](.github/pull_request_template.md): 실제 요청·응답, 화면, 로그 기록 |
 | 세션마다 같은 문제를 다르게 해결하고, 이후 세션이 이를 답습함 | [`/garden`](.claude/skills/garden/SKILL.md) skill: 단계별 코드·문서 정리(아래 가드닝) |
 
@@ -141,7 +142,7 @@ AI는 코드를 빠르게 작성하지만, 세션마다 맥락이 초기화되�
 단계가 끝나면 다음 단계에서 이전 코드를 참고하기 전에 코드와 문서를 정리했습니다.
 
 - **점검**: 저장소 전체 감사, 앱별 코드 리뷰, 화면 코드 리뷰, 문서 리뷰
-- **정리**: 사람이 선택한 항목 중 동작에 영향이 없는 것만 수정합니다. `make check`, 정리 전후 OpenAPI 스키마 비교, `makemigrations --check`로 동작이 바뀌지 않았는지 확인합니다.
+- **정리**: 사람이 선택한 항목 중 동작에 영향이 없는 것만 수정합니다. `make check` 통과와 정리 전후 OpenAPI 스키마 비교로 동작이 바뀌지 않았는지 확인합니다.
 - **분리**: 버그나 보안 문제처럼 동작 변경이 필요한 항목은 별도 이슈로 분리해 처리했습니다.
 - **원칙**: 같은 지적이 반복되면 문서에 규칙을 추가하기보다 구조 개선이나 정적 검사로 방지합니다.
 
