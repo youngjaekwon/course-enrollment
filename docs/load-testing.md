@@ -1,6 +1,6 @@
 # 부하 테스트
 
-k6로 운영 형태(Nginx → Gunicorn, production 설정)에 부하를 겁니다. 도구와 실행 방식은 [ADR 0026](adr/0026-load-testing.md)을 따릅니다.
+k6로 운영 형태(Nginx → Gunicorn, production 설정)에 부하를 겁니다. 도구와 실행 방식은 [ADR 0011](adr/0011-load-testing.md)을 따릅니다.
 
 ## 실행
 

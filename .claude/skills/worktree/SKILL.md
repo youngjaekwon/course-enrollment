@@ -17,7 +17,7 @@ allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/create.sh *)
 3. `${CLAUDE_SKILL_DIR}/scripts/create.sh $0 <브랜치>`를 실행한다.
 4. 스크립트가 출력한 경로, 브랜치, 포트, 새 세션 시작 명령을 그대로 전한다.
 
-스크립트가 정하는 경로, `.env`, 포트 규칙은 [ADR 0017](../../../docs/adr/0017-parallel-worktrees.md)에 있다. `.env` 내용을 읽거나 출력하지 않는다.
+스크립트가 정하는 경로, `.env`, 포트 규칙은 [ADR 0003](../../../docs/adr/0003-parallel-worktrees.md)에 있다. `.env` 내용을 읽거나 출력하지 않는다.
 
 ## 정리
 

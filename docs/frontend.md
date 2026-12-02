@@ -1,12 +1,12 @@
 # 화면 구현 규칙
 
-화면(템플릿, CSS, JS)을 만들 때 따르는 규칙입니다. 결정의 배경은 [ADR 0033](adr/0033-frontend-structure.md)에 있고, 모양은 [DESIGN.md](../DESIGN.md)와 #21 캔버스를 따릅니다.
+화면(템플릿, CSS, JS)을 만들 때 따르는 규칙입니다. 결정의 배경은 [ADR 0031](adr/0031-frontend-structure.md)에 있고, 모양은 [DESIGN.md](../DESIGN.md)와 #21 캔버스를 따릅니다.
 
 새 화면은 이 문서와 컴포넌트 목록 페이지만 보고 조립합니다. 컴포넌트 목록은 이 문서에 적지 않고, 목록 페이지를 기준으로 삼습니다.
 
 - 공개 화면 컴포넌트: `/_components/` (`src/templates/catalog/public.html`)
 - 관리 화면 컴포넌트: `/_components/manage/` (`src/templates/catalog/manage.html`)
-- 두 페이지는 DEBUG에서만 열립니다. 개발 스택 주소는 `make up` 뒤 worktree 포트를 따릅니다([ADR 0017](adr/0017-parallel-worktrees.md)).
+- 두 페이지는 DEBUG에서만 열립니다. 개발 스택 주소는 `make up` 뒤 worktree 포트를 따릅니다([ADR 0003](adr/0003-parallel-worktrees.md)).
 
 ## 파일 위치
 
@@ -96,7 +96,7 @@
 - 모바일 시트는 `<dialog class="sheet">`이고, 여는 버튼에 `data-dialog-open="<dialog id>"`를 붙입니다. 닫기는 `<form method="dialog">` 안의 버튼입니다.
   - 시트는 `showModal()`을 직접 부르지 않고 `data-dialog-open`으로만 엽니다. 그래야 시트가 열린 동안 토스트가 시트 위에 보이고 스크린리더가 읽습니다.
 - 페이지 이동은 한 페이지에 하나만 둡니다. 복제용 `<template>`의 id가 겹치기 때문입니다.
-- 글자 옆에 붙여 include하는 partial은 `{% spaceless %}`로 감쌉니다. 포맷터(djLint)가 줄을 나눠도 앞뒤에 공백이 렌더링되지 않습니다([ADR 0043](adr/0043-frontend-lint-and-format.md)).
+- 글자 옆에 붙여 include하는 partial은 `{% spaceless %}`로 감쌉니다. 포맷터(djLint)가 줄을 나눠도 앞뒤에 공백이 렌더링되지 않습니다([ADR 0006](adr/0006-static-checks-and-ci.md)).
 
 ## CSS
 
@@ -188,7 +188,7 @@ row.querySelector("[data-detail-link]").href = `/courses/${encodeURIComponent(co
 ## 주소 쿼리
 
 - 주소 쿼리 이름은 API 쿼리 이름과 같게 둡니다. 서버는 첫 화면을 같은 쿼리로 렌더링하고, JS는 같은 쿼리를 API에 그대로 붙입니다.
-  - 관리 화면 목록은 서버가 조건 입력칸만 채우고, 표는 처음부터 JS가 그립니다([ADR 0041](adr/0041-admin-application-list-screen.md)).
+  - 관리 화면 목록은 서버가 조건 입력칸만 채우고, 표는 처음부터 JS가 그립니다([ADR 0034](adr/0034-application-management-screen.md)).
 - 조건을 바꾸면 `formToQuery(form)`로 쿼리를 만들어 API를 다시 부르고, 불러오기에 성공하면 `writeQuery(query)`로 주소를 바꿉니다. 실패하면 주소와 기록을 그대로 둡니다. 검색어처럼 입력할 때마다 바뀌는 값은 입력을 멈춘 뒤 보내고, `{replace: true}`로 기록을 쌓지 않습니다.
 - 뒤로 가기는 `onQueryChange()`에서 `fillForm()`으로 조건을 되돌리고 다시 불러옵니다.
 - 조건이 바뀌면 `page`를 지웁니다.
