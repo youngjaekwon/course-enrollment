@@ -245,6 +245,21 @@ def test_list_row_links_to_course_and_apply_pages(
     )
 
 
+def test_course_without_curriculum_shows_no_curriculum_count(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    course = make_course("파이썬 기초")
+
+    listing = list_page(client)
+    detail = detail_page(client, course)
+
+    assertInHTML('<p class="course-list-row__meta" data-slot="meta">입문 | 5주</p>', listing)
+    assert "<dt>구성</dt>" not in detail
+    assert '<p class="course-detail__empty">커리큘럼을 준비하고 있습니다.</p>' in detail
+    for page in (listing, detail):
+        assert "개 과정" not in page
+
+
 def test_list_row_links_name_their_course(
     client: Client, make_course: Callable[..., Course]
 ) -> None:

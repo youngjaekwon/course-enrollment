@@ -72,10 +72,12 @@
                     <dd>
                         {{ course.recruitment_deadline|korean_short_date }} <strong class="course-detail__d-day">{{ course.d_day_label }}</strong>
                     </dd>
-                    <dt>구성</dt>
-                    <dd>
-                        {{ curriculum|length }}개 과정
-                    </dd>
+                    {% if curriculum %}
+                        <dt>구성</dt>
+                        <dd>
+                            {{ curriculum|length }}개 과정
+                        </dd>
+                    {% endif %}
                 </dl>
                 <dl class="info-list course-detail__how">
                     <dt>신청 방법</dt>
@@ -121,8 +123,7 @@
         <section class="course-detail__section"
                  id="curriculum"
                  aria-labelledby="curriculum-title">
-            <h2 class="course-detail__section-title"
-                id="curriculum-title">커리큘럼 <span class="course-detail__count">{{ curriculum|length }}개 과정</span></h2>
+            <h2 class="course-detail__section-title" id="curriculum-title">커리큘럼{% if curriculum %} <span class="course-detail__count">{{ curriculum|length }}개 과정</span>{% endif %}</h2>
             <div class="course-detail__section-body">
                 {% if curriculum %}
                     <ol class="course-detail__curriculum">

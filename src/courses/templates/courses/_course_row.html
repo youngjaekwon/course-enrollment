@@ -17,7 +17,7 @@
            href="{{ detail_url }}"
            data-slot="title"
            data-detail-link>{{ course.title }}</a>
-        <p class="course-list-row__meta" data-slot="meta">{% if course %}{% if course.level %}{{ course.get_level_display }} | {% endif %}{{ course.duration_label }} | {{ course.curriculum_count }}개 과정{% endif %}</p>
+        <p class="course-list-row__meta" data-slot="meta">{% if course %}{% if course.level %}{{ course.get_level_display }} | {% endif %}{{ course.duration_label }}{% if course.curriculum_count %} | {{ course.curriculum_count }}개 과정{% endif %}{% endif %}</p>
         <p class="course-list-row__summary" data-slot="summary">{{ course.summary }}</p>
         <p class="course-list-row__deadline"><span class="course-list-row__deadline-label">모집 마감 </span><span data-slot="deadline">{% if course %}{{ course.recruitment_deadline|korean_short_date }}{% endif %}</span><span class="course-list-row__deadline-suffix"> 마감</span> <strong class="course-list-row__d-day" data-slot="d_day">{{ course.d_day_label }}</strong></p>
     </div>
