@@ -90,6 +90,10 @@ SENTRY_DSN=https://<key>@o<orgId>.ingest.<지역>.sentry.io/<projectId>
 
 결정과 그 이유는 [docs/adr](docs/adr/README.md)에 기록했습니다. 테스트 작성 규칙은 [docs/testing.md](docs/testing.md)에 있습니다.
 
+## 배포 계획
+
+AWS 서울 리전에서 ECS Fargate(Nginx + Gunicorn, Celery worker, beat), RDS PostgreSQL, ElastiCache, S3, SES, ALB를 씁니다. 예상 트래픽(교육 20개 × 신청자 100명)과 부하 테스트 측정값으로 정한 크기, 구성도, 실제로 배포할 때 바꿀 것은 [ADR 0056](docs/adr/0056-aws-deployment-architecture.md)에 있습니다.
+
 ## 진행 상황
 
 작업은 GitHub 이슈와 마일스톤으로 관리합니다. 마일스톤 구성은 [ADR 0008](docs/adr/0008-api-first-development-order.md)을 참고하세요.

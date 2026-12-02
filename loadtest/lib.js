@@ -12,6 +12,12 @@ export function courseSlugs() {
   return response.json("results").map((course) => course.slug);
 }
 
+const SEOUL_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+function seoulToday() {
+  return new Date(Date.now() + SEOUL_OFFSET_MS).toISOString().slice(0, 10);
+}
+
 export function postApplication(slug, email) {
   const payload = {
     course: slug,
@@ -20,7 +26,7 @@ export function postApplication(slug, email) {
     email,
     postal_code: "06236",
     address: "서울특별시 강남구 테헤란로 152",
-    contact_date: "2099-12-31",
+    contact_date: seoulToday(),
     privacy_agreed: true,
   };
   return http.post(`${BASE_URL}/api/applications/`, JSON.stringify(payload), {

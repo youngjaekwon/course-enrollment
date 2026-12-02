@@ -61,6 +61,7 @@
 | [0053](0053-contact-date-range-and-apply-done-address.md) | 연락 가능 날짜는 교육 시작일까지, 신청 완료 화면은 따로 주소를 둠 | 승인 |
 | [0054](0054-course-image-variants.md) | 교육 이미지: 저장할 때 16:9로 잘라 줄인 파일을 따로 만들고, 화면은 `srcset`으로 고름 | 승인 |
 | [0055](0055-sentry-error-reporting.md) | Sentry 선택 연동: settings에서 켜고, 개인정보는 SDK가 보내기 전에 막음 | 승인 |
+| [0056](0056-aws-deployment-architecture.md) | AWS 배포 구조: ECS Fargate, 앞단 프록시 뒤의 Nginx는 real_ip로 클라이언트 IP를 되살림 | 승인 |
 
 ## 템플릿
 
