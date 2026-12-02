@@ -62,6 +62,7 @@
 | [0054](0054-course-image-variants.md) | 교육 이미지: 저장할 때 16:9로 잘라 줄인 파일을 따로 만들고, 화면은 `srcset`으로 고름 | 승인 |
 | [0055](0055-sentry-error-reporting.md) | Sentry 선택 연동: settings에서 켜고, 개인정보는 SDK가 보내기 전에 막음 | 승인 |
 | [0056](0056-aws-deployment-architecture.md) | AWS 배포 구조: ECS Fargate, 앞단 프록시 뒤의 Nginx는 real_ip로 클라이언트 IP를 되살림 | 승인 |
+| [0057](0057-personal-data-in-logs-traces-and-error-reports.md) | 로그, 트레이스, 오류 보고의 개인정보 기준: 저장 위치별로 예외 메시지를 다루고, 로그는 30일 보관 | 승인 |
 
 ## 템플릿
 
