@@ -151,6 +151,7 @@ AI는 코드를 빠르게 작성하지만, 세션마다 맥락이 초기화되�
 | 1 ([#55](https://github.com/youngjaekwon/course-enrollment/issues/55), [PR #62](https://github.com/youngjaekwon/course-enrollment/pull/62)) | 앱 4개 개발 후 | 14 | 12 | 2 | 0 |
 | 2 ([#83](https://github.com/youngjaekwon/course-enrollment/issues/83), [PR #96](https://github.com/youngjaekwon/course-enrollment/pull/96)) | 화면 개발 전 | 46 | 27 | 10 | 9 |
 | 3 ([#100](https://github.com/youngjaekwon/course-enrollment/issues/100), [PR #118](https://github.com/youngjaekwon/course-enrollment/pull/118)) | 화면 테스트 전 | 42 | 12 | 18 | 12 |
+| 4 ([#127](https://github.com/youngjaekwon/course-enrollment/issues/127), [PR #143](https://github.com/youngjaekwon/course-enrollment/pull/143)) | 마무리 전 | 34 | 28 | 6 | 0 |
 
 ## 개발 환경
 
