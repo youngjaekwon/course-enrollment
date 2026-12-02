@@ -25,7 +25,9 @@
         </div>
         <div class="apply__layout">
             <aside class="apply-course" aria-labelledby="apply-course-label">
-                <h2 class="apply-course__label" id="apply-course-label" data-course-label>신청할 교육</h2>
+                <h2 class="apply-course__label"
+                    id="apply-course-label"
+                    data-course-label>{% if submitted %}신청한 교육{% else %}신청할 교육{% endif %}</h2>
                 <div class="apply-course__image">
                     {% include "components/thumbnail.html" with image=course.image only %}
                 </div>
@@ -44,11 +46,19 @@
                 <a class="apply-course__link" href="{{ course_url }}">교육 소개 다시 보기</a>
             </aside>
             <div class="apply__main" data-apply-main>
-                {% if course.is_recruiting %}
+                {% if submitted %}
+                    <section class="apply-done" aria-labelledby="apply-done-title">
+                        {% include "components/icon.html" with name="check-circle" size=48 class="apply-done__icon" only %}
+                        <h2 class="apply-done__title" id="apply-done-title">신청이 접수되었습니다</h2>
+                        <p class="apply-done__lead">확인 메일을 확인해 주세요.</p>
+                        <div class="apply-done__actions"><a class="button" href="{{ course_url }}">교육 소개로</a><a class="button button--primary" href="{% url 'courses:list' %}">다른 교육 보기</a></div>
+                    </section>
+                {% elif course.is_recruiting %}
                     <form class="apply-form"
                           novalidate
                           data-apply-form
-                          data-course="{{ course.slug }}">
+                          data-course="{{ course.slug }}"
+                          data-done-url="{% url 'applications:apply-done' course.slug %}">
                         <fieldset class="apply-form__fieldset" data-apply-fieldset>
                             <div class="apply-form__section-head">
                                 <h2 class="apply-form__section-title">신청자 정보</h2>
@@ -110,7 +120,7 @@
                                         <span data-slot="error"></span>
                                     </p>
                                 </div>
-                                {% include "components/field.html" with id="contact_date" type="date" label="연락 가능 날짜" required=True min=today.isoformat help="선택한 날짜에 담당자가 전화로 연락드립니다. 오늘부터 선택할 수 있습니다." only %}
+                                {% include "components/field.html" with id="contact_date" type="date" label="연락 가능 날짜" required=True min=today.isoformat max=course.start_date.isoformat help="선택한 날짜에 담당자가 전화로 연락드립니다. 오늘부터 교육 시작일까지 선택할 수 있습니다." only %}
                             </div>
                             <div class="visually-hidden" aria-hidden="true">
                                 <label for="website">웹사이트</label><input id="website"

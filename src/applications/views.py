@@ -28,8 +28,9 @@ def toward(word: str) -> str:
     return f"{word}로" if final in FINALS_TAKING_RO else f"{word}으로"
 
 
-def apply_page(request: HttpRequest, slug: str) -> HttpResponse:
+def apply_page(request: HttpRequest, slug: str, *, submitted: bool = False) -> HttpResponse:
     context = {
+        "submitted": submitted,
         "course": get_active_course(slug),
         "today": timezone.localdate(),
         "max_lengths": {

@@ -147,6 +147,51 @@ def test_invalid_fields_are_reported_per_field(
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize("days_before_start", [3, 0], ids=["today", "start-date"])
+def test_contact_date_can_be_from_today_through_course_start(
+    client: Client,
+    make_course: Callable[..., Course],
+    application_payload: PayloadFactory,
+    days_before_start: int,
+) -> None:
+    today = timezone.localdate()
+    start = today + dt.timedelta(days=3)
+    course = make_course(
+        "파이썬 입문", recruitment_deadline=today, start_date=start, end_date=start
+    )
+    contact_date = start - dt.timedelta(days=days_before_start)
+
+    response = client.post(
+        CREATE_URL,
+        application_payload(course, contact_date=contact_date.isoformat()),
+        content_type=JSON,
+    )
+
+    assert response.status_code == 201
+
+
+@pytest.mark.django_db
+def test_contact_date_after_course_start_is_rejected_with_start_date(
+    client: Client, make_course: Callable[..., Course], application_payload: PayloadFactory
+) -> None:
+    start = dt.date(2099, 12, 10)
+    course = make_course("파이썬 입문", start_date=start, end_date=start)
+    day_after_start = start + dt.timedelta(days=1)
+
+    response = client.post(
+        CREATE_URL,
+        application_payload(course, contact_date=day_after_start.isoformat()),
+        content_type=JSON,
+    )
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "contact_date": ["교육 시작일인 2099년 12월 10일(목)까지 선택할 수 있습니다."]
+    }
+    assert not Application.objects.exists()
+
+
+@pytest.mark.django_db
 def test_course_past_its_deadline_in_seoul_time_is_closed(
     client: Client,
     make_course: Callable[..., Course],

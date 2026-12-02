@@ -31,6 +31,9 @@ function problemOf(control) {
   if (control.validity.rangeUnderflow) {
     return PAST_DATE_MESSAGE;
   }
+  if (control.validity.rangeOverflow) {
+    return `교육 시작일인 ${koreanDate(control.max, { omitCurrentYear: true })}까지 선택할 수 있습니다.`;
+  }
   return "";
 }
 
@@ -101,6 +104,7 @@ function setUpApplyForm() {
       contact_date: koreanDate(application.contact_date),
       created_at: koreanDateTime(application.created_at),
     });
+    history.replaceState(null, "", form.dataset.doneUrl);
     form.replaceWith(done);
     document.querySelector("[data-course-label]").textContent = "신청한 교육";
     done.querySelector("#apply-done-title").focus();
