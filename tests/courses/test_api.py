@@ -51,7 +51,6 @@ def test_list_item_shows_classification_schedule_and_curriculum_count(
         category="웹 개발",
         level=CourseLevel.BEGINNER,
         delivery_mode=DeliveryMode.BLENDED,
-        image="courses/cover.png",
         recruitment_deadline=dt.date(2099, 12, 4),
         start_date=dt.date(2100, 1, 5),
         end_date=dt.date(2100, 1, 29),
@@ -70,7 +69,8 @@ def test_list_item_shows_classification_schedule_and_curriculum_count(
                 "slug": "파이썬-기초",
                 "title": "파이썬 기초",
                 "summary": "파이썬 기초 요약",
-                "image": "http://testserver/media/courses/cover.png",
+                "image": None,
+                "image_srcset": "",
                 "category": {"slug": "웹-개발", "name": "웹 개발"},
                 "level": "BEGINNER",
                 "level_label": "초급",
@@ -454,6 +454,7 @@ def test_detail_returns_course_with_curriculum_in_order(
         "summary": "파이썬 기초 요약",
         "description": "파이썬 기초 설명",
         "image": None,
+        "image_srcset": "",
         "category": {"slug": "프로그래밍", "name": "프로그래밍"},
         "level": "INTRODUCTORY",
         "level_label": "입문",
@@ -467,6 +468,34 @@ def test_detail_returns_course_with_curriculum_in_order(
             {"title": "함수", "description": ""},
         ],
     }
+
+
+@pytest.mark.django_db
+def test_course_offers_resized_images_for_srcset(
+    client: Client, course_with_image: Course, course_detail_url: Callable[[str], str]
+) -> None:
+    response = client.get(course_detail_url(course_with_image.slug))
+
+    body = response.json()
+    assert body["image"] == "/media/courses/cover-1280w.jpg"
+    assert body["image_srcset"] == (
+        "/media/courses/cover-480w.jpg 480w, "
+        "/media/courses/cover-960w.jpg 960w, "
+        "/media/courses/cover-1280w.jpg 1280w"
+    )
+
+
+@pytest.mark.django_db
+def test_image_without_variants_is_offered_as_original(
+    client: Client, make_course: Callable[..., Course]
+) -> None:
+    course = make_course("파이썬 기초")
+    Course.objects.filter(pk=course.pk).update(image="courses/cover.png")
+
+    response = client.get(LIST_URL)
+
+    item = response.json()["results"][0]
+    assert (item["image"], item["image_srcset"]) == ("/media/courses/cover.png", "")
 
 
 @pytest.mark.django_db

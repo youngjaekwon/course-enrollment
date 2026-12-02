@@ -29,7 +29,7 @@
                     id="apply-course-label"
                     data-course-label>{% if submitted %}신청한 교육{% else %}신청할 교육{% endif %}</h2>
                 <div class="apply-course__image">
-                    {% include "components/thumbnail.html" with image=course.image only %}
+                    {% include "components/thumbnail.html" with src=course.image_src srcset=course.image_srcset sizes="(min-width: 768px) 160px, 96px" only %}
                 </div>
                 <strong class="apply-course__title">{{ course.title }}</strong>
                 <p class="apply-course__meta">{% if course.category %}{{ course.category.name }} | {% endif %}{% if course.level %}{{ course.get_level_display }} | {% endif %}{{ course.get_delivery_mode_display }}</p>

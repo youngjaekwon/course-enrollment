@@ -1,22 +1,31 @@
 import datetime as dt
 import math
+from functools import partial
+from io import BytesIO
+from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Self
 
 from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
 from django.db import models, transaction
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.text import slugify
+from PIL import Image, ImageOps
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Iterator
 
     from django.db.models.base import ModelBase
+    from django.db.models.fields.files import FieldFile
 
 SLUG_MAX_LENGTH = 100
 CLOSING_SOON_DAYS = 7
 DAYS_PER_WEEK = 7
 RELATED_COURSE_LIMIT = 4
+IMAGE_WIDTHS = (480, 960, 1280)
+IMAGE_ASPECT_RATIO = 16 / 9
+IMAGE_QUALITY = 82
 
 
 def slugify_title(title: str) -> str:
@@ -33,6 +42,23 @@ def validate_unchanged_by_slugify(slug: str) -> None:
     if slugify_title(slug) != slug:
         message = "소문자, 숫자, 한글을 하이픈 하나로 이어 적어야 합니다."
         raise ValidationError(message)
+
+
+def resized_images(image: FieldFile) -> Iterator[tuple[int, str, ContentFile[bytes]]]:
+    with Image.open(image) as original:
+        upright = ImageOps.exif_transpose(original)
+        transparent = upright.has_transparency_data
+        image_format, mode, extension = (
+            ("PNG", "RGBA", "png") if transparent else ("JPEG", "RGB", "jpg")
+        )
+        icc_profile = original.info.get("icc_profile") if upright.mode == mode else None
+        converted = upright.convert(mode)
+        largest = min(upright.width, round(upright.height * IMAGE_ASPECT_RATIO))
+        for width in sorted({min(width, largest) for width in IMAGE_WIDTHS}):
+            buffer = BytesIO()
+            resized = ImageOps.fit(converted, (width, round(width / IMAGE_ASPECT_RATIO)))
+            resized.save(buffer, image_format, quality=IMAGE_QUALITY, icc_profile=icc_profile)
+            yield width, f"{width}w.{extension}", ContentFile(buffer.getvalue())
 
 
 def closing_soon_condition() -> models.Q:
@@ -128,6 +154,7 @@ class Course(models.Model):
     summary = models.CharField("요약", max_length=200)
     description = models.TextField("교육 소개")
     image = models.ImageField("이미지", upload_to="courses/", blank=True)
+    image_variants = models.JSONField("줄인 이미지", default=list, editable=False)
     is_active = models.BooleanField("공개", default=True)
     category = models.ForeignKey(
         Category, on_delete=models.PROTECT, null=True, related_name="courses", verbose_name="분야"
@@ -186,16 +213,30 @@ class Course(models.Model):
     ) -> None:
         if not self.slug:
             self.slug = self._unique_slug_from_title()
-        image_before_save = self._stored_image_name()
+        stored = Course.objects.only("image", "image_variants").filter(pk=self.pk).first()
+        image_changed = self.image.name != (stored.image.name if stored else "")
+        if image_changed:
+            self.image_variants = self._save_image_variants() if self.image else []
         super().save(
             force_insert=force_insert,
             force_update=force_update,
             using=using,
             update_fields=update_fields,
         )
-        if image_before_save and image_before_save != self._stored_image_name():
-            storage = self.image.storage
-            transaction.on_commit(lambda: storage.delete(image_before_save), robust=True)
+        if stored and image_changed:
+            stored.delete_image_files_on_commit()
+
+    @property
+    def image_src(self) -> str | None:
+        if self.image_variants:
+            _, largest = self.image_variants[-1]
+            return self.image.storage.url(largest)
+        return self.image.url if self.image else None
+
+    @property
+    def image_srcset(self) -> str:
+        storage = self.image.storage
+        return ", ".join(f"{storage.url(name)} {width}w" for width, name in self.image_variants)
 
     @property
     def duration_label(self) -> str:
@@ -223,8 +264,20 @@ class Course(models.Model):
     def is_closing_soon(self) -> bool:
         return 0 <= self.days_until_deadline <= CLOSING_SOON_DAYS
 
-    def _stored_image_name(self) -> str:
-        return Course.objects.filter(pk=self.pk).values_list("image", flat=True).first() or ""
+    def delete_image_files_on_commit(self) -> None:
+        if not self.image:
+            return
+        storage = self.image.storage
+        for name in (self.image.name, *(name for _, name in self.image_variants)):
+            transaction.on_commit(partial(storage.delete, name), robust=True)
+
+    def _save_image_variants(self) -> list[tuple[int, str]]:
+        stem = PurePosixPath(str(self.image)).stem
+        field, storage = self.image.field, self.image.storage
+        return [
+            (width, storage.save(field.generate_filename(self, f"{stem}-{suffix}"), content))
+            for width, suffix, content in resized_images(self.image)
+        ]
 
     def _unique_slug_from_title(self) -> str:
         base = slugify_title(self.title)

@@ -73,9 +73,15 @@ function relativeUrl(url) {
   return pathname + search;
 }
 
-function thumbnailImage(src) {
+const THUMBNAIL_SIZES = "(min-width: 1024px) 200px, (min-width: 768px) 160px, 120px";
+
+function thumbnailImage(course) {
   const image = document.createElement("img");
-  Object.assign(image, { className: "thumbnail", src, width: 320, height: 180, alt: "", loading: "lazy" });
+  Object.assign(image, { className: "thumbnail", width: 320, height: 180, alt: "", loading: "lazy" });
+  if (course.image_srcset) {
+    Object.assign(image, { srcset: course.image_srcset, sizes: THUMBNAIL_SIZES });
+  }
+  image.src = course.image;
   return image;
 }
 
@@ -100,7 +106,7 @@ function courseRow(course, number) {
   }
   row.querySelector("[data-closing-soon]").hidden = !course.is_closing_soon;
   if (course.image) {
-    row.querySelector(".thumbnail").replaceWith(thumbnailImage(course.image));
+    row.querySelector(".thumbnail").replaceWith(thumbnailImage(course));
   }
   return row;
 }

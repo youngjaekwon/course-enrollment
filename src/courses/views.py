@@ -102,6 +102,6 @@ def course_detail(request: HttpRequest, slug: str) -> HttpResponse:
         "related_courses": Course.objects.related_to(course),
         "categories": Category.objects.all(),
         "page_url": request.build_absolute_uri(request.path),
-        "image_url": request.build_absolute_uri(course.image.url) if course.image else "",
+        "image_url": request.build_absolute_uri(course.image_src) if course.image else "",
     }
     return render(request, "courses/detail.html", context)

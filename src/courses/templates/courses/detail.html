@@ -48,7 +48,7 @@
                         data-share>{% include "components/icon.html" with name="share" only %}</button>
             </div>
             <div class="course-detail__image">
-                {% include "components/thumbnail.html" with image=course.image only %}
+                {% include "components/thumbnail.html" with src=course.image_src srcset=course.image_srcset sizes="(min-width: 1024px) 480px, (min-width: 768px) 340px, 100vw" only %}
             </div>
             <div class="card course-detail__info">
                 <dl class="info-list course-detail__facts">
@@ -156,7 +156,7 @@
             <div class="course-detail__section-body">
                 <ul class="course-detail__related">
                     {% for related in related_courses %}<li><a class="course-detail__related-link"
-                                                               href="{% url 'courses:detail' related.slug %}">{% include "components/thumbnail.html" with image=related.image lazy=True only %}<span class="course-detail__related-title">{{ related.title }}</span><span class="course-detail__related-meta">{{ related.category.name }}{% if related.level %} | {{ related.get_level_display }}{% endif %}</span></a></li>
+                                                               href="{% url 'courses:detail' related.slug %}">{% include "components/thumbnail.html" with src=related.image_src srcset=related.image_srcset sizes="(min-width: 1024px) 250px, (min-width: 768px) 170px, 150px" lazy=True only %}<span class="course-detail__related-title">{{ related.title }}</span><span class="course-detail__related-meta">{{ related.category.name }}{% if related.level %} | {{ related.get_level_display }}{% endif %}</span></a></li>
     {% endfor %}
     </ul>
     </div>

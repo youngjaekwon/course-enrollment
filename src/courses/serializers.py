@@ -38,6 +38,19 @@ class CurriculumItemSerializer(serializers.ModelSerializer[CurriculumItem]):
 
 
 class CourseSummarySerializer(serializers.ModelSerializer[Course]):
+    image = serializers.CharField(
+        source="image_src",
+        read_only=True,
+        allow_null=True,
+        help_text=(
+            "줄인 이미지 가운데 가장 큰 것의 주소입니다. "
+            "줄인 이미지가 없으면 원본 주소이고, 이미지가 없으면 null입니다."
+        ),
+    )
+    image_srcset = serializers.CharField(
+        read_only=True,
+        help_text="`<img srcset>`에 넣는 줄인 이미지 주소와 폭입니다. 없으면 빈 문자열입니다.",
+    )
     category = CategorySerializer(read_only=True)
     level_label = serializers.CharField(source="get_level_display", read_only=True)
     delivery_mode_label = serializers.CharField(source="get_delivery_mode_display", read_only=True)
@@ -63,6 +76,7 @@ class CourseSummarySerializer(serializers.ModelSerializer[Course]):
             "title",
             "summary",
             "image",
+            "image_srcset",
             "category",
             "level",
             "level_label",
@@ -90,6 +104,7 @@ class CourseDetailSerializer(CourseSummarySerializer):
             "summary",
             "description",
             "image",
+            "image_srcset",
             "category",
             "level",
             "level_label",

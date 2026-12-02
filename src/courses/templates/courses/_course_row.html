@@ -8,7 +8,9 @@
        href="{{ detail_url }}"
        tabindex="-1"
        aria-hidden="true"
-       data-detail-link>{% include "components/thumbnail.html" with image=course.image lazy=lazy only %}</a>
+       data-detail-link>
+        {% include "components/thumbnail.html" with src=course.image_src srcset=course.image_srcset sizes="(min-width: 1024px) 200px, (min-width: 768px) 160px, 120px" lazy=lazy only %}
+    </a>
     <div class="course-row__body">
         <div class="tags course-row__tags">{% if not course or course.category %}<span class="tag" data-slot="category">{{ course.category.name }}</span>{% endif %}{% if not course or course.delivery_mode %}<span class="tag" data-slot="delivery_mode">{{ course.get_delivery_mode_display }}</span>{% endif %}{% if not course or course.is_closing_soon %}<span class="tag tag--urgent" data-closing-soon>마감 임박</span>{% endif %}</div>
         <a class="course-row__title"

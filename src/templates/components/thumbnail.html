@@ -1,6 +1,6 @@
-{% if image %}
+{% if src %}
     <img class="thumbnail"
-         src="{{ image.url }}"
+         src="{{ src }}"{% if srcset %} srcset="{{ srcset }}" sizes="{{ sizes }}"{% endif %}
          width="320"
          height="180"
          alt="{{ alt|default:'' }}"{% if lazy %} loading="lazy"{% endif %}>

@@ -59,6 +59,7 @@
 | [0051](0051-course-slug-entered-by-operator.md) | 교육 slug: 만들 때 운영자가 정할 수 있고, 비우면 제목으로 만듦 | 승인 |
 | [0052](0052-dummy-data-command.md) | 더미 데이터: 실행한 날 기준으로 만드는 관리 명령, 가짜 값은 Faker | 승인 |
 | [0053](0053-contact-date-range-and-apply-done-address.md) | 연락 가능 날짜는 교육 시작일까지, 신청 완료 화면은 따로 주소를 둠 | 승인 |
+| [0054](0054-course-image-variants.md) | 교육 이미지: 저장할 때 16:9로 잘라 줄인 파일을 따로 만들고, 화면은 `srcset`으로 고름 | 승인 |
 
 ## 템플릿
 
