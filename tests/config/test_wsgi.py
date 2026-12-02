@@ -5,23 +5,14 @@ from urllib.parse import unquote_to_bytes
 from wsgiref.util import setup_testing_defaults
 
 import pytest
-from django.core.signals import request_started
-from django.db import close_old_connections
 from django.urls import reverse
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable
 
     from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
     from courses.models import Course
-
-
-@pytest.fixture
-def kept_db_connection() -> Iterator[None]:
-    request_started.disconnect(close_old_connections)
-    yield
-    request_started.connect(close_old_connections)
 
 
 @pytest.mark.django_db

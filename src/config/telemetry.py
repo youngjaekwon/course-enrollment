@@ -2,6 +2,7 @@ import os
 import re
 from typing import TYPE_CHECKING
 
+import sentry_sdk
 from django.urls import Resolver404, resolve
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
@@ -13,11 +14,16 @@ from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 from opentelemetry.sdk.metrics.view import ExplicitBucketHistogramAggregation, View
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import ReadableSpan
+from sentry_sdk.integrations.redis import RedisIntegration
 
 if TYPE_CHECKING:
     from django.http import HttpRequest
+    from sentry_sdk.types import Event, Hint
     from structlog.typing import EventDict, WrappedLogger
 
+FILTERED = "[FILTERED]"
+SEARCH_PARAMETERS = ["search", "q"]
+CLIENT_ADDRESS_HEADERS = ["forwarded", "-ip", "remote-", "via", "-user"]
 SEARCH_VALUE = re.compile(r"(?:(?<=[?&]search=)|(?<=[?&]q=))[^&#\s\"]*")
 LOGGED_URL_KEYS = ("event", "request")
 DURATION_METRIC_ATTRIBUTES = "opentelemetry-instrumentor-django.duration_attr_key"
@@ -47,7 +53,7 @@ TASK_RUNTIME_VIEW = View(
 
 
 def redact_search(text: str) -> str:
-    return SEARCH_VALUE.sub("[FILTERED]", text)
+    return SEARCH_VALUE.sub(FILTERED, text)
 
 
 def start_telemetry(service_name: str) -> None:
@@ -64,6 +70,31 @@ def start_telemetry(service_name: str) -> None:
             views=[TASK_RUNTIME_VIEW],
         )
     )
+
+
+def start_error_reporting(dsn: str, environment: str) -> None:
+    if not dsn:
+        return
+    sentry_sdk.init(
+        dsn=dsn,
+        environment=environment,
+        data_collection={
+            "user_info": False,
+            "http_bodies": [],
+            "http_headers": {"request": {"mode": "denylist", "terms": CLIENT_ADDRESS_HEADERS}},
+            "url_query_params": {"mode": "denylist", "terms": SEARCH_PARAMETERS},
+            "database_query_data": False,
+            "stack_frame_variables": False,
+        },
+        disabled_integrations=[RedisIntegration()],
+        before_send=hide_exception_messages,
+    )
+
+
+def hide_exception_messages(event: Event, _: Hint) -> Event:
+    for exception in event.get("exception", {}).get("values", []):
+        exception["value"] = FILTERED
+    return event
 
 
 def hide_search_and_unrouted_address(span: trace.Span, request: HttpRequest) -> None:

@@ -50,6 +50,17 @@ GOOGLE_SHEETS_SPREADSHEET_ID=<스프레드시트 주소 /d/와 /edit 사이의 �
 
 연동이 없어도 `GET /api/admin/applications/export.csv`로 같은 조건의 신청 목록을 CSV 파일로 받을 수 있습니다.
 
+## Sentry 연동 (선택)
+
+`SENTRY_DSN`을 넣으면 web, worker, beat의 오류를 [sentry.io](https://sentry.io/)로 보냅니다. 비워 두면 Sentry는 켜지지 않습니다. 신청자의 개인정보는 요청 본문, 오류 지점의 변수, SQL 값, 예외 메시지, 검색어, 클라이언트 IP 어디에도 실어 보내지 않습니다([ADR 0055](docs/adr/0055-sentry-error-reporting.md)).
+
+1. sentry.io에서 Django 프로젝트를 만듭니다.
+2. **Settings → Projects → (프로젝트) → Client Keys (DSN)**의 DSN을 `.env`에 넣고 `make up`으로 다시 실행합니다.
+
+```bash
+SENTRY_DSN=https://<key>@o<orgId>.ingest.<지역>.sentry.io/<projectId>
+```
+
 ## 명령
 
 | 명령 | 용도 |
@@ -71,13 +82,17 @@ GOOGLE_SHEETS_SPREADSHEET_ID=<스프레드시트 주소 /d/와 /edit 사이의 �
 | 메일 | SMTP, Mailpit(로컬에서 메일 서버 대신) |
 | 파일 저장소 | 로컬 디스크(개발), Amazon S3(운영), SeaweedFS(로컬에서 S3 대신) |
 | 서버 | Nginx, Gunicorn |
-| 관측성 | django-structlog(JSON 로그), OpenTelemetry, Grafana, Prometheus, Tempo, Loki, Alloy |
+| 관측성 | django-structlog(JSON 로그), OpenTelemetry, Grafana, Prometheus, Tempo, Loki, Alloy, Sentry(선택) |
 | 실행 환경 | Docker Compose, uv |
 | 품질 | ruff, mypy (django-stubs), import-linter, pytest, pre-commit, GitHub Actions |
 
 ## 설계 의도
 
 결정과 그 이유는 [docs/adr](docs/adr/README.md)에 기록했습니다. 테스트 작성 규칙은 [docs/testing.md](docs/testing.md)에 있습니다.
+
+## 배포 계획
+
+AWS 서울 리전에서 ECS Fargate(Nginx + Gunicorn, Celery worker, beat), RDS PostgreSQL, ElastiCache, S3, SES, ALB를 씁니다. 예상 트래픽(교육 20개 × 신청자 100명)과 부하 테스트 측정값으로 정한 크기, 구성도, 실제로 배포할 때 바꿀 것은 [ADR 0056](docs/adr/0056-aws-deployment-architecture.md)에 있습니다.
 
 ## 진행 상황
 

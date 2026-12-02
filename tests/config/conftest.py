@@ -1,6 +1,8 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from django.core.signals import request_started
+from django.db import close_old_connections
 from opentelemetry.instrumentation.django import DjangoInstrumentor
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
@@ -22,3 +24,10 @@ def exported_spans() -> Iterator[InMemorySpanExporter]:
     )
     yield exporter
     DjangoInstrumentor().uninstrument()
+
+
+@pytest.fixture
+def kept_db_connection() -> Iterator[None]:
+    request_started.disconnect(close_old_connections)
+    yield
+    request_started.connect(close_old_connections)

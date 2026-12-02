@@ -142,7 +142,7 @@ SPECTACULAR_SETTINGS = {
 EMAIL_HOST = env.str("EMAIL_HOST", default="localhost")
 EMAIL_PORT = env.int("EMAIL_PORT", default=25)
 EMAIL_TIMEOUT = 10
-DEFAULT_FROM_EMAIL = "아카데미 <no-reply@academy.example>"
+DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="아카데미 <no-reply@academy.example>")
 
 CONTACT_EMAIL = "help@academy.example"
 CONTACT_PHONE = "02-0000-0000"
@@ -155,6 +155,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 GOOGLE_SERVICE_ACCOUNT_KEY = env.str("GOOGLE_SERVICE_ACCOUNT_JSON", default="")
 GOOGLE_SHEETS_SPREADSHEET_ID = env.str("GOOGLE_SHEETS_SPREADSHEET_ID", default="")
+
+SENTRY_DSN = env.str("SENTRY_DSN", default="")
 
 
 shared_log_processors: list[structlog.typing.Processor] = [

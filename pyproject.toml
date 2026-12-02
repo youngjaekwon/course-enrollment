@@ -25,6 +25,7 @@ dependencies = [
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.9",
     "redis>=8.2.0",
+    "sentry-sdk>=3.0.2",
 ]
 
 [dependency-groups]

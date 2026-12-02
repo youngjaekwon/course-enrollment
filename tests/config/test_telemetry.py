@@ -1,7 +1,16 @@
+import io
+import json
+import re
 from collections import Counter
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
+from wsgiref.util import setup_testing_defaults
 
 import pytest
+import sentry_sdk
+from django.conf import settings
+from django.core.handlers.wsgi import WSGIHandler
+from django.db import connection
 from django.urls import reverse
 from opentelemetry import trace
 from opentelemetry.instrumentation.celery import CeleryInstrumentor
@@ -11,14 +20,23 @@ from opentelemetry.sdk.trace import TracerProvider
 from structlog import get_logger
 from structlog.testing import capture_logs
 
-from config.telemetry import TASK_RUNTIME_VIEW, add_trace_ids, redact_logged_urls
+from config.telemetry import (
+    TASK_RUNTIME_VIEW,
+    add_trace_ids,
+    redact_logged_urls,
+    start_error_reporting,
+)
 from notifications.tasks import resend_unsent_confirmation_mails
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
     from django.test import Client
     from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+    from sentry_sdk.envelope import Envelope
+    from sentry_sdk.types import Event
+
+    from courses.models import Course
 
 SEARCH_TERM = "9876-5432"
 SEARCH_URL = f"{reverse('applications:api-admin-list')}?status=RECEIVED&search={SEARCH_TERM}"
@@ -27,6 +45,10 @@ ADMIN_SEARCH_URL = (
 )
 UNROUTED_SEARCH_URL = SEARCH_URL.replace("/?", "?", 1)
 COURSE_SEARCH_URL = f"{reverse('courses:list')}?search={SEARCH_TERM}"
+CREATE_URL = reverse("applications:api-create")
+SENTRY_TEST_DSN = "https://public@sentry.invalid/1"
+CLIENT_ADDRESS = "203.0.113.7"
+PERSONAL_FIELDS = ("name", "phone", "email", "postal_code", "address", "address_detail")
 
 
 def request_counts_by_metric_target(metric_reader: InMemoryMetricReader) -> Counter[object]:
@@ -51,6 +73,64 @@ def task_runtime_points(metric_reader: InMemoryMetricReader) -> list[HistogramDa
         if metric.name == "flower.task.runtime.seconds" and isinstance(metric.data, Histogram)
         for point in metric.data.data_points
     ]
+
+
+def wsgi_request(method: str, url: str, *, body: bytes = b"", cookie: str = "") -> str:
+    path, _, query = url.partition("?")
+    environ = {
+        "REQUEST_METHOD": method,
+        "PATH_INFO": path,
+        "QUERY_STRING": query,
+        "HTTP_HOST": "testserver",
+        "HTTP_COOKIE": cookie,
+        "HTTP_X_FORWARDED_FOR": CLIENT_ADDRESS,
+        "CONTENT_TYPE": "application/json",
+        "CONTENT_LENGTH": str(len(body)),
+        "wsgi.input": io.BytesIO(body),
+    }
+    setup_testing_defaults(environ)
+    start_response = Mock()
+    list(WSGIHandler()(environ, start_response))
+    return str(start_response.call_args.args[0])
+
+
+def reported_personal_values(event: Event, payload: dict[str, object]) -> list[object]:
+    reported = json.dumps(event, ensure_ascii=False)
+    return [
+        payload[field]
+        for field in PERSONAL_FIELDS
+        if re.search(rf"\b{re.escape(str(payload[field]))}\b", reported)
+    ]
+
+
+@pytest.fixture
+def sentry_events(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[Event]]:
+    start_error_reporting(SENTRY_TEST_DSN, environment="test")
+    client = sentry_sdk.get_client()
+    events: list[Event] = []
+
+    def capture(envelope: Envelope) -> None:
+        if event := envelope.get_event():
+            events.append(event)
+
+    monkeypatch.setattr(client.transport, "capture_envelope", capture)
+    yield events
+    client.close()
+    sentry_sdk.get_global_scope().set_client(None)
+
+
+@pytest.fixture
+def applications_rejected_by_database() -> None:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "ALTER TABLE applications_application ADD CONSTRAINT rejects_every_row CHECK (false)"
+        )
+
+
+@pytest.fixture
+def applications_table_unavailable() -> None:
+    with connection.cursor() as cursor:
+        cursor.execute("ALTER TABLE applications_application RENAME TO applications_unavailable")
 
 
 @pytest.fixture
@@ -151,3 +231,45 @@ def test_fast_task_runtime_is_counted_in_a_bucket_below_one_second(
     [point] = task_runtime_points(task_metric_reader)
     filled_bucket = next(index for index, count in enumerate(point.bucket_counts) if count)
     assert point.explicit_bounds[filled_bucket] < 1
+
+
+def test_error_reporting_stays_off_without_dsn() -> None:
+    start_error_reporting("", environment="test")
+
+    assert not sentry_sdk.is_initialized()
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("kept_db_connection", "applications_rejected_by_database")
+def test_error_event_of_failed_application_carries_no_personal_data(
+    course: Course,
+    application_payload: Callable[..., dict[str, object]],
+    sentry_events: list[Event],
+) -> None:
+    payload = application_payload(course)
+
+    status = wsgi_request("POST", CREATE_URL, body=json.dumps(payload).encode())
+
+    assert status == "500 Internal Server Error"
+    [event] = sentry_events
+    assert [each["type"] for each in event["exception"]["values"]] == [
+        "CheckViolation",
+        "IntegrityError",
+    ]
+    assert reported_personal_values(event, payload) == []
+    assert CLIENT_ADDRESS not in json.dumps(event)
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("kept_db_connection", "applications_table_unavailable")
+def test_error_event_hides_search_term_but_keeps_other_query(
+    staff_client: Client, sentry_events: list[Event]
+) -> None:
+    session_id = staff_client.cookies[settings.SESSION_COOKIE_NAME].value
+
+    status = wsgi_request("GET", SEARCH_URL, cookie=f"{settings.SESSION_COOKIE_NAME}={session_id}")
+
+    assert status == "500 Internal Server Error"
+    [event] = sentry_events
+    assert SEARCH_TERM not in json.dumps(event)
+    assert event["request"]["query_string"] == "status=RECEIVED&search=%5BFiltered%5D"
