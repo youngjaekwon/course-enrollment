@@ -110,6 +110,20 @@ def test_done_page_shows_receipt_notice_without_form(
     assert "모집이 마감된 교육입니다." not in page
 
 
+@pytest.mark.parametrize(
+    ("page_url", "heading"),
+    [(apply_url, "신청서 작성"), (done_url, "신청 완료")],
+    ids=["form", "done"],
+)
+def test_apply_and_done_pages_have_their_own_title_and_heading(
+    client: Client, course: Course, page_url: Callable[[Course], str], heading: str
+) -> None:
+    page = client.get(page_url(course)).content.decode()
+
+    assert f"<title>{heading}: 파이썬 입문 | 아카데미</title>" in page
+    assert len(re.findall(rf"<h1 [^>]*>{heading}</h1>", page)) == 2
+
+
 def test_apply_form_names_done_page_address(client: Client, course: Course) -> None:
     page = client.get(apply_url(course)).content.decode()
 

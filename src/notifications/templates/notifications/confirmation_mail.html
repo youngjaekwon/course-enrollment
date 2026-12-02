@@ -54,7 +54,9 @@
                padding: 0 0 0 20px;
                font-size: 15px;
                line-height: 1.7">
-        <li>연락 가능 날짜 당일 아침에 안내 메일을 한 번 더 보내 드립니다.</li>
-        <li>같은 날 담당자가 신청서에 적으신 전화번호로 연락드립니다.</li>
+        {% if not application.contact_date_is_submission_day %}
+            <li>연락 가능 날짜 당일 아침에 안내 메일을 한 번 더 보내 드립니다.</li>
+        {% endif %}
+        <li>연락 가능 날짜에 담당자가 신청서에 적으신 전화번호로 연락드립니다.</li>
     </ul>
 {% endblock %}

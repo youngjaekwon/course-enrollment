@@ -88,7 +88,9 @@ function courseRow(course, number) {
   const row = cloneTemplate("course-row", {
     number: `${number}.`,
     title: course.title,
-    meta: [course.level_label, course.duration_label, `${course.curriculum_count}개 과정`].filter(Boolean).join(" | "),
+    meta: [course.level_label, course.duration_label, course.curriculum_count && `${course.curriculum_count}개 과정`]
+      .filter(Boolean)
+      .join(" | "),
     summary: course.summary,
     deadline: koreanDate(course.recruitment_deadline, { omitCurrentYear: true }),
     d_day: course.d_day_label,

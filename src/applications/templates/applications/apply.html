@@ -1,6 +1,6 @@
 {% extends "layouts/public.html" %}
 {% load static frontend %}
-{% block title %}신청서 작성: {{ course.title }}{% endblock %}
+{% block title %}{% if submitted %}신청 완료{% else %}신청서 작성{% endif %}: {{ course.title }}{% endblock %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block styles %}
     <link rel="stylesheet" href="{% static 'applications/apply.css' %}">
@@ -15,13 +15,14 @@
        href="{% url 'courses:detail' course.slug %}"
        aria-label="뒤로 가기">{% include "components/icon.html" with name="chevron-left" size=24 only %}</a>
 {% endblock %}
-{% block header_title %}<h1 class="site-header__title">신청서 작성</h1>{% endblock %}
+{% block header_title %}<h1 class="site-header__title"
+                            data-page-heading>{% if submitted %}신청 완료{% else %}신청서 작성{% endif %}</h1>{% endblock %}
 {% block header_end %}{% endblock %}
 {% block content %}
     {% url 'courses:detail' course.slug as course_url %}
     <div class="apply">
         <div class="apply__heading">
-            <h1 class="apply__title">신청서 작성</h1>
+            <h1 class="apply__title" data-page-heading>{% if submitted %}신청 완료{% else %}신청서 작성{% endif %}</h1>
         </div>
         <div class="apply__layout">
             <aside class="card apply-course" aria-labelledby="apply-course-label">

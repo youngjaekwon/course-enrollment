@@ -64,7 +64,7 @@ def test_confirmation_mail_summarizes_application_and_how_to_change_it(
     settings.SITE_URL = "https://academy.example"
     application = make_application(course, "hong@example.com", address_detail="3층")
     Application.objects.filter(pk=application.pk).update(created_at=SUBMITTED_AT)
-    course_url = f"https://academy.example/courses/{course.slug}/"
+    course_url = iri_to_uri(f"https://academy.example/courses/{course.slug}/")
 
     send_confirmation_mail.delay(application.pk)
 
@@ -79,8 +79,32 @@ def test_confirmation_mail_summarizes_application_and_how_to_change_it(
         assert "2026년 12월 1일(화) 14:05" in body
         assert settings.CONTACT_EMAIL in body
         assert settings.CONTACT_PHONE in body
-    assert course_url in mail.body
-    assert f'href="{iri_to_uri(course_url)}"' in html
+    assert f"교육 소개 보기: {course_url}\n" in mail.body
+    assert f'href="{course_url}"' in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("contact_date", "promises_reminder"),
+    [(CONTACT_DAY_IN_SEOUL, False), (CONTACT_DAY_IN_SEOUL + dt.timedelta(days=1), True)],
+)
+def test_confirmation_mail_promises_reminder_only_when_contact_date_is_after_submission_day(
+    course: Course,
+    make_application: Callable[..., Application],
+    mailoutbox: list[EmailMessage],
+    contact_date: dt.date,
+    *,
+    promises_reminder: bool,
+) -> None:
+    application = make_application(course, "hong@example.com", contact_date=contact_date)
+    Application.objects.filter(pk=application.pk).update(created_at=SUBMITTED_AT)
+
+    send_confirmation_mail.delay(application.pk)
+
+    [mail] = mailoutbox
+    for body in (mail.body, html_body(mail)):
+        assert ("안내 메일을 한 번 더 보내 드립니다." in body) is promises_reminder
+        assert "연락 가능 날짜에 담당자가 신청서에 적으신 전화번호로 연락드립니다." in body
 
 
 @pytest.mark.django_db
