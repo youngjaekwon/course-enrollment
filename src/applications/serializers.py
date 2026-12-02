@@ -43,6 +43,7 @@ applications_created = metrics.get_meter(__name__).create_counter(
 class ApplicationSerializer(serializers.ModelSerializer[Application]):
     course = serializers.SlugRelatedField(
         slug_field="slug",
+        label="교육",
         queryset=Course.objects.active(),
         error_messages={"does_not_exist": "신청할 수 없는 교육입니다."},
     )
@@ -128,7 +129,7 @@ class ApplicationSerializer(serializers.ModelSerializer[Application]):
 
 
 class AdminApplicationSerializer(serializers.ModelSerializer[Application]):
-    course = serializers.SlugRelatedField[Course](slug_field="slug", read_only=True)
+    course = serializers.SlugRelatedField[Course](slug_field="slug", label="교육", read_only=True)
     course_title = serializers.CharField(source="course.title", read_only=True)
 
     class Meta:
@@ -223,6 +224,7 @@ class AdminApplicationCountFilterSerializer(QueryFilterSerializer):
     )
     course = serializers.SlugRelatedField(
         slug_field="slug",
+        label="교육",
         queryset=Course.objects.all(),
         required=False,
         help_text="교육 slug입니다. 비공개이거나 모집이 끝난 교육도 고를 수 있습니다.",

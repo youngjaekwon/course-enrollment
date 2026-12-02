@@ -20,11 +20,16 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from config.health import healthz
-from config.views import component_catalog
+from config.views import component_catalog, first_manage_page
+
+ADMIN_SITE_NAME = "아카데미 관리자"
+
+admin.site.site_header = admin.site.site_title = admin.site.index_title = ADMIN_SITE_NAME
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("healthz", healthz, name="healthz"),
+    path("manage/", first_manage_page, name="manage"),
     path("_components/", component_catalog, {"layout": "public"}, name="component-catalog"),
     path(
         "_components/manage/",

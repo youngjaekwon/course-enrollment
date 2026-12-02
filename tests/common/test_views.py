@@ -2,10 +2,11 @@ import re
 from typing import TYPE_CHECKING
 
 import pytest
-from django.contrib.auth.models import Permission
 from django.urls import reverse
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from django.contrib.auth.models import User
     from django.test import Client
 
@@ -15,14 +16,6 @@ MANAGE_PAGES = [
 ]
 MANAGE_PAGE_IDS = ["applications", "exports"]
 MANAGE_URL_NAMES = [url_name for url_name, _ in MANAGE_PAGES]
-
-
-def user_with_permissions(
-    django_user_model: type[User], *codenames: str, is_staff: bool = True
-) -> User:
-    user = django_user_model.objects.create_user("manager", is_staff=is_staff)
-    user.user_permissions.set(Permission.objects.filter(codename__in=codenames))
-    return user
 
 
 @pytest.mark.django_db
@@ -41,14 +34,14 @@ def test_anonymous_user_is_sent_to_login(client: Client, url_name: str) -> None:
 @pytest.mark.parametrize("missing", ["permission", "staff"])
 def test_user_without_staff_and_view_permission_sees_forbidden_page(
     client: Client,
-    django_user_model: type[User],
+    make_manager: Callable[..., User],
     url_name: str,
     permission: str,
     missing: str,
 ) -> None:
     lacks_staff = missing == "staff"
     granted = (permission,) if lacks_staff else ()
-    client.force_login(user_with_permissions(django_user_model, *granted, is_staff=not lacks_staff))
+    client.force_login(make_manager(*granted, is_staff=not lacks_staff))
 
     response = client.get(reverse(url_name))
 
@@ -61,9 +54,9 @@ def test_user_without_staff_and_view_permission_sees_forbidden_page(
 @pytest.mark.django_db
 @pytest.mark.parametrize(("url_name", "permission"), MANAGE_PAGES, ids=MANAGE_PAGE_IDS)
 def test_staff_with_view_permission_opens_page(
-    client: Client, django_user_model: type[User], url_name: str, permission: str
+    client: Client, make_manager: Callable[..., User], url_name: str, permission: str
 ) -> None:
-    client.force_login(user_with_permissions(django_user_model, permission))
+    client.force_login(make_manager(permission))
 
     response = client.get(reverse(url_name))
 
@@ -72,9 +65,9 @@ def test_staff_with_view_permission_opens_page(
 
 @pytest.mark.django_db
 def test_menu_shows_only_pages_the_staff_can_open(
-    client: Client, django_user_model: type[User]
+    client: Client, make_manager: Callable[..., User]
 ) -> None:
-    client.force_login(user_with_permissions(django_user_model, "view_application"))
+    client.force_login(make_manager("view_application"))
 
     page = client.get(reverse("applications:manage-list")).content.decode()
 
@@ -86,11 +79,9 @@ def test_menu_shows_only_pages_the_staff_can_open(
 
 @pytest.mark.django_db
 def test_menu_links_course_admin_to_staff_who_manage_courses(
-    client: Client, django_user_model: type[User]
+    client: Client, make_manager: Callable[..., User]
 ) -> None:
-    client.force_login(
-        user_with_permissions(django_user_model, "view_sheetsexport", "change_course")
-    )
+    client.force_login(make_manager("view_sheetsexport", "change_course"))
 
     page = client.get(reverse("exports:manage-list")).content.decode()
 
@@ -101,9 +92,9 @@ def test_menu_links_course_admin_to_staff_who_manage_courses(
 
 @pytest.mark.django_db
 def test_logging_out_from_manage_page_returns_to_course_list(
-    client: Client, django_user_model: type[User]
+    client: Client, make_manager: Callable[..., User]
 ) -> None:
-    client.force_login(user_with_permissions(django_user_model, "view_application"))
+    client.force_login(make_manager("view_application"))
     page = client.get(reverse("applications:manage-list")).content.decode()
     logout_next = re.findall(r'<input type="hidden" name="next" value="([^"]+)">', page)
 

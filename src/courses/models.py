@@ -48,13 +48,14 @@ def search_condition(terms: Iterable[str]) -> models.Q:
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=50, unique=True)
-    slug = models.SlugField(max_length=50, unique=True, allow_unicode=True)
-    order = models.PositiveIntegerField(default=0)
+    name = models.CharField("이름", max_length=50, unique=True)
+    slug = models.SlugField("슬러그", max_length=50, unique=True, allow_unicode=True)
+    order = models.PositiveIntegerField("순서", default=0)
 
     class Meta:
         ordering = ("order", "id")
-        verbose_name_plural = "categories"
+        verbose_name = "분야"
+        verbose_name_plural = "분야"
 
     def __str__(self) -> str:
         return self.name
@@ -114,8 +115,9 @@ class CourseQuerySet(models.QuerySet["Course"]):
 
 
 class Course(models.Model):
-    title = models.CharField(max_length=100, validators=[validate_sluggable_title])
+    title = models.CharField("제목", max_length=100, validators=[validate_sluggable_title])
     slug = models.SlugField(
+        "슬러그",
         max_length=SLUG_MAX_LENGTH,
         unique=True,
         allow_unicode=True,
@@ -123,24 +125,26 @@ class Course(models.Model):
         validators=[validate_unchanged_by_slugify],
         help_text="비워 두면 제목으로 만듭니다. 저장한 뒤에는 바꿀 수 없습니다.",
     )
-    summary = models.CharField(max_length=200)
-    description = models.TextField()
-    image = models.ImageField(upload_to="courses/", blank=True)
-    is_active = models.BooleanField(default=True)
+    summary = models.CharField("요약", max_length=200)
+    description = models.TextField("교육 소개")
+    image = models.ImageField("이미지", upload_to="courses/", blank=True)
+    is_active = models.BooleanField("공개", default=True)
     category = models.ForeignKey(
-        Category, on_delete=models.PROTECT, null=True, related_name="courses"
+        Category, on_delete=models.PROTECT, null=True, related_name="courses", verbose_name="분야"
     )
-    level = models.CharField(max_length=20, choices=CourseLevel)
-    delivery_mode = models.CharField(max_length=20, choices=DeliveryMode)
-    start_date = models.DateField()
-    end_date = models.DateField()
-    recruitment_deadline = models.DateField()
-    created_at = models.DateTimeField(auto_now_add=True)
+    level = models.CharField("난이도", max_length=20, choices=CourseLevel)
+    delivery_mode = models.CharField("진행 방식", max_length=20, choices=DeliveryMode)
+    start_date = models.DateField("시작일")
+    end_date = models.DateField("종료일")
+    recruitment_deadline = models.DateField("모집 마감")
+    created_at = models.DateTimeField("등록일시", auto_now_add=True)
 
     objects = CourseQuerySet.as_manager()
 
     class Meta:
         ordering = ("created_at", "id")
+        verbose_name = "교육"
+        verbose_name_plural = "교육"
         constraints = (
             models.CheckConstraint(
                 condition=models.Q(level__in=["", *CourseLevel.values]),
@@ -234,13 +238,17 @@ class Course(models.Model):
 
 
 class CurriculumItem(models.Model):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="curriculum_items")
-    order = models.PositiveIntegerField()
-    title = models.CharField(max_length=200)
-    description = models.TextField(blank=True)
+    course = models.ForeignKey(
+        Course, on_delete=models.CASCADE, related_name="curriculum_items", verbose_name="교육"
+    )
+    order = models.PositiveIntegerField("순서")
+    title = models.CharField("제목", max_length=200)
+    description = models.TextField("설명", blank=True)
 
     class Meta:
         ordering = ("order", "id")
+        verbose_name = "커리큘럼 항목"
+        verbose_name_plural = "커리큘럼"
 
     def __str__(self) -> str:
         return self.title
