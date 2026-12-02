@@ -24,7 +24,7 @@
 - `loadtest/`: k6 부하 테스트
 - `docs/adr/`: 결정 기록
 
-의존 방향과 앱 내부 레이어는 [ADR 0003](docs/adr/0003-app-structure-and-data-model.md), [ADR 0013](docs/adr/0013-model-queries-and-serializers.md), [ADR 0027](docs/adr/0027-shared-common-package.md)을 따르고 import-linter가 강제한다.
+의존 방향과 앱 내부 레이어는 [ADR 0005](docs/adr/0005-code-structure.md)를 따르고 import-linter가 강제한다.
 
 - 앱 사이: `config` → `notifications`, `exports` → `applications` → `courses` → `common`. `common`에는 두 앱 이상이 쓰고 특정 도메인에 속하지 않는 코드만 둔다
 - 앱 안: `api` · `admin` · `tasks` · `receivers` · `views` · `urls` → `schemas` → `serializers` → `services` → `models`
@@ -58,10 +58,10 @@
 5. CI가 통과하면 squash merge한다.
 
 - git 훅을 우회하지 않는다(`--no-verify`, `-n`, `SKIP=`). 훅으로 막혀 있다.
-- 다른 이슈를 동시에 작업할 때는 사용자가 `/worktree <이슈번호>`로 worktree를 만든다. worktree마다 개발 스택, 포트, DB가 따로다([ADR 0017](docs/adr/0017-parallel-worktrees.md)).
-- 병렬 작업 중 ADR 번호는 PR을 만들기 직전에 main 기준으로 정한다. `uv.lock` 충돌은 rebase한 뒤 `uv lock`으로 다시 만든다.
-- 되돌리기 어렵거나 대안이 있었던 결정은 같은 PR에 ADR을 추가한다. 형식은 [docs/adr/README.md](docs/adr/README.md).
-- 사람이 읽는 문서(README, DESIGN.md, `docs/`)와 이슈·PR 본문은 존댓말(합니다체)로 쓴다.
+- 다른 이슈를 동시에 작업할 때는 사용자가 `/worktree <이슈번호>`로 worktree를 만든다. worktree마다 개발 스택, 포트, DB를 따로 둔다([ADR 0003](docs/adr/0003-parallel-worktrees.md)).
+- 병렬 작업 중 새 ADR의 번호는 PR을 만들기 직전에 main 기준으로 정한다. `uv.lock` 충돌은 rebase한 뒤 `uv lock`으로 다시 만든다.
+- 되돌리기 어렵거나 대안이 있었던 결정은 같은 PR에서 그 주제의 ADR을 고치고, 새 주제면 ADR을 추가한다. 형식은 [docs/adr/README.md](docs/adr/README.md)를 따른다.
+- 사람이 읽는 문서(README, DESIGN.md, `docs/`)와 이슈·PR 본문은 존댓말(합니다체)로 쓴다. 번역체 대신 일반적인 기술 문서의 표현으로 짧게 쓴다.
 
 ## 교정이 반복될 때
 
