@@ -25,7 +25,7 @@
 - 계측은 OpenTelemetry로 합니다. 앱은 OTLP/HTTP로 OTel Collector에 보내고, Collector는 트레이스를 Tempo로, 메트릭을 Prometheus의 OTLP 수신 엔드포인트로 전달합니다. Prometheus는 앱을 scrape하지 않습니다.
 - 계측은 fork 뒤에 시작합니다. web은 Gunicorn이 worker를 fork한 뒤 import하는 `config/wsgi.py`에서, Celery worker는 `worker_process_init` 시그널에서 시작합니다. `OTEL_EXPORTER_OTLP_ENDPOINT`가 없으면(테스트, compose 밖 실행) 계측하지 않습니다.
 - Django와 Celery는 자동 계측에서 빼고 직접 계측합니다. Django는 개인정보를 마스킹하는 hook을 넘기기 위해서이고([관측 데이터의 개인정보](0014-personal-data-in-telemetry.md)), Celery는 작업 실행 시간 히스토그램의 구간 경계를 정하기 위해서입니다.
-- Celery 계측에는 구간 경계 View를 붙인 MeterProvider를 따로 넘깁니다. 구간 경계는 OpenTelemetry 의미 규약이 초 단위 HTTP 시간에 권장하는 값(0.005~10초)에, 수 초가 걸리는 Sheets 내보내기를 위한 30초와 60초를 더한 값입니다. 이 MeterProvider도 자동 계측과 같은 환경변수로 resource와 OTLP 내보내기를 설정합니다.
+- Celery 계측에는 구간 경계 View를 붙인 MeterProvider를 따로 전달합니다. 구간 경계는 OpenTelemetry 의미 규약이 초 단위 HTTP 시간에 권장하는 값(0.005~10초)에, 수 초가 걸리는 Sheets 내보내기를 위한 30초와 60초를 더한 값입니다. 이 MeterProvider도 자동 계측과 같은 환경변수로 resource와 OTLP 내보내기를 설정합니다.
 - 도메인 지표는 저장된 신청 수(`applications.created`)와 메일 발송 결과(`mail.deliveries`)입니다. 메일 발송 결과의 `outcome`은 `sent` 또는 `failed`이고, 재시도도 한 번씩 셉니다. 메일 발송은 `send_mail` span으로 남깁니다.
 - 메트릭은 15초마다 내보냅니다.
 - Prometheus는 exemplar를 저장합니다. 또 OTLP 지표의 시작 시각을 값이 0인 샘플로 넣습니다(`created-timestamp-zero-ingestion`). 이 샘플이 없으면 프로세스가 시작된 직후의 증가분을 `increase()`가 세지 못합니다.

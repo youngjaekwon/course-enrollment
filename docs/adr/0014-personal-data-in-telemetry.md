@@ -82,7 +82,7 @@
 |---|---|---|
 | Loki | 30일 | compose의 `-store.retention=30d` |
 | Tempo | 14일 | `observability/tempo.yaml`의 `block_retention` |
-| CloudWatch Logs(web, worker, beat, nginx) | 30일 | 로그 그룹의 보관 기간. 읽기 권한은 운영자 역할에만 줍니다. |
+| CloudWatch Logs(web, worker, beat, nginx) | 30일 | 로그 그룹의 보관 기간. 읽기 권한은 운영자 역할에만 부여합니다. |
 | RDS 로그 | RDS 기본값 | 파라미터 그룹에 위 PostgreSQL 설정 두 개를 둡니다. CloudWatch Logs로 내보내지 않습니다. |
 | ALB 접근 로그 | 켜지 않음 | 쿼리 문자열이 그대로 남기 때문입니다. 같은 요청은 Nginx 접근 로그에 검색어를 마스킹한 채 남습니다. |
 

@@ -70,7 +70,7 @@
 
 ## 결과
 
-- `make check`의 테스트는 compose의 PostgreSQL을 띄우므로 Docker가 필요합니다.
+- `make check`의 테스트는 compose의 PostgreSQL을 실행하므로 Docker가 필요합니다.
 - 포맷이 틀리거나 린트 오류가 있는 파일은 커밋할 때 막힙니다. 훅이 파일을 고쳤으면 고친 파일을 다시 스테이징해 커밋합니다.
 - pre-commit은 Biome을 설치할 때 Node를 씁니다. 시스템에 Node가 없으면 pre-commit이 내려받습니다.
 - djLint는 한 번 실행으로 결과가 안정되지 않는 파일이 있습니다. 훅이 실패하면 다시 실행합니다.

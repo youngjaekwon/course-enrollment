@@ -65,7 +65,7 @@
 - **Nginx가 `X-Forwarded-Proto`를 자기 접속의 scheme으로 덮어쓰기**: 처음 방식입니다. 클라이언트가 헤더를 꾸밀 수 없지만, TLS를 종료하는 프록시 뒤에서도 모든 요청이 https로 리다이렉트되어 바꿨습니다.
 - **mkcert로 신뢰된 인증서 발급**: 경고가 없지만 검토자가 mkcert를 설치하고 시스템 신뢰 저장소에 CA를 넣어야 합니다. 신뢰된 인증서로 `localhost`를 열면 HSTS 문제도 커집니다.
 - **Nginx가 직접 TLS 종료**: 운영 Nginx 설정과 달라지고, 인증서를 만들 방법이 따로 필요합니다.
-- **로컬에서만 production 설정 완화(`CSRF_TRUSTED_ORIGINS` 등)**: 운영과 다른 설정으로 확인하게 되고, 그 값이 운영 설정에 섞일 수 있습니다.
+- **로컬에서만 production 설정 완화(`CSRF_TRUSTED_ORIGINS` 등)**: 확인 환경이 운영과 달라지고, 그 값이 운영 설정에 섞일 수 있습니다.
 - **Caddy용 포트를 따로 배정**: 개발 스택과 동시에 실행할 수 있지만, worktree 포트 배정과 `.env` 키가 늘어납니다.
 - **sync worker 수만 늘리기**: 처리량은 늘지만 keep-alive를 지원하지 않아 임시 포트 고갈이 그대로 남습니다.
 - **gevent**: 표준 라이브러리를 monkey patch해야 하고, psycopg, redis-py, OpenTelemetry가 그 위에서 동작하는지 따로 확인해야 합니다. 요청이 I/O를 거의 기다리지 않아 얻는 것도 적습니다.
